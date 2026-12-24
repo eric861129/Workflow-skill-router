@@ -212,18 +212,27 @@ def summary(values: list[float]) -> dict[str, float]:
     }
 
 
+def archive_path(path: Path) -> Path:
+    """接受 Plugin 目錄或 `.pyz` 檔案。"""
+
+    archive = path / "runtime" / RUNTIME.name if path.is_dir() else path
+    if not archive.is_file():
+        raise SystemExit(f"runtime archive not found: {archive}")
+    return archive.resolve()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runtime", type=Path, default=RUNTIME)
-    parser.add_argument("--compare", type=Path, help="second archive, measured interleaved")
+    parser.add_argument("--compare", type=Path, help="second archive or Plugin directory, measured interleaved")
     parser.add_argument("--starts", type=int, default=10)
     parser.add_argument("--iterations", type=int, default=40)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
-    archives = {"runtime": args.runtime.resolve()}
+    archives = {"runtime": archive_path(args.runtime)}
     if args.compare is not None:
-        archives["compare"] = args.compare.resolve()
+        archives["compare"] = archive_path(args.compare)
     report: dict[str, dict] = {name: {} for name in archives}
 
     with tempfile.TemporaryDirectory(prefix="wsr-benchmark-", ignore_cleanup_errors=True) as raw:

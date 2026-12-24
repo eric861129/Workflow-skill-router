@@ -30467,7 +30467,7 @@ function candidates(platform) {
   return platform === "win32" ? [{ command: "py", prefixArgs: ["-3.11"] }, { command: "python", prefixArgs: [] }] : [{ command: "python3", prefixArgs: [] }, { command: "python", prefixArgs: [] }];
 }
 var TRANSIENT_SPAWN_CODES = /* @__PURE__ */ new Set(["EACCES", "EAGAIN", "EBUSY", "EPERM"]);
-var SPAWN_RETRY_DELAYS_MS = [60, 180, 400];
+var SPAWN_RETRY_DELAYS_MS = [60, 180, 400, 800, 1500];
 function isTransientSpawnError(error62) {
   const { code, syscall } = error62 ?? {};
   return TRANSIENT_SPAWN_CODES.has(code ?? "") && Boolean(syscall?.startsWith("spawn"));
@@ -31071,14 +31071,14 @@ var context = external_exports.object({
   session_id: key.max(128),
   actor: key.max(128),
   runtime_policy_snapshot_id: key.max(128)
-}).strict().describe("Session/actor correlation context; these identifiers do not grant Host write authority.");
+}).strict().describe("Session and actor IDs; they grant no Host write authority.");
 var control = {
   context,
-  workspace_root: external_exports.string().min(1).max(4096).refine((value) => !value.includes("\0")).nullable().describe("Optional Workspace root bound to MCP Client or operator-advertised roots before Core access; never a target filename.")
+  workspace_root: external_exports.string().min(1).max(4096).refine((value) => !value.includes("\0")).nullable().describe("Authorized Workspace root, or null; never a target filename.")
 };
 var mutation = {
-  idempotency_key: key.describe("Stable key for replaying the identical bounded intent."),
-  correlation_id: key.describe("Public-safe correlation identity. A changed identity is not the same replay.")
+  idempotency_key: key.describe("Stable key; reuse it only to replay the same command."),
+  correlation_id: key.describe("Public-safe trace ID; keep it unchanged on replay.")
 };
 var version2 = external_exports.number().int().min(1).max(2147483647);
 var correctionDimensions = external_exports.array(dimension).max(7).refine((values) => new Set(values).size === values.length, "Correction dimensions must be unique.");
@@ -31136,7 +31136,7 @@ var MEMORY_INPUT_SCHEMAS = {
     scope: purgeScope,
     expected_summary_digest: digest,
     include_managed_profiles: external_exports.boolean(),
-    confirmed: external_exports.literal(true).describe("Explicit confirmation of the destructive scope. Never inferred from Memory mode.")
+    confirmed: external_exports.literal(true).describe("The user's explicit confirmation of this deletion; never inferred.")
   }).strict()
 };
 var MEMORY_INPUT_SHAPES = {
@@ -31403,15 +31403,15 @@ var MEMORY_OUTPUT_SCHEMAS = {
 
 // mcp/src/tool-schemas.ts
 var context2 = external_exports.object({
-  session_id: external_exports.string().min(1).describe("Stable session identifier used to isolate Router state and idempotency."),
-  actor: external_exports.string().min(1).describe("Verified user or host actor responsible for this request."),
-  runtime_policy_snapshot_id: external_exports.string().min(1).describe("Host policy snapshot governing authority and runtime behavior.")
-}).strict().describe("Authority context supplied by the host runtime, such as Codex or Claude Code.");
+  session_id: external_exports.string().min(1).describe("Stable session ID."),
+  actor: external_exports.string().min(1).describe("Requesting user or Host actor."),
+  runtime_policy_snapshot_id: external_exports.string().min(1).describe("Host policy snapshot ID.")
+}).strict().describe("Host-supplied request context.");
 var mutation2 = {
   context: context2,
-  expected_state_version: external_exports.number().int().nonnegative().describe("Expected aggregate state version for compare-and-swap protection."),
-  idempotency_key: external_exports.string().min(1).describe("Caller-stable key that safely replays the same semantic command."),
-  correlation_id: external_exports.string().min(1).describe("Public-safe correlation identifier for tracing one command flow.")
+  expected_state_version: external_exports.number().int().nonnegative().describe("Expected state version (compare-and-swap)."),
+  idempotency_key: external_exports.string().min(1).describe("Stable key; reuse it only to replay the same command."),
+  correlation_id: external_exports.string().min(1).describe("Public-safe trace ID.")
 };
 var sha256Fingerprint = external_exports.string().regex(
   /^sha256:[0-9a-f]{64}$/,
@@ -31424,47 +31424,47 @@ var workObservation = external_exports.union([
     transition: external_exports.enum(["start", "submit", "pause", "resume", "fail"]),
     check_ids: external_exports.array(external_exports.string()),
     reported_outcome: external_exports.string().nullable()
-  }).strict().describe("Router-local progress only; check IDs report actual completed checks, never verified Host authority."),
+  }).strict().describe("Router-local progress; check_ids lists checks actually completed."),
   external_exports.object({ capability_id: external_exports.string(), activation_receipt_ref: external_exports.string() }).strict(),
   external_exports.object({ gate_id: external_exports.string(), evidence_kind: external_exports.string(), evidence_receipt_ref: external_exports.string() }).strict(),
   external_exports.object({ action_digest: external_exports.string(), intent_receipt_ref: external_exports.string() }).strict(),
   external_exports.object({ intent_id: external_exports.string(), action_digest: external_exports.string(), outcome_receipt_ref: external_exports.string() }).strict(),
   external_exports.object({ reason_code: external_exports.string(), blocker_ref: external_exports.string() }).strict()
-]).describe("Exactly one Core observation shape. Native receipt-bearing shapes still require verified Host authority; a valid payload does not grant it.");
+]).describe("Exactly one shape. Receipt-bearing shapes still require verified Host authority.");
 var agentSnapshot = external_exports.object({
-  schema_id: external_exports.string().describe("Registered schema identifier for the agent runtime snapshot."),
-  schema_version: external_exports.string().describe("Version of the registered runtime snapshot schema."),
-  artifact_kind: external_exports.string().describe("Artifact discriminator for the runtime snapshot."),
-  runtime_revision: external_exports.string().describe("Host-observed revision of the available runtime surface."),
+  schema_id: external_exports.string().describe("Snapshot schema ID."),
+  schema_version: external_exports.string().describe("Snapshot schema version."),
+  artifact_kind: external_exports.string().describe("Artifact discriminator."),
+  runtime_revision: external_exports.string().describe("Host-observed runtime revision."),
   capabilities: external_exports.array(external_exports.object({
-    canonical_id: external_exports.string().describe("Canonical capability identifier."),
-    kind: external_exports.string().describe("Capability kind such as Skill, Plugin, MCP tool, or app."),
-    display_name: external_exports.string().describe("Human-readable capability name."),
-    exposure: external_exports.string().describe("How the capability is exposed to the current agent runtime."),
-    aliases: external_exports.array(external_exports.string()).describe("Alternative identifiers observed for this capability.")
-  }).strict()).describe("Capabilities directly observable from the current agent runtime.")
+    canonical_id: external_exports.string().describe("Canonical capability ID."),
+    kind: external_exports.string().describe("Skill, Plugin, MCP tool, or app."),
+    display_name: external_exports.string().describe("Display name."),
+    exposure: external_exports.string().describe("How the runtime exposes it."),
+    aliases: external_exports.array(external_exports.string()).describe("Other observed IDs.")
+  }).strict()).describe("Directly observed capabilities.")
 }).strict();
 var routingIdentifier = external_exports.string().regex(/^[a-z0-9][a-z0-9._-]{0,63}$/);
 var routingIdentifiers = external_exports.array(routingIdentifier).max(32).refine((values) => new Set(values).size === values.length, "Routing identifiers must be unique.");
 var routingContext = external_exports.object({
   workspace_root: external_exports.string().min(1).nullable().describe(
-    "Workspace root whose fixed host profile may be loaded after MCP Client-root or operator-root authorization: .codex/workflow-skill-router.json for Codex, or .claude/ before .codex/ for Claude Code."
+    "Authorized workspace root whose Profile may load: .codex/workflow-skill-router.json for Codex, or .claude/ before .codex/ for Claude Code."
   ),
-  domains: routingIdentifiers.describe("Deterministic domain identifiers used by profile matchers."),
-  tags: routingIdentifiers.describe("Deterministic task tags used by profile matchers."),
+  domains: routingIdentifiers.describe("Domain IDs for Profile matching."),
+  tags: routingIdentifiers.describe("Task tags for Profile matching."),
   current_phase_id: routingIdentifier.nullable().describe(
-    "Current Phase identifier; only that Phase's Primary and immediate support become current intent."
+    "Current Phase; only its Primary and support Skills become current intent."
   )
 }).strict();
 var PLAN_WORK_INPUT_SCHEMA = external_exports.object({
   ...mutation2,
-  objective: external_exports.string().min(1).describe("The user-visible outcome inspected by the structural deterministic classifier; it is not a semantic-model or authority input."),
-  goal_binding_id: external_exports.string().nullable().describe("Native Goal identifier when this request progresses or steers an existing Goal."),
-  requested_work_mode: external_exports.enum(["single", "phased", "managed-goal"]).nullable().describe("Explicit envelope hint; null allows deterministic automatic classification."),
-  explicit_skill_ids: external_exports.array(external_exports.string()).describe("Skill IDs explicitly selected by the user and protected by Explicit Skill Lock; an empty array allows automatic planning without proving activation. Canonical form is skill:<name>; a bare Skill name is canonicalized, and any other form is rejected as invalid-arguments."),
-  explicit_semantics: external_exports.enum(["use", "only", "all"]).nullable().describe("How explicit Skill IDs constrain routing; null when no explicit lock exists."),
+  objective: external_exports.string().min(1).describe("The outcome the user asked for, in their own words."),
+  goal_binding_id: external_exports.string().nullable().describe("Native Goal this request progresses or steers, else null."),
+  requested_work_mode: external_exports.enum(["single", "phased", "managed-goal"]).nullable().describe("Envelope requested by the user; null classifies automatically."),
+  explicit_skill_ids: external_exports.array(external_exports.string()).describe("Skills the user named, protected by Explicit Skill Lock; [] plans automatically. Use skill:<name> or a bare Skill name; other forms are rejected."),
+  explicit_semantics: external_exports.enum(["use", "only", "all"]).nullable().describe("How named Skills constrain routing; null without a lock."),
   routing_context: routingContext.optional().describe(
-    "Context for an optional deterministic Profile match. Omission preserves the V2 beta.1 request contract; these values grant no runtime or deployment authority."
+    "Optional Profile matching context; grants no authority."
   )
 }).strict().superRefine((value, context3) => {
   if (value.explicit_skill_ids.length === 0 && value.explicit_semantics !== null) {
@@ -31480,87 +31480,87 @@ var TOOL_INPUT_SHAPES = {
   sync_runtime_context: external_exports.object({
     ...mutation2,
     intent: external_exports.object({
-      host_snapshot_ref: external_exports.string().nullable().describe("Verified host snapshot reference, or null when unavailable."),
-      plugin_handshake_ref: external_exports.string().nullable().describe("Verified Plugin handshake reference, or null when unavailable."),
-      agent_runtime_snapshot: agentSnapshot.describe("Runtime capabilities directly observed by the active agent.")
-    }).strict().describe("Inputs to verified runtime capability discovery.")
+      host_snapshot_ref: external_exports.string().nullable().describe("Verified Host snapshot, or null."),
+      plugin_handshake_ref: external_exports.string().nullable().describe("Verified Plugin handshake, or null."),
+      agent_runtime_snapshot: agentSnapshot.describe("Agent-observed runtime capabilities.")
+    }).strict().describe("Runtime Discovery inputs.")
   }).strict().shape,
   plan_work: PLAN_WORK_INPUT_SCHEMA.shape,
   propose_support_consent: external_exports.object({
     ...mutation2,
-    workflow_run_id: external_exports.string().min(1).describe("Existing explicit-locked workflow plan receiving the concrete support proposal."),
-    phase_id: external_exports.string().min(1).describe("Current Phase to which the proposal is strictly scoped."),
-    scope_anchor_id: external_exports.string().min(1).describe("Stable scope anchor for the current Phase."),
-    goal_revision: external_exports.number().int().nonnegative().nullable().describe("Current native Goal revision, or null outside Goal mode."),
-    plan_revision: external_exports.number().int().positive().describe("Current Router plan revision bound to the proposal."),
-    primary_skill_id: external_exports.string().min(1).describe("User-locked primary SKILL from the persisted plan."),
-    support_skill_ids: external_exports.array(external_exports.string().min(1)).min(1).max(3).describe("Concrete distinct supporting SKILLs proposed for this Phase."),
-    context_fingerprint: sha256Fingerprint.describe("Material context fingerprint that invalidates stale consent.")
+    workflow_run_id: external_exports.string().min(1).describe("Explicit-locked workflow plan."),
+    phase_id: external_exports.string().min(1).describe("Current Phase the proposal is scoped to."),
+    scope_anchor_id: external_exports.string().min(1).describe("Scope anchor of the current Phase."),
+    goal_revision: external_exports.number().int().nonnegative().nullable().describe("Native Goal revision, or null."),
+    plan_revision: external_exports.number().int().positive().describe("Current plan revision."),
+    primary_skill_id: external_exports.string().min(1).describe("User-locked primary Skill."),
+    support_skill_ids: external_exports.array(external_exports.string().min(1)).min(1).max(3).describe("Distinct supporting Skills for this Phase."),
+    context_fingerprint: sha256Fingerprint.describe("Context fingerprint; a change invalidates consent.")
   }).strict().shape,
   transition_support_consent: external_exports.object({
     ...mutation2,
-    proposal_id: external_exports.string().min(1).describe("Persisted support proposal receiving the user decision."),
-    action: external_exports.enum(["approve", "reject"]).describe("User consent intent; route fields cannot be supplied here."),
-    current_phase_id: external_exports.string().min(1).describe("Host-observed current Phase used for fail-closed scope validation."),
-    current_scope_anchor_id: external_exports.string().min(1).describe("Host-observed current Phase scope anchor."),
-    current_goal_revision: external_exports.number().int().nonnegative().nullable().describe("Current native Goal revision, or null outside Goal mode."),
-    current_plan_revision: external_exports.number().int().positive().describe("Current Router plan revision."),
-    current_context_fingerprint: sha256Fingerprint.describe("Current material context fingerprint.")
+    proposal_id: external_exports.string().min(1).describe("Support proposal being decided."),
+    action: external_exports.enum(["approve", "reject"]).describe("The user's decision."),
+    current_phase_id: external_exports.string().min(1).describe("Current Phase."),
+    current_scope_anchor_id: external_exports.string().min(1).describe("Current scope anchor."),
+    current_goal_revision: external_exports.number().int().nonnegative().nullable().describe("Native Goal revision, or null."),
+    current_plan_revision: external_exports.number().int().positive().describe("Current plan revision."),
+    current_context_fingerprint: sha256Fingerprint.describe("Current context fingerprint.")
   }).strict().shape,
   get_next_work: external_exports.object({
     ...control2,
-    workflow_run_id: external_exports.string().min(1).describe("Workflow run whose next host-scheduled work item is requested.")
+    workflow_run_id: external_exports.string().min(1).describe("Workflow run ID.")
   }).strict().shape,
   validate_route: external_exports.object({
     ...mutation2,
-    route_proposal: external_exports.record(external_exports.string(), external_exports.unknown()).describe("Complete route proposal evaluated against current policy and capability state."),
-    capability_snapshot_id: external_exports.string().min(1).describe("Verified capability snapshot used for route validation."),
-    policy_revision: external_exports.number().int().nonnegative().describe("Immutable routing policy revision expected by the caller.")
+    route_proposal: external_exports.record(external_exports.string(), external_exports.unknown()).describe("Complete route proposal."),
+    capability_snapshot_id: external_exports.string().min(1).describe("Verified capability snapshot."),
+    policy_revision: external_exports.number().int().nonnegative().describe("Expected routing policy revision.")
   }).strict().shape,
   record_work_event: external_exports.object({
     ...mutation2,
-    workflow_run_id: external_exports.string().min(1).describe("Workflow run receiving the semantic observation."),
-    phase_id: external_exports.string().min(1).describe("Phase receiving the semantic observation."),
+    workflow_run_id: external_exports.string().min(1).describe("Workflow run ID."),
+    phase_id: external_exports.string().min(1).describe("Phase ID."),
     observation: workObservation,
-    activation_receipt_ref: external_exports.string().nullable().describe("Single-use activation receipt when the observation reports execution.")
+    activation_receipt_ref: external_exports.string().nullable().describe("Single-use activation receipt; null for router-local progress.")
   }).strict().shape,
   evaluate_gate: external_exports.object({
     ...mutation2,
-    workflow_run_id: external_exports.string().min(1).describe("Workflow run whose phase gate is evaluated."),
-    phase_id: external_exports.string().min(1).describe("Phase whose exit gate is evaluated."),
-    expected_plan_revision: external_exports.number().int().nonnegative().describe("Plan revision bound to this gate decision."),
-    expected_evidence_digest: external_exports.string().min(1).describe('Evidence digest expected before evaluating mandatory checks. For router-local work, use sha256: plus the SHA-256 of compact UTF-8 JSON with sorted keys: {"evidence_class":"user-or-agent-reported-local","persisted_check_ids":[...sorted persisted check IDs...]}. Check IDs come from the matched Profile phase exit_gate, or router-local-single-completed for profile-less Single work. Do not invent evidence or substitute a command-output hash.'),
-    evidence_refs: external_exports.array(external_exports.string()).describe("Content-addressed evidence references considered by the gate.")
+    workflow_run_id: external_exports.string().min(1).describe("Workflow run ID."),
+    phase_id: external_exports.string().min(1).describe("Phase ID."),
+    expected_plan_revision: external_exports.number().int().nonnegative().describe("Current plan revision."),
+    expected_evidence_digest: external_exports.string().min(1).describe('For router-local work: sha256: plus the SHA-256 of this compact, sorted-key UTF-8 JSON: {"evidence_class":"user-or-agent-reported-local","persisted_check_ids":[...sorted persisted check IDs...]}. Check IDs come from the Profile phase exit_gate, or router-local-single-completed for Single work without a Profile. Never invent evidence or use a command-output hash.'),
+    evidence_refs: external_exports.array(external_exports.string()).describe("Evidence references; [] for router-local gates.")
   }).strict().shape,
   get_router_status: external_exports.object({
     ...control2,
-    goal_binding_id: external_exports.string().nullable().describe("Native Goal binding to filter, or null for session scope."),
-    workflow_run_id: external_exports.string().nullable().describe("Workflow run to filter, or null for session scope.")
+    goal_binding_id: external_exports.string().nullable().describe("Native Goal filter, or null."),
+    workflow_run_id: external_exports.string().nullable().describe("Workflow run filter, or null.")
   }).strict().shape,
   run_model_evaluation: external_exports.object({
     ...control2,
-    authorization_ref: external_exports.string().min(1).describe("Trusted server-side authorization selecting a configured evaluation adapter."),
-    sealed_case_ref: external_exports.string().min(1).describe("Reference to a sealed evaluation package with isolated scoring data."),
-    repeats: external_exports.number().int().min(1).describe("Fresh attempt count requested for each selected evaluation case."),
-    idempotency_key: external_exports.string().min(1).describe("Caller-stable key for this authorized evaluation request."),
-    correlation_id: external_exports.string().min(1).describe("Public-safe evaluation correlation identifier.")
+    authorization_ref: external_exports.string().min(1).describe("Authorization selecting a configured adapter."),
+    sealed_case_ref: external_exports.string().min(1).describe("Sealed evaluation package."),
+    repeats: external_exports.number().int().min(1).describe("Fresh attempts per case."),
+    idempotency_key: external_exports.string().min(1).describe("Stable replay key."),
+    correlation_id: external_exports.string().min(1).describe("Public-safe trace ID.")
   }).strict().shape,
   compare_evaluations: external_exports.object({
     ...control2,
-    authorization_ref: external_exports.string().min(1).describe("Trusted authorization permitting comparison of the selected runs."),
-    baseline_run_id: external_exports.string().min(1).describe("Completed baseline evaluation run identifier."),
-    candidate_run_id: external_exports.string().min(1).describe("Completed candidate evaluation run identifier."),
-    idempotency_key: external_exports.string().min(1).describe("Caller-stable key for the comparison request."),
-    correlation_id: external_exports.string().min(1).describe("Public-safe comparison correlation identifier.")
+    authorization_ref: external_exports.string().min(1).describe("Authorization for this comparison."),
+    baseline_run_id: external_exports.string().min(1).describe("Completed baseline run."),
+    candidate_run_id: external_exports.string().min(1).describe("Completed candidate run."),
+    idempotency_key: external_exports.string().min(1).describe("Stable replay key."),
+    correlation_id: external_exports.string().min(1).describe("Public-safe trace ID.")
   }).strict().shape,
   export_router_artifact: external_exports.object({
     ...control2,
-    authorization_ref: external_exports.string().min(1).describe("Trusted authorization permitting sanitized artifact export."),
-    comparison_ref: external_exports.string().min(1).describe("Validated evaluation comparison used to build the artifact."),
-    export_kind: external_exports.string().min(1).describe("Supported sanitized export format requested by the caller."),
-    attestation_ref: external_exports.string().nullable().describe("Human or trusted verifier attestation, or null for review-required output."),
-    idempotency_key: external_exports.string().min(1).describe("Caller-stable key for the export request."),
-    correlation_id: external_exports.string().min(1).describe("Public-safe export correlation identifier.")
+    authorization_ref: external_exports.string().min(1).describe("Authorization for this export."),
+    comparison_ref: external_exports.string().min(1).describe("Validated comparison."),
+    export_kind: external_exports.string().min(1).describe("Sanitized export format."),
+    attestation_ref: external_exports.string().nullable().describe("Trusted attestation, or null for review-required output."),
+    idempotency_key: external_exports.string().min(1).describe("Stable replay key."),
+    correlation_id: external_exports.string().min(1).describe("Public-safe trace ID.")
   }).strict().shape
 };
 
@@ -31873,26 +31873,26 @@ var TITLES = {
   export_router_artifact: "Export Reviewed Router Artifact"
 };
 var DESCRIPTIONS = {
-  get_memory_status: "Read the effective default-off Memory policy and a path-free global history summary without creating or migrating optional Memory state. A policy is not Skill activation, Host write permission, or background learning.",
-  remember_workflow: "Record one eligible completed local Workflow under the current opt-in Memory policy using only retained routing context. This explicit local operation may rebuild Candidates but does not promote Profiles, infer raw matchers, activate Skills, or grant Side-effect authority.",
-  record_route_feedback: "Record bounded typed feedback against an existing Observation and matching Workflow session. The operation rejects unbound corrections and accepts no free-text feedback, raw objective, or caller-provided Profile content.",
-  list_workflow_candidates: "Read sanitized Candidate evidence summaries with a bounded result limit, Workspace isolation, and an explicit truncation marker. This read-only operation never rebuilds Candidates, creates a Memory store, or grants runtime authority.",
-  preview_profile_update: "Build a read-only, deterministic Profile preview with semantic Diff, canonical Profile JSON, Backtest, and full Proposal Digest. No Proposal or Profile is persisted; approval must reproduce and bind the same preview before a local write.",
-  transition_profile_update: "Apply an explicit approve or reject decision to the exact bound Profile preview under the current Memory policy. This conditional-local operation uses CAS, Backtest, Revision and atomic writes; workspace-file targets require verified Host write authority and fail closed in the bundled runtime.",
-  rollback_profile_revision: "Create a new reviewable rollback Proposal from a validated Revision and current Profile Digest. This conditional-local mutation does not silently write a Profile; the new Proposal requires transition approval. Workspace file writes still require verified Host authority.",
-  purge_workflow_memory: "Purge an explicitly confirmed local Memory scope bound to the current global summary Digest, including after capture is disabled. This destructive R1 operation never deletes User-owned Profiles; unsupported scopes return scope-not-available without claiming deletion.",
-  sync_runtime_context: "Synchronize a verified host capability snapshot before routing or resuming work. This mutation requires verified-host authority and fails closed in the bundled local R0 runtime.",
-  plan_work: "Create or replay a durable Single, Phased, or Managed Goal plan using deterministic automatic classification plus an optional deterministic Profile from user-owned configuration. The result exposes both sources and planned Skill intent; activation remains unverified until Runtime Discovery supplies evidence. Explicit Skill Lock and scoped consent still apply. This local planner is not a semantic model, does not activate Skills or mutate a native host Goal such as a Codex Goal, and grants no deployment or production authority.",
-  propose_support_consent: "Persist one concrete Phase-scoped support SKILL set for an explicit-locked plan before asking the user. The bundled local R0 runtime binds the route, scope, revisions, and material context.",
-  transition_support_consent: "Apply an approve or reject intent to a persisted support proposal. The bundled local R0 runtime preserves the bound route, rejects stale scope or revisions, and fails closed on conflicting replays.",
-  get_next_work: "For a validated Router-owned work graph with no Native Goal authority, return the next local item with authority_mode=router-local and host_goal_mutated=false. If status is decomposition-required and work_item is null, no executable item exists: do not invent work_item_id or phase_id, or call record_work_event/evaluate_gate for that boundary. Phased or Managed Goal local execution needs a matched user-owned Profile Skill Tree; load it with plan_work.routing_context and a trusted workspace root. Otherwise report the durable-work limitation and continue only advisory work within Host permissions. Native Goal scheduling requires verified-host-scheduler; unsafe branches fail closed.",
-  validate_route: "Validate a concrete route and any proposed support capability against current policy, consent, risk, and runtime evidence. This mutation requires verified-host snapshots and activation authority.",
-  record_work_event: "For a validated Router-owned work graph with no Native Goal authority, append only user-or-agent-reported-local progress and return host_transition_authorized=false. Native Goal work requires verified-event-store and activation-receipt-verifier. A missing graph requests local graph creation or replay; a corrupt graph returns a sanitized internal-error. All unavailable or unsafe branches fail closed.",
-  evaluate_gate: "For a validated Router-owned work graph with no Native Goal authority, evaluate only persisted local check IDs as a router-local advisory gate with host_transition_authorized=false. A local pass is not Skill activation, Native Goal completion, deployment, or production approval. Native Goal gates require verified-evidence-store and gate-authority; missing graphs request local creation or replay, while corrupt graphs return a sanitized internal-error. All unavailable or unsafe branches fail closed.",
-  get_router_status: "Read durable Router plan counts and native Goal status candidates without mutating the host Goal. This read is available from the bundled local R0 control plane.",
-  run_model_evaluation: "Run fresh attempts from a sealed case through a server-configured evaluation adapter. This quota-consuming operation requires configured-adapter authority and never accepts executable paths from model input.",
-  compare_evaluations: "Compare authorized baseline and candidate evaluation runs without fabricating unavailable metrics. This read requires configured evaluation evidence and remains review-required until attested.",
-  export_router_artifact: "Export a sanitized evaluation artifact from a validated comparison and optional trusted attestation. This operation requires configured-adapter evidence and cannot self-approve publication."
+  get_memory_status: "Read the effective Workflow Memory policy (off by default) and a path-free history summary. Never creates or migrates Memory state.",
+  remember_workflow: "Record one completed local Workflow under the current opt-in Memory policy, using only its retained routing context. May rebuild Candidates; never promotes Profiles or activates Skills.",
+  record_route_feedback: "Record typed feedback on an existing Observation from the same Workflow session. Accepts no free text, raw objective, or Profile content.",
+  list_workflow_candidates: "Read sanitized, Workspace-isolated Candidate evidence summaries with a result limit and truncation marker. Never rebuilds Candidates.",
+  preview_profile_update: "Build a read-only Profile preview with semantic Diff, canonical JSON, Backtest, and Proposal Digest. Persists nothing; approval must bind this exact preview.",
+  transition_profile_update: "Approve or reject the exact bound Profile preview. Local writes are versioned and atomic; workspace-file targets require verified Host write authority and otherwise fail closed.",
+  rollback_profile_revision: "Create a reviewable rollback Proposal from a stored Revision. Writes no Profile: approve it with transition_profile_update; workspace files still require verified Host authority.",
+  purge_workflow_memory: "Permanently delete an explicitly confirmed local Memory scope bound to the current summary Digest. Works after capture is disabled and never deletes user-owned Profiles; unsupported scopes return scope-not-available.",
+  sync_runtime_context: "Synchronize a verified Host capability snapshot before routing or resuming. Requires verified-host authority; fails closed in the bundled local runtime.",
+  plan_work: "Create or replay a durable Single, Phased, or Managed Goal plan by deterministic classification, plus an optional Profile from user-owned configuration. Returns the envelope, its sources, and planned Skill intent; activation stays unverified until Runtime Discovery supplies evidence. Explicit Skill Lock and consent still apply. Does not activate Skills, change a native Host Goal, or grant deployment or production authority.",
+  propose_support_consent: "Persist one concrete Phase-scoped support Skill set for an explicit-locked plan before asking the user. Binds route, scope, revisions, and context.",
+  transition_support_consent: "Apply the user's approve or reject decision to a persisted support proposal. Rejects stale scope, stale revisions, and conflicting replays.",
+  get_next_work: "Return the next item of a Router-owned work graph (authority_mode=router-local, host_goal_mutated=false). On decomposition-required with a null work_item nothing is executable: do not invent work_item_id or phase_id, or call record_work_event/evaluate_gate for it. Phased or Managed Goal execution needs a matching user-owned Profile Skill Tree, loaded through plan_work.routing_context with a trusted workspace root; otherwise report the limitation and stay advisory. Native Goal scheduling requires verified-host-scheduler; unsafe branches fail closed.",
+  validate_route: "Validate a concrete route and proposed support against current policy, consent, risk, and runtime evidence. Requires verified-host snapshots and activation authority.",
+  record_work_event: "Append user-or-agent-reported-local progress to a Router-owned work graph (host_transition_authorized=false). Native Goal work requires verified-event-store and activation-receipt-verifier. A missing graph asks for local creation or replay; unsafe branches fail closed.",
+  evaluate_gate: "Evaluate a Phase gate of a Router-owned work graph from persisted local check IDs only (host_transition_authorized=false). A local pass is not Skill activation, Native Goal completion, deployment, or production approval. Native Goal gates require verified-evidence-store and gate-authority; unsafe branches fail closed.",
+  get_router_status: "Read durable Router plan counts and native Goal status candidates from the bundled local control plane. Never changes the Host Goal.",
+  run_model_evaluation: "Run fresh attempts of a sealed case through a server-configured adapter. Consumes quota, requires configured-adapter authority, and never accepts executable paths.",
+  compare_evaluations: "Compare authorized baseline and candidate runs without fabricating missing metrics. Requires configured evidence; stays review-required until attested.",
+  export_router_artifact: "Export a sanitized artifact from a validated comparison and optional trusted attestation. Requires configured-adapter evidence; cannot self-approve publication."
 };
 var RUNTIME_REQUIREMENTS = {
   get_memory_status: "local-r0",
@@ -31924,6 +31924,19 @@ var READ_ONLY = /* @__PURE__ */ new Set([
   "get_router_status",
   "compare_evaluations"
 ]);
+var CORE_TOOL_NAMES = /* @__PURE__ */ new Set([
+  "plan_work",
+  "get_next_work",
+  "record_work_event",
+  "evaluate_gate",
+  "get_router_status",
+  "propose_support_consent",
+  "transition_support_consent"
+]);
+var TOOLSET_ENVIRONMENT_VARIABLE = "WORKFLOW_SKILL_ROUTER_TOOLS";
+function selectToolDefinitions(toolset = process.env[TOOLSET_ENVIRONMENT_VARIABLE]) {
+  return toolset?.trim().toLowerCase() === "core" ? TOOL_DEFINITIONS.filter((definition) => CORE_TOOL_NAMES.has(definition.name)) : TOOL_DEFINITIONS;
+}
 var TOOL_DEFINITIONS = PUBLIC_TOOL_NAMES.map((name) => ({
   name,
   title: TITLES[name],
@@ -32058,7 +32071,7 @@ var trustedWorkspaceRoots = async () => {
   const configured = (process.env.WORKFLOW_SKILL_ROUTER_WORKSPACE_ROOTS ?? "").split(path4.delimiter).filter(Boolean);
   return collectTrustedWorkspaceRoots(clientRoots, configured);
 };
-for (const definition of TOOL_DEFINITIONS) {
+for (const definition of selectToolDefinitions()) {
   server.registerTool(
     definition.name,
     {

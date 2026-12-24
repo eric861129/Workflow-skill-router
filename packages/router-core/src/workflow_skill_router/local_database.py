@@ -3,55 +3,68 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from contextlib import closing, contextmanager
+from contextlib import contextmanager
 from pathlib import Path
 import sqlite3
 
 
 class LocalDatabase:
-    """每次操作使用獨立連線；寫入一律在 `BEGIN IMMEDIATE` 交易內完成。"""
+    """提供唯讀查詢與 `BEGIN IMMEDIATE` 寫入交易。
+
+    預設每次操作使用獨立連線，離開時立即釋放檔案。長駐的單執行緒 bridge 呼叫
+    `keep_open()` 後改為重用同一個連線：SQLite 關閉最後一個連線會執行 checkpoint，
+    Windows 上寫入後重新開檔也有額外延遲，兩者都不該由每次工具呼叫承擔。
+    閒置連線不持有交易，不影響其他行程讀寫；交易仍然每次 commit 或 rollback。
+    """
 
     def __init__(self, path: Path) -> None:
         self.path = path
-        self._anchor: sqlite3.Connection | None = None
+        self._shared: sqlite3.Connection | None = None
 
     def keep_open(self) -> None:
-        """為長駐行程保留一個閒置連線。
-
-        SQLite 在最後一個連線關閉時會執行完整 checkpoint。沒有這個連線，每次工具呼叫
-        都會付出一次 checkpoint；它不持有交易，也不影響其他行程讀寫。
-        """
-
-        if self._anchor is None:
-            self._anchor = sqlite3.connect(self.path)
-            self._anchor.execute("PRAGMA schema_version").fetchone()
+        if self._shared is None:
+            self._shared = self._connect()
 
     def close(self) -> None:
-        if self._anchor is not None:
-            self._anchor.close()
-            self._anchor = None
+        if self._shared is not None:
+            self._shared.close()
+            self._shared = None
 
     @contextmanager
     def read(self) -> Iterator[sqlite3.Connection]:
-        with closing(sqlite3.connect(self.path)) as connection:
-            connection.row_factory = sqlite3.Row
+        with self._connection() as connection:
             yield connection
 
     @contextmanager
     def write(self) -> Iterator[sqlite3.Connection]:
         """正常離開時 commit；區塊內拋出任何例外都 rollback 後原樣往外拋。"""
 
-        with closing(sqlite3.connect(self.path, timeout=30.0)) as connection:
-            connection.row_factory = sqlite3.Row
-            connection.execute("PRAGMA foreign_keys = ON")
-            connection.execute("PRAGMA journal_mode = WAL")
+        with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
             try:
                 yield connection
+                connection.commit()
             except BaseException:
                 connection.rollback()
                 raise
-            connection.commit()
+
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        if self._shared is not None:
+            yield self._shared
+            return
+        connection = self._connect()
+        try:
+            yield connection
+        finally:
+            connection.close()
+
+    def _connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.path, timeout=30.0)
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("PRAGMA journal_mode = WAL")
+        return connection
 
 
 __all__ = ["LocalDatabase"]

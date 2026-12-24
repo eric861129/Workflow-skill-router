@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TOOL_DEFINITIONS } from "../src/tool-definitions.js";
+import { TOOL_DEFINITIONS, selectToolDefinitions } from "../src/tool-definitions.js";
 
 
 test("all public tools expose actionable MCP metadata", () => {
@@ -47,4 +47,23 @@ test("Memory metadata separates read-only previews from conditional writes and p
   }
   assert.equal(byName.purge_workflow_memory.annotations.destructiveHint, true);
   assert.equal(byName.remember_workflow.annotations.readOnlyHint, false);
+});
+
+test("the core toolset is opt-in and keeps the complete local planning loop", () => {
+  for (const toolset of [undefined, "", "all", "unknown"]) {
+    assert.equal(selectToolDefinitions(toolset).length, 20, String(toolset));
+  }
+  const core = selectToolDefinitions(" Core ");
+  assert.deepEqual(core.map((item) => item.name), [
+    "plan_work", "propose_support_consent", "transition_support_consent", "get_next_work",
+    "record_work_event", "evaluate_gate", "get_router_status",
+  ]);
+  assert.ok(core.every((item) => ["local-r0", "conditional-local"].includes(item.runtimeRequirement)));
+});
+
+test("tool definitions stay within the model-facing size budget", () => {
+  // Every client loads these before the first request, so growth is a cost for all users.
+  const text = TOOL_DEFINITIONS.map((item) => item.description).join("");
+  assert.ok(text.length < 6_500, `descriptions use ${text.length} characters`);
+  assert.ok(TOOL_DEFINITIONS.every((item) => item.description.length < 700));
 });

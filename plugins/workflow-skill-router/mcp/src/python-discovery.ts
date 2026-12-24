@@ -17,7 +17,7 @@ export function candidates(platform: NodeJS.Platform): readonly PythonCommand[] 
 }
 
 const TRANSIENT_SPAWN_CODES = new Set(["EACCES", "EAGAIN", "EBUSY", "EPERM"]);
-const SPAWN_RETRY_DELAYS_MS = [60, 180, 400] as const;
+const SPAWN_RETRY_DELAYS_MS = [60, 180, 400, 800, 1_500] as const;
 
 function isTransientSpawnError(error: unknown) {
   const { code, syscall } = (error ?? {}) as NodeJS.ErrnoException;

@@ -5,7 +5,7 @@ import { CfWorkerJsonSchemaValidator } from "./cfworker-json-schema-provider.js"
 import { CoreBridgeError, CoreClient } from "./core-client.js";
 import { resolveHost } from "./host.js";
 import { startupFailureMessage } from "./startup-diagnostics.js";
-import { TOOL_DEFINITIONS } from "./tool-definitions.js";
+import { selectToolDefinitions } from "./tool-definitions.js";
 import { TOOL_OUTPUT_SCHEMAS } from "./tool-output-schemas.js";
 import { MEMORY_INPUT_SCHEMAS, isMemoryTool } from "./memory-tool-schemas.js";
 import { PLAN_WORK_INPUT_SCHEMA } from "./tool-schemas.js";
@@ -42,7 +42,7 @@ const trustedWorkspaceRoots = async () => {
     .filter(Boolean);
   return collectTrustedWorkspaceRoots(clientRoots, configured);
 };
-for (const definition of TOOL_DEFINITIONS) {
+for (const definition of selectToolDefinitions()) {
   server.registerTool(definition.name, {
     title: definition.title,
     description: definition.description,

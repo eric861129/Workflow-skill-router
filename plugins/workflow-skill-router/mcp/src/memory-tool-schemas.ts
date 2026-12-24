@@ -23,15 +23,15 @@ const dimension = z.enum(["work-mode", "phase-order", "primary-skill", "support-
 const purgeScope = z.enum(["history-only", "analytics-only", "candidates-only", "revisions-only", "managed-profiles-only", "all-memory-data"]);
 const context = z.object({
   session_id: key.max(128), actor: key.max(128), runtime_policy_snapshot_id: key.max(128),
-}).strict().describe("Session/actor correlation context; these identifiers do not grant Host write authority.");
+}).strict().describe("Session and actor IDs; they grant no Host write authority.");
 const control = {
   context,
   workspace_root: z.string().min(1).max(4096).refine((value) => !value.includes("\0"))
-    .nullable().describe("Optional Workspace root bound to MCP Client or operator-advertised roots before Core access; never a target filename."),
+    .nullable().describe("Authorized Workspace root, or null; never a target filename."),
 };
 const mutation = {
-  idempotency_key: key.describe("Stable key for replaying the identical bounded intent."),
-  correlation_id: key.describe("Public-safe correlation identity. A changed identity is not the same replay."),
+  idempotency_key: key.describe("Stable key; reuse it only to replay the same command."),
+  correlation_id: key.describe("Public-safe trace ID; keep it unchanged on replay."),
 };
 const version = z.number().int().min(1).max(2_147_483_647);
 const correctionDimensions = z.array(dimension).max(7)
@@ -75,7 +75,7 @@ export const MEMORY_INPUT_SCHEMAS = {
   purge_workflow_memory: z.object({
     context, ...mutation, scope: purgeScope, expected_summary_digest: digest,
     include_managed_profiles: z.boolean(),
-    confirmed: z.literal(true).describe("Explicit confirmation of the destructive scope. Never inferred from Memory mode."),
+    confirmed: z.literal(true).describe("The user's explicit confirmation of this deletion; never inferred."),
   }).strict(),
 } as const;
 
