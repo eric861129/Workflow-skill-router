@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import fields, is_dataclass
 from datetime import datetime
 from enum import Enum
+from functools import cache
 import types
 from typing import Any, Literal, Mapping, Union, get_args, get_origin, get_type_hints
 
@@ -60,14 +61,21 @@ def _decode(value: Any, expected: Any) -> Any:
     return value
 
 
+@cache
+def _field_types(cls) -> Mapping[str, Any]:
+    # 解析延後求值的 annotation 需要重新編譯字串；每個 command 型別只做一次。
+    hints = get_type_hints(cls)
+    return types.MappingProxyType({field.name: hints[field.name] for field in fields(cls)})
+
+
 def _decode_dataclass(cls, value: Any):
     if not isinstance(value, Mapping): raise ServiceCodecError(f"{cls.__name__} 必須是 object")
-    expected_fields = {field.name for field in fields(cls)}
+    field_types = _field_types(cls)
+    expected_fields = set(field_types)
     actual = {str(key) for key in value}
     if actual != expected_fields:
         raise ServiceCodecError(f"{cls.__name__} fields mismatch: missing={sorted(expected_fields-actual)}, unknown={sorted(actual-expected_fields)}")
-    hints = get_type_hints(cls)
-    return cls(**{field.name: _decode(value[field.name], hints[field.name]) for field in fields(cls)})
+    return cls(**{name: _decode(value[name], expected) for name, expected in field_types.items()})
 
 
 def _encode(value: Any) -> Any:

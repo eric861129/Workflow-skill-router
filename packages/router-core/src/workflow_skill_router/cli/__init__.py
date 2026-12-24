@@ -94,6 +94,7 @@ def main(argv: list[str] | None = None) -> int:
         from workflow_skill_router.tool_dispatch import ToolDispatcher
 
         service = LocalControlPlaneService(Path(args.database))
+        service.keep_database_open()
         serve(sys.stdin, sys.stdout, ToolDispatcher(service))
         return 0
     if args.command == "doctor":
