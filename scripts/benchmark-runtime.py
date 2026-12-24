@@ -11,6 +11,7 @@ interleaved in the same process tree so machine drift affects both equally.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -40,6 +41,10 @@ CONTEXT = {
 denied_starts = 0
 
 
+class StartupFailure(Exception):
+    """The MCP server exited before it answered `initialize`."""
+
+
 def open_process(command: list[str], **options) -> tuple[subprocess.Popen, float]:
     """Start a process and return it with its start time.
 
@@ -52,8 +57,8 @@ def open_process(command: list[str], **options) -> tuple[subprocess.Popen, float
         started = time.perf_counter()
         try:
             return subprocess.Popen(
-                command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL, text=True, encoding="utf-8", **options,
+                command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+                encoding="utf-8", **{"stderr": subprocess.DEVNULL, **options},
             ), started
         except PermissionError:
             denied_starts += 1
@@ -167,8 +172,10 @@ def mcp_sample(runtime: Path, data_dir: Path) -> tuple[float, dict]:
 
     environment = dict(os.environ, WORKFLOW_SKILL_ROUTER_DATA_DIR=str(data_dir))
     root = runtime.parents[1]
+    diagnostics = tempfile.TemporaryFile()
     process, started = open_process(
         ["node", str(root / "mcp" / "server.bundle.mjs")], cwd=root, env=environment,
+        stderr=diagnostics,
     )
 
     def send(message: dict) -> None:
@@ -182,7 +189,10 @@ def mcp_sample(runtime: Path, data_dir: Path) -> tuple[float, dict]:
         }})
         first_line = process.stdout.readline()
         if not first_line:
-            raise SystemExit(f"MCP server exited during startup: {process.wait(timeout=10)}")
+            process.wait(timeout=10)
+            diagnostics.seek(0)
+            text = diagnostics.read().decode("utf-8", "replace")
+            raise StartupFailure(text.rpartition("Reason code: ")[2].strip() or "no diagnostics")
         send({"method": "notifications/initialized", "params": {}})
         send({"id": 2, "method": "tools/list", "params": {}})
         listed = json.loads(process.stdout.readline())
@@ -192,6 +202,7 @@ def mcp_sample(runtime: Path, data_dir: Path) -> tuple[float, dict]:
         process.wait(timeout=10)
         process.stdin.close()
         process.stdout.close()
+        diagnostics.close()
     tools = listed["result"]["tools"]
     inputs = [
         {key: tool[key] for key in ("name", "description", "inputSchema")} for tool in tools
@@ -259,10 +270,18 @@ def main() -> int:
             if shutil.which("node") and (runtime.parents[1] / "mcp" / "server.bundle.mjs").is_file():
                 ready = []
                 payload: dict = {}
+                failures: list[str] = []
                 for _ in range(max(3, args.starts // 2)):
-                    elapsed, payload = mcp_sample(runtime, warm[name])
-                    ready.append(elapsed)
-                report[name]["mcp_ready"] = summary(ready)
+                    try:
+                        elapsed, payload = mcp_sample(runtime, warm[name])
+                        ready.append(elapsed)
+                    except StartupFailure as failure:
+                        failures.append(str(failure))
+                if not ready:
+                    raise SystemExit(f"{name}: every MCP server start failed: {failures[-1]}")
+                report[name]["mcp_ready"] = {**summary(ready), "failed_starts": len(failures)}
+                if failures:
+                    report[name]["mcp_start_failures"] = dict(Counter(failures))
                 report[name]["payload"] = payload
 
     document = {

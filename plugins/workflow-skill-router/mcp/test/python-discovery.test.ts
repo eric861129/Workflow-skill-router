@@ -16,7 +16,11 @@ function spawnError(code: string) {
 }
 
 test("Python candidate order is stable on each platform", () => {
-  assert.deepEqual(candidates("win32"), [{ command: "py", prefixArgs: ["-3.11"] }, { command: "python", prefixArgs: [] }]);
+  assert.deepEqual(candidates("win32"), [
+    { command: "py", prefixArgs: ["-3"] },
+    { command: "python", prefixArgs: [] },
+    { command: "py", prefixArgs: ["-3.11"] },
+  ]);
   assert.deepEqual(candidates("linux"), [{ command: "python3", prefixArgs: [] }, { command: "python", prefixArgs: [] }]);
 });
 

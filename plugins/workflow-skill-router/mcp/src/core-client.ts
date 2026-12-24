@@ -31,7 +31,9 @@ type CoreClientOptions = {
   maxQueuedWrites?: number;
 };
 const DEFAULT_MAX_QUEUED_WRITES = 64;
+// Host 對 MCP server 的啟動等待有限，所以第一次較短；之後由工具呼叫觸發，可以等久一點。
 const STARTUP_HANDSHAKE_TIMEOUT_MS = 5_000;
+const LATER_HANDSHAKE_TIMEOUT_MS = 15_000;
 // 保留控制訊息不會加入 PUBLIC_TOOLS；既有 bridge 回傳 unknown-tool 即證明 JSONL 已可收發。
 const STARTUP_HANDSHAKE_TOOL = "__workflow_skill_router_bridge_ready__";
 
@@ -49,6 +51,7 @@ export class CoreClient {
   private child?: ChildProcessWithoutNullStreams;
   private startPromise?: Promise<void>;
   private closeRequested = false;
+  private handshakeTimeout = STARTUP_HANDSHAKE_TIMEOUT_MS;
   private failedStart?: { error: unknown; output: Buffer[] };
   private generation = 0;
   private sequence = 0;
@@ -71,6 +74,7 @@ export class CoreClient {
       await this.startPromise;
     } finally {
       this.startPromise = undefined;
+      this.handshakeTimeout = LATER_HANDSHAKE_TIMEOUT_MS;
     }
   }
 
@@ -157,7 +161,7 @@ export class CoreClient {
       if (this.isActiveBridge(child, generation)) {
         this.failGeneration(new Error("bridge-startup-timeout"), true);
       }
-    }, STARTUP_HANDSHAKE_TIMEOUT_MS);
+    }, this.handshakeTimeout);
     try {
       child.stdin.write(JSON.stringify({
         request_id: requestId,

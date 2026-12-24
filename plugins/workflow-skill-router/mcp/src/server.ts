@@ -6,7 +6,8 @@ import { CfWorkerJsonSchemaValidator } from "./cfworker-json-schema-provider.js"
 import { CoreBridgeError, CoreClient } from "./core-client.js";
 import { resolveHost } from "./host.js";
 import { applyRequestDefaults, workspaceSessionId } from "./request-defaults.js";
-import { startupFailureMessage } from "./startup-diagnostics.js";
+import { isRecoverableStartError } from "./python-discovery.js";
+import { bridgeUnavailableDetails, startupPostponedMessage, startupFailureMessage } from "./startup-diagnostics.js";
 import { TOOLSET_ENVIRONMENT_VARIABLE, selectToolDefinitions } from "./tool-definitions.js";
 import { defaultDataDir, isMemoryInUse } from "./state-path.js";
 import { TOOL_OUTPUT_SCHEMAS } from "./tool-output-schemas.js";
@@ -24,8 +25,12 @@ export const MCP_SERVER_VERSION = "2.1.2";
 const core = new CoreClient();
 // Host 設定錯誤時在啟動 Python bridge 前 fail closed；Python core 也會再驗證一次。
 try { resolveHost(); await core.start(); } catch (error) {
-  process.stderr.write(startupFailureMessage(error));
-  process.exit(78);
+  if (!isRecoverableStartError(error)) {
+    process.stderr.write(startupFailureMessage(error));
+    process.exit(78);
+  }
+  // Host 只啟動一次 MCP server；暫時的拒絕或逾時不該讓整個 session 失去 Router。
+  process.stderr.write(startupPostponedMessage(error));
 }
 const server = new McpServer(
   { name: "workflow-skill-router", version: MCP_SERVER_VERSION },
@@ -80,6 +85,14 @@ for (const definition of selectToolDefinitions(process.env[TOOLSET_ENVIRONMENT_V
           : isMemoryTool(definition.name)
             ? MEMORY_INPUT_SCHEMAS[definition.name].parse(boundArguments)
             : boundArguments;
+        try {
+          await core.start();
+        } catch (error) {
+          return {
+            isError: true,
+            content: [{ type: "text" as const, text: JSON.stringify(bridgeUnavailableDetails(error)) }],
+          };
+        }
         const rawResult = await core.call(definition.name, validatedArguments);
         const result = TOOL_OUTPUT_SCHEMAS[definition.name].parse(rawResult);
         return {

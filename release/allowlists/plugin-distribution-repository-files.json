@@ -28,6 +28,7 @@
     "mcp/test/request-defaults.test.ts",
     "mcp/test/runtime-output-validation.test.ts",
     "mcp/test/runtime-readiness.test.ts",
+    "mcp/test/startup-denied.test.ts",
     "mcp/test/startup-diagnostics.test.ts",
     "mcp/test/state-path.test.ts",
     "mcp/test/tool-metadata.test.ts",

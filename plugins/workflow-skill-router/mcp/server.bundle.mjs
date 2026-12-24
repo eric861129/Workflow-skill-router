@@ -30465,13 +30465,20 @@ var PythonDiscoveryError = class extends Error {
   }
 };
 function candidates(platform) {
-  return platform === "win32" ? [{ command: "py", prefixArgs: ["-3.11"] }, { command: "python", prefixArgs: [] }] : [{ command: "python3", prefixArgs: [] }, { command: "python", prefixArgs: [] }];
+  return platform === "win32" ? [
+    { command: "py", prefixArgs: ["-3"] },
+    { command: "python", prefixArgs: [] },
+    { command: "py", prefixArgs: ["-3.11"] }
+  ] : [{ command: "python3", prefixArgs: [] }, { command: "python", prefixArgs: [] }];
 }
 var TRANSIENT_SPAWN_CODES = /* @__PURE__ */ new Set(["EACCES", "EAGAIN", "EBUSY", "EPERM"]);
-var SPAWN_RETRY_DELAYS_MS = [60, 180, 400, 800, 1500];
+var SPAWN_RETRY_DELAYS_MS = [60, 180, 400, 800];
 function isTransientSpawnError(error62) {
   const { code, syscall } = error62 ?? {};
   return TRANSIENT_SPAWN_CODES.has(code ?? "") && Boolean(syscall?.startsWith("spawn"));
+}
+function isRecoverableStartError(error62) {
+  return isTransientSpawnError(error62) || error62 instanceof Error && error62.message === "bridge-startup-timeout";
 }
 async function retryTransientSpawn(operation, delays = SPAWN_RETRY_DELAYS_MS) {
   for (const delay of delays) {
@@ -30519,10 +30526,15 @@ async function startWithPython(platform, start, { probe = defaultProbe, override
   const choices = override ? [{ command: override, prefixArgs: [] }] : candidates(platform);
   let confirmedUnsupported = false;
   let lastFailure;
+  let denied;
   for (const choice of choices) {
     try {
       return await start(choice);
     } catch (startFailure) {
+      if (isTransientSpawnError(startFailure)) {
+        denied = startFailure;
+        continue;
+      }
       let version3;
       try {
         version3 = await probe(choice);
@@ -30541,6 +30553,7 @@ async function startWithPython(platform, start, { probe = defaultProbe, override
       }
     }
   }
+  if (denied) throw denied;
   if (confirmedUnsupported) throw new PythonDiscoveryError();
   throw lastFailure ?? new Error("python-probe-failed");
 }
@@ -30571,6 +30584,7 @@ async function resolveState(platform, pluginRoot, env = process.env, home = os.h
 // mcp/src/core-client.ts
 var DEFAULT_MAX_QUEUED_WRITES = 64;
 var STARTUP_HANDSHAKE_TIMEOUT_MS = 5e3;
+var LATER_HANDSHAKE_TIMEOUT_MS = 15e3;
 var STARTUP_HANDSHAKE_TOOL = "__workflow_skill_router_bridge_ready__";
 var CoreBridgeError = class extends Error {
   constructor(code, details) {
@@ -30594,6 +30608,7 @@ var CoreClient = class {
   child;
   startPromise;
   closeRequested = false;
+  handshakeTimeout = STARTUP_HANDSHAKE_TIMEOUT_MS;
   failedStart;
   generation = 0;
   sequence = 0;
@@ -30610,6 +30625,7 @@ var CoreClient = class {
       await this.startPromise;
     } finally {
       this.startPromise = void 0;
+      this.handshakeTimeout = LATER_HANDSHAKE_TIMEOUT_MS;
     }
   }
   async startBridge() {
@@ -30690,7 +30706,7 @@ var CoreClient = class {
       if (this.isActiveBridge(child, generation)) {
         this.failGeneration(new Error("bridge-startup-timeout"), true);
       }
-    }, STARTUP_HANDSHAKE_TIMEOUT_MS);
+    }, this.handshakeTimeout);
     try {
       child.stdin.write(JSON.stringify({
         request_id: requestId,
@@ -30966,6 +30982,18 @@ function startupReasonCode(error62) {
     return `${syscall?.startsWith("spawn") ? "spawn" : "filesystem"}-${code.toLowerCase()}`;
   }
   return PUBLIC_REASONS.has(error62.message) ? error62.message : "unclassified";
+}
+var BRIDGE_UNAVAILABLE = "bridge-unavailable";
+function startupPostponedMessage(error62) {
+  return `Workflow Skill Router: Python was refused by the operating system or did not answer in time. The next tool call tries again. Reason code: ${startupReasonCode(error62)}
+`;
+}
+function bridgeUnavailableDetails(error62) {
+  return {
+    code: BRIDGE_UNAVAILABLE,
+    reason_code: startupReasonCode(error62),
+    fallback_action: "Retry once. If it fails again, report skill-only-fallback and continue without durable state."
+  };
 }
 function startupFailureMessage(error62) {
   const message = error62 instanceof HostConfigurationError ? HOST_STARTUP_FAILURE : error62 instanceof PythonDiscoveryError ? PYTHON_STARTUP_FAILURE : GENERIC_STARTUP_FAILURE;
@@ -32109,8 +32137,11 @@ try {
   resolveHost();
   await core.start();
 } catch (error62) {
-  process.stderr.write(startupFailureMessage(error62));
-  process.exit(78);
+  if (!isRecoverableStartError(error62)) {
+    process.stderr.write(startupFailureMessage(error62));
+    process.exit(78);
+  }
+  process.stderr.write(startupPostponedMessage(error62));
 }
 var server = new McpServer(
   { name: "workflow-skill-router", version: MCP_SERVER_VERSION },
@@ -32157,6 +32188,14 @@ for (const definition of selectToolDefinitions(process.env[TOOLSET_ENVIRONMENT_V
           await trustedWorkspaceRoots()
         ) : isMemoryTool(definition.name) ? bindMemoryWorkspaceRoot(definition.name, MEMORY_INPUT_SCHEMAS[definition.name].parse(arguments_), await trustedWorkspaceRoots()) : arguments_;
         const validatedArguments = definition.name === "plan_work" ? PLAN_WORK_INPUT_SCHEMA.parse(boundArguments) : isMemoryTool(definition.name) ? MEMORY_INPUT_SCHEMAS[definition.name].parse(boundArguments) : boundArguments;
+        try {
+          await core.start();
+        } catch (error62) {
+          return {
+            isError: true,
+            content: [{ type: "text", text: JSON.stringify(bridgeUnavailableDetails(error62)) }]
+          };
+        }
         const rawResult = await core.call(definition.name, validatedArguments);
         const result = TOOL_OUTPUT_SCHEMAS[definition.name].parse(rawResult);
         return {

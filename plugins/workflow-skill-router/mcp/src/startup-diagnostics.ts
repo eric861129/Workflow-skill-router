@@ -29,6 +29,23 @@ export function startupReasonCode(error: unknown): string {
   return PUBLIC_REASONS.has(error.message) ? error.message : "unclassified";
 }
 
+export const BRIDGE_UNAVAILABLE = "bridge-unavailable";
+
+/** The server keeps running, because the Python process may start on the next attempt. */
+export function startupPostponedMessage(error: unknown) {
+  return "Workflow Skill Router: Python was refused by the operating system or did not answer in time. "
+    + `The next tool call tries again. Reason code: ${startupReasonCode(error)}\n`;
+}
+
+/** Public-safe tool error: a reason code and the next step, never a local path. */
+export function bridgeUnavailableDetails(error: unknown) {
+  return {
+    code: BRIDGE_UNAVAILABLE,
+    reason_code: startupReasonCode(error),
+    fallback_action: "Retry once. If it fails again, report skill-only-fallback and continue without durable state.",
+  };
+}
+
 export function startupFailureMessage(error: unknown) {
   const message = error instanceof HostConfigurationError
     ? HOST_STARTUP_FAILURE

@@ -11,22 +11,34 @@ export class PythonDiscoveryError extends Error {
 }
 
 export function candidates(platform: NodeJS.Platform): readonly PythonCommand[] {
+  // `py -3` picks the newest installed Python 3, so machines without exactly 3.11 start at once.
+  // `py -3.11` stays last for a launcher whose configured default is older.
   return platform === "win32"
-    ? [{ command: "py", prefixArgs: ["-3.11"] }, { command: "python", prefixArgs: [] }]
+    ? [
+      { command: "py", prefixArgs: ["-3"] },
+      { command: "python", prefixArgs: [] },
+      { command: "py", prefixArgs: ["-3.11"] },
+    ]
     : [{ command: "python3", prefixArgs: [] }, { command: "python", prefixArgs: [] }];
 }
 
 const TRANSIENT_SPAWN_CODES = new Set(["EACCES", "EAGAIN", "EBUSY", "EPERM"]);
-const SPAWN_RETRY_DELAYS_MS = [60, 180, 400, 800, 1_500] as const;
+const SPAWN_RETRY_DELAYS_MS = [60, 180, 400, 800] as const;
 
-function isTransientSpawnError(error: unknown) {
+export function isTransientSpawnError(error: unknown) {
   const { code, syscall } = (error ?? {}) as NodeJS.ErrnoException;
   return TRANSIENT_SPAWN_CODES.has(code ?? "") && Boolean(syscall?.startsWith("spawn"));
 }
 
+/** Failures that say nothing about the installation: a refused process, or a machine too busy to answer. */
+export function isRecoverableStartError(error: unknown) {
+  return isTransientSpawnError(error)
+    || (error instanceof Error && error.message === "bridge-startup-timeout");
+}
+
 /**
- * Windows 的即時防護會短暫拒絕建立行程（EPERM）。Host 只在 session 開始時啟動一次 MCP
- * server，所以一次暫時失敗會讓整個 session 沒有 Router；這裡做有上限的重試。
+ * 作業系統或防護軟體可能暫時拒絕建立行程（EPERM）。這裡只做短暫重試；仍被拒絕時由 server
+ * 繼續服務，並在下一次工具呼叫時再試，避免整個 session 失去 Router。
  */
 export async function retryTransientSpawn<T>(
   operation: () => Promise<T>,
@@ -75,10 +87,16 @@ export async function startWithPython<T>(
   const choices = override ? [{ command: override, prefixArgs: [] as string[] }] : candidates(platform);
   let confirmedUnsupported = false;
   let lastFailure: Error | undefined;
+  let denied: unknown;
   for (const choice of choices) {
     try {
       return await start(choice);
     } catch (startFailure) {
+      if (isTransientSpawnError(startFailure)) {
+        // 行程根本沒有建立，探測版本只會遇到相同的拒絕。
+        denied = startFailure;
+        continue;
+      }
       let version: string;
       try {
         version = await probe(choice);
@@ -98,6 +116,7 @@ export async function startWithPython<T>(
       }
     }
   }
+  if (denied) throw denied;
   if (confirmedUnsupported) throw new PythonDiscoveryError();
   throw lastFailure ?? new Error("python-probe-failed");
 }
