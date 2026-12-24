@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .contract import RoutingPreferenceProfile, RoutingProfileRule, SkillTreePhase
+from .keywords import matches_any_keyword
 from .layers import LayeredRoutingProfile, ProfileSourceClass
 
 
@@ -95,15 +96,11 @@ def _match_trace(
     unmatched_dimensions: list[str] = []
     reason_codes: list[str] = []
 
-    objective_folded = objective.casefold()
     checks = (
         (
             "objective_keywords",
             bool(matcher.objective_keywords),
-            any(
-                keyword.casefold() in objective_folded
-                for keyword in matcher.objective_keywords
-            ),
+            matches_any_keyword(matcher.objective_keywords, objective),
             "objective-keyword-miss",
         ),
         (
@@ -205,11 +202,7 @@ def _objective_keywords_cover(
     if not lower:
         return False
     return all(
-        any(
-            higher_keyword.casefold() in lower_keyword.casefold()
-            for higher_keyword in higher
-        )
-        for lower_keyword in lower
+        matches_any_keyword(higher, lower_keyword) for lower_keyword in lower
     )
 
 
