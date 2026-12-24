@@ -3,14 +3,12 @@ from __future__ import annotations
 from contextlib import closing
 from dataclasses import replace
 from datetime import UTC, datetime
+from functools import cached_property
 import hashlib
 import json
 from pathlib import Path
 import re
 import sqlite3
-
-from workflow_skill_router.memory.service import WorkflowMemoryService
-from workflow_skill_router.memory.tool_api import MemoryToolAdapter
 
 from workflow_skill_router.local_work import (
     append_local_transition,
@@ -119,8 +117,14 @@ class LocalControlPlaneService:
     def __init__(self, database: Path) -> None:
         self._database = database
         migrate(database)
-        self._memory = WorkflowMemoryService(database)
-        self._memory_tools = MemoryToolAdapter(self._memory)
+
+    @cached_property
+    def _memory_tools(self):
+        # Workflow Memory 預設關閉；第一次呼叫 Memory 工具時才載入，不讓每次啟動都付出成本。
+        from workflow_skill_router.memory.service import WorkflowMemoryService
+        from workflow_skill_router.memory.tool_api import MemoryToolAdapter
+
+        return MemoryToolAdapter(WorkflowMemoryService(self._database))
 
     def get_memory_status(self, command):
         return self._memory_tools.get_memory_status(command)
