@@ -50,6 +50,12 @@ const trustedWorkspaceRoots = async () => {
     .filter(Boolean);
   return collectTrustedWorkspaceRoots(clientRoots, configured);
 };
+// Host 關閉 stdin 就代表 session 結束。完成進行中的呼叫後關閉 bridge，行程便會自行結束並釋放
+// 資料庫檔案；若不處理，Host 只能等逾時後強制終止。
+let hostDisconnected = false;
+let activeCalls = 0;
+const closeWhenIdle = () => { if (hostDisconnected && activeCalls === 0) void core.close(); };
+process.stdin.once("end", () => { hostDisconnected = true; setImmediate(closeWhenIdle); });
 // 同一個行程內固定不變：roots 之後即使改變，也不會讓進行中的 plan 換到另一個 session。
 let sessionId: Promise<string> | undefined;
 const defaultSessionId = () => (sessionId ??= trustedWorkspaceRoots().then((roots) => workspaceSessionId(roots)));
@@ -64,6 +70,7 @@ for (const definition of selectToolDefinitions(process.env[TOOLSET_ENVIRONMENT_V
     annotations: definition.annotations,
   },
     async (rawArguments: unknown) => {
+      activeCalls += 1;
       try {
         const given = (rawArguments ?? {}) as Record<string, unknown>;
         const givenSession = (given.context as { session_id?: string } | undefined)?.session_id;
@@ -118,6 +125,9 @@ for (const definition of selectToolDefinitions(process.env[TOOLSET_ENVIRONMENT_V
           };
         }
         throw error;
+      } finally {
+        activeCalls -= 1;
+        closeWhenIdle();
       }
     });
 }

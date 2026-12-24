@@ -31538,11 +31538,11 @@ var PLAN_WORK_INPUT_SCHEMA = external_exports.object({
   expected_state_version: external_exports.number().int().nonnegative().default(0),
   objective: external_exports.string().min(1).describe("The outcome the user asked for, in their own words."),
   goal_binding_id: external_exports.string().nullable().default(null).describe("Native Goal this request progresses or steers, else null."),
-  requested_work_mode: external_exports.enum(["single", "phased", "managed-goal"]).nullable().default(null).describe("Envelope requested by the user; null classifies automatically."),
+  requested_work_mode: external_exports.enum(["single", "phased", "managed-goal"]).nullable().default(null).describe("Envelope requested by the user; null uses deterministic automatic classification."),
   explicit_skill_ids: external_exports.array(external_exports.string()).default([]).describe("Skills the user named, protected by Explicit Skill Lock; [] plans automatically. Use skill:<name> or a bare Skill name; other forms are rejected."),
   explicit_semantics: external_exports.enum(["use", "only", "all"]).nullable().default(null).describe("How named Skills constrain routing; null without a lock."),
   routing_context: routingContext.optional().describe(
-    "Optional Profile matching context; grants no authority."
+    "Context for matching an optional deterministic Profile; grants no authority."
   )
 }).strict().superRefine((value, context3) => {
   if (value.explicit_skill_ids.length === 0 && value.explicit_semantics !== null) {
@@ -31964,7 +31964,7 @@ var DESCRIPTIONS = {
   rollback_profile_revision: "Create a reviewable rollback Proposal from a stored Revision. Writes no Profile: approve it with transition_profile_update; workspace files still require verified Host authority.",
   purge_workflow_memory: "Permanently delete an explicitly confirmed local Memory scope bound to the current summary Digest. Works after capture is disabled and never deletes user-owned Profiles; unsupported scopes return scope-not-available.",
   sync_runtime_context: "Synchronize a verified Host capability snapshot before routing or resuming. Requires verified-host authority; fails closed in the bundled local runtime.",
-  plan_work: "Create or replay a durable Single, Phased, or Managed Goal plan by deterministic automatic classification, plus an optional deterministic Profile from user-owned configuration. Only objective is required. Returns the envelope, its sources, and planned Skill intent; activation stays unverified until Runtime Discovery supplies evidence. Explicit Skill Lock and consent still apply. Does not activate Skills, change a native Host Goal, or grant deployment or production authority.",
+  plan_work: "Create or replay a durable Single, Phased, or Managed Goal plan by deterministic automatic classification, plus an optional deterministic Profile from user-owned configuration. Only objective is required. Returns the envelope, its sources, and planned Skill intent; activation remains unverified until Runtime Discovery supplies evidence. Explicit Skill Lock and consent still apply. Does not activate Skills, change a native Host Goal, or grant deployment or production authority.",
   propose_support_consent: "Persist one concrete Phase-scoped support Skill set for an explicit-locked plan before asking the user. Binds route, scope, revisions, and context.",
   transition_support_consent: "Apply the user's approve or reject decision to a persisted support proposal. Rejects stale scope, stale revisions, and conflicting replays.",
   get_next_work: "Return the ready or in-progress item of a Router-owned work graph with the state_version and required_check_ids for the next call (authority_mode=router-local, host_goal_mutated=false). Call it first when resuming. On decomposition-required with a null work_item nothing is executable: do not invent work_item_id or phase_id, or call record_work_event/evaluate_gate for it. Phased or Managed Goal execution needs a matching user-owned Profile Skill Tree, loaded through plan_work.routing_context with a trusted workspace root; otherwise report the limitation and stay advisory. Native Goal scheduling requires verified-host-scheduler; unsafe branches fail closed.",
@@ -32159,6 +32159,15 @@ var trustedWorkspaceRoots = async () => {
   const configured = (process.env.WORKFLOW_SKILL_ROUTER_WORKSPACE_ROOTS ?? "").split(path4.delimiter).filter(Boolean);
   return collectTrustedWorkspaceRoots(clientRoots, configured);
 };
+var hostDisconnected = false;
+var activeCalls = 0;
+var closeWhenIdle = () => {
+  if (hostDisconnected && activeCalls === 0) void core.close();
+};
+process.stdin.once("end", () => {
+  hostDisconnected = true;
+  setImmediate(closeWhenIdle);
+});
 var sessionId;
 var defaultSessionId = () => sessionId ??= trustedWorkspaceRoots().then((roots) => workspaceSessionId(roots));
 var memoryInUse = isMemoryInUse(defaultDataDir(process.platform, process.env, os2.homedir()));
@@ -32174,6 +32183,7 @@ for (const definition of selectToolDefinitions(process.env[TOOLSET_ENVIRONMENT_V
       annotations: definition.annotations
     },
     async (rawArguments) => {
+      activeCalls += 1;
       try {
         const given = rawArguments ?? {};
         const givenSession = given.context?.session_id;
@@ -32220,6 +32230,9 @@ for (const definition of selectToolDefinitions(process.env[TOOLSET_ENVIRONMENT_V
           };
         }
         throw error62;
+      } finally {
+        activeCalls -= 1;
+        closeWhenIdle();
       }
     }
   );

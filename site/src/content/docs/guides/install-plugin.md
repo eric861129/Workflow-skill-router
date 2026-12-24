@@ -63,7 +63,7 @@ Profiles stay outside the Plugin cache. Their output is `intended-unverified` un
 
 `plan_work`, `propose_support_consent`, `transition_support_consent`, and `get_router_status` are local-ready. `get_next_work`, `record_work_event`, and `evaluate_gate` are conditional-local for Router-owned work graphs. Native Goal operations, `sync_runtime_context`, and `validate_route` still require verified Host capabilities. Model evaluation tools require a configured adapter. An unavailable call returns `capability-unavailable` with its requirement and fallback.
 
-`v2.1.0` also adds eight Workflow Memory tools. Memory is default-off; the [MCP tool reference](/Workflow-skill-router/reference/mcp-tools/) lists their readiness.
+`v2.1.0` also adds eight Workflow Memory tools. Memory is default-off, and the development version lists these tools only after you add a personal Memory policy or set `WORKFLOW_SKILL_ROUTER_TOOLS=all`; the [MCP tool reference](/Workflow-skill-router/reference/mcp-tools/) lists their readiness.
 
 ## Uninstall
 

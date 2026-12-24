@@ -8,6 +8,7 @@ This document gives maintainers one compact map of the V2 trust and execution bo
 - [ADR 0002: Release assets outside Git](../adr/0002-release-assets-outside-git.md) defines source-built packages, provenance, channel behavior, and the separation between product and persisted-schema versions.
 - [ADR 0003: Deterministic support consent](../adr/0003-deterministic-support-consent-state-machine.md) moves explicit-lock support decisions from model route rewriting into a persisted fail-closed MCP state machine.
 - [ADR 0004: Explainable classification and runtime modes](../adr/0004-explainable-classification-and-runtime-modes.md) freezes classification provenance, local-versus-Host authority, and runtime readiness boundaries.
+- [ADR 0006: List usable tools and derive bookkeeping fields](../adr/0006-list-usable-tools-and-derive-bookkeeping.md) limits the default tool list and makes session and replay fields optional.
 
 ## System context
 
@@ -59,7 +60,7 @@ Managed Goal orchestration maintains a dependency graph but never mutates the na
 
 ### v2.1.x and development branch (`development-main`)
 
-`v2.1.0` adds 8 Memory tools, for 20 total; Memory is default-off. This table describes `v2.1.2` and the current checkout.
+`v2.1.0` adds 8 Memory tools, for 20 total; Memory is default-off. This table describes `v2.1.2` and the current checkout. The current checkout lists only the tools an installation can use: the seven planning tools by default, the Memory tools once a personal Memory policy or Memory history exists, and all 20 with `WORKFLOW_SKILL_ROUTER_TOOLS=all`.
 
 | Availability | Tools | Conditions |
 | --- | --- | --- |

@@ -20,8 +20,27 @@ All notable changes to Workflow Skill Router are documented here.
   `ui` no longer matches "build" and `api` no longer matches "rapid". Keywords
   in Chinese and other scripts keep substring matching. A Profile that relied
   on a fragment inside a longer word must now list that word.
-- MCP tool and field descriptions are 16% smaller in total. Schemas, tool names,
-  and authority requirements are unchanged.
+- **The MCP server lists seven tools by default instead of 20.** The eight
+  Memory tools appear once a personal Memory policy or Memory history exists.
+  The two verified-Host tools and three evaluation-adapter tools, which always
+  fail closed in the bundled runtime, need `WORKFLOW_SKILL_ROUTER_TOOLS=all`.
+  Default tool definitions shrink from 44.0 KB to 13.5 KB. Set `all` if a
+  client expects the complete list.
+- `context`, `idempotency_key`, `correlation_id`, null filters, and the plan
+  revision and evidence digest of `evaluate_gate` are optional. An omitted
+  session is derived from the workspace, and an exact retry of a command bound
+  to a state version replays. Values a caller sends are never changed, so
+  existing calls keep working. A `submit` must still state its `check_ids`.
+- `get_next_work` returns `state_version` and `required_check_ids`, and reports
+  `in-progress` for an item that was started and not finished. It used to
+  return `no-ready-work`, so interrupted work could not be found again.
+- The Codex and Claude Code `SKILL.md` files are about 40% smaller. They keep
+  the decisions a host needs every time and leave the complete rules to the
+  routing protocol reference. The `v2.1.x` model evidence does not cover the new
+  text; it must be collected again before a release.
+- On Windows the Plugin tries `py -3` before `python`, so a computer without
+  exactly Python 3.11 no longer spends a failed start and a version probe on
+  every session.
 - The bundled runtime loads only the modules a command needs, starts the bridge
   without a separate Python version probe, and reuses one database connection.
 - `local_control.py` is split into planning, plan records, progress, consent,
@@ -29,17 +48,22 @@ All notable changes to Workflow Skill Router are documented here.
 
 ### Added
 
-- `WORKFLOW_SKILL_ROUTER_TOOLS=core` advertises only the seven tools of the
-  local planning loop. Any other value keeps all 20 tools.
-- `scripts/benchmark-runtime.py` measures start time, tool latency, and
-  tool-definition size, optionally against a second runtime.
+- `WORKFLOW_SKILL_ROUTER_TOOLS` chooses the listed tools: `core` for the seven
+  planning tools only, `all` for all 20.
+- `scripts/benchmark-runtime.py` measures start time, failed starts, tool
+  latency, and tool-definition size, optionally against a second runtime.
 - `scripts/score-classifier.py` and a 630-objective corpus score the classifier.
 
 ### Fixed
 
 - A temporary Windows process-start denial (`spawn EPERM`) no longer ends the
-  MCP server for the whole session. Starts are retried for about three seconds,
-  and a bridge that exits before its handshake is started once more.
+  MCP server for the whole session, and neither does a bridge that answers too
+  late. The server keeps running, starts Python again on the next tool call, and
+  returns `bridge-unavailable` with a reason code if that fails. A bridge that
+  exits before its handshake is started once more.
+- `sync-skill.py` failed before copying anything; it works again.
+- The Plugin test builder used a fixed list of test files and silently skipped
+  new ones. It now reads the test directory.
 - Startup failures now print a public-safe reason code.
 
 ## 2.1.2

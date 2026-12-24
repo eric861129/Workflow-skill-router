@@ -33,9 +33,12 @@ The development version also prints a reason code:
 | --- | --- |
 | `python-3.11-unavailable` | Install Python 3.11 or later, or set `WORKFLOW_SKILL_ROUTER_PYTHON`. |
 | `host-unsupported` | Set `WORKFLOW_SKILL_ROUTER_HOST` to `codex` or `claude-code`, or remove it. |
-| `spawn-eperm`, `spawn-eacces` | The operating system or security software kept blocking Python for about three seconds. Restart the session; if it repeats, check the security software's log. |
+| `spawn-eperm`, `spawn-eacces` | The operating system or security software refused to start Python. The server keeps running and tries again on the next tool call; if it repeats, check the security software's log. |
+| `bridge-startup-timeout` | Python started but did not answer in time, usually because the computer is busy. The server tries again on the next tool call. |
 | `filesystem-…`, `state-path-inside-plugin` | Choose a writable state directory outside the Plugin with `WORKFLOW_SKILL_ROUTER_DATA_DIR`. |
 | `bridge-restarted`, `bridge-readiness-failed` | Python started but the Router did not. Read the Python error printed above the message, then reinstall the Plugin. |
+
+A tool call that still cannot start Python returns `bridge-unavailable` with one of these codes.
 
 If the Runtime crashes after startup, requests in that bridge generation return an error and a retry may be necessary. This is not a high-availability guarantee.
 

@@ -53,7 +53,7 @@ Managed Goal 的 Work Item 可以用 `single` 或 `phased` 作為內層 envelope
 
 ### v2.1.x 與開發中主分支（`development-main`）
 
-`v2.1.0` 增加 8 個 Memory 工具，合計 20 個；Memory 預設關閉。下表描述 `v2.1.2` 與目前原始碼。
+`v2.1.0` 增加 8 個 Memory 工具，合計 20 個；Memory 預設關閉。下表描述 `v2.1.2` 與目前原始碼。目前原始碼只列出用得到的工具：預設為七個規劃工具；有個人 Memory policy 或 Memory 歷史時加上 Memory 工具；設定 `WORKFLOW_SKILL_ROUTER_TOOLS=all` 則列出全部 20 個。
 
 | Availability | Tools | 條件 |
 | --- | --- | --- |

@@ -53,7 +53,7 @@ The rules can still be wrong. If you already know the shape of the work, say so 
 
 ### v2.1.x and development branch (`development-main`)
 
-`v2.1.0` adds 8 Memory tools, for 20 total; Memory is default-off. This table describes `v2.1.2` and the current checkout.
+`v2.1.0` adds 8 Memory tools, for 20 total; Memory is default-off. This table describes `v2.1.2` and the current checkout. The current checkout lists only the tools an installation can use: the seven planning tools by default, the Memory tools once a personal Memory policy or Memory history exists, and all 20 with `WORKFLOW_SKILL_ROUTER_TOOLS=all`.
 
 | Availability | Tools | Conditions |
 | --- | --- | --- |

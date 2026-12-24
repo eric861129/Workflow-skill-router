@@ -101,14 +101,18 @@ These changes are on `main` and not in `v2.1.2`. Measured on one Windows 11 comp
 | Replay a plan | 21.6 ms | 1.4 ms |
 | Get the next work item | 5.0 ms | 0.5 ms |
 | Start the MCP server | 638 ms | 508 ms |
-| Tool definitions your agent loads | 44.0 KB | 36.9 KB |
-| The same with `WORKFLOW_SKILL_ROUTER_TOOLS=core` | – | 15.4 KB |
+| Tool definitions your agent loads | 44.0 KB | **13.5 KB** |
+| Codex Skill instructions your agent loads | 7.2 KB | **4.3 KB** |
+| What your agent writes to run one plan through its gate | 1.9 KB | **0.7 KB** |
 
 - **Better work-shape detection.** The Router looks for the actions you asked for instead of counting keywords. It still uses fixed rules and calls no model. The [corpus, method, and limits](evaluation/v2/classifier/README.md) are in the repository; the labels were written by AI and have not been reviewed by people.
-- **Fewer tokens if you want them.** Set `WORKFLOW_SKILL_ROUTER_TOOLS=core` in the MCP server's environment to load only the seven tools a local plan uses. The default still loads all 20. At a rough 4 bytes per token, definitions drop from about 11,000 tokens to 9,000, or 4,000 with `core`; exact counts depend on the model.
+- **Fewer tokens by default.** The MCP server lists the seven planning tools. The eight Memory tools appear once you add a Memory policy, and `WORKFLOW_SKILL_ROUTER_TOOLS=all` lists all 20. At a rough 4 bytes per token, tool definitions drop from about 11,000 tokens to 3,400; exact counts depend on the model, and an agent that loads tools on demand uses less in both versions.
+- **Less for your agent to fill in.** `plan_work` needs only the objective. Session, policy, and replay fields are filled in for you, and each result carries the version and checks the next call needs.
+- **Interrupted work continues.** After a restart, `get_next_work` returns the item that was already started.
+- **A blocked start no longer costs you the session.** If the operating system refuses to start Python, the server stays up and tries again on the next tool call.
 - **Profile keywords match whole words.** `ui` no longer matches “build”, and `api` still matches “APIs” and “OpenAPI”.
 
-Reproduce the timings with `python scripts/benchmark-runtime.py`.
+Reproduce the timings with `python scripts/benchmark-runtime.py`. The shorter Skill instructions have not been evaluated with a model yet; the evidence below covers earlier versions.
 
 ## Evidence and limits
 

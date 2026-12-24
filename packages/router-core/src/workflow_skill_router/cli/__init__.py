@@ -95,7 +95,11 @@ def main(argv: list[str] | None = None) -> int:
 
         service = LocalControlPlaneService(Path(args.database))
         service.keep_database_open()
-        serve(sys.stdin, sys.stdout, ToolDispatcher(service))
+        try:
+            serve(sys.stdin, sys.stdout, ToolDispatcher(service))
+        finally:
+            # Host 斷線後立刻釋放資料庫檔案，不等直譯器結束。
+            service.close()
         return 0
     if args.command == "doctor":
         from workflow_skill_router.runtime_readiness import readiness_document

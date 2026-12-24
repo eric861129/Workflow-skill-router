@@ -30,7 +30,9 @@ class ScorecardMaturityTests(unittest.TestCase):
         )
 
         self.assertRegex(fast_check_version, re.compile(r"^\d+\.\d+\.\d+$"))
-        self.assertIn('"workspace-roots.property"', build_script)
+        # The builder runs every test file it finds, so no file can be left out of the list.
+        self.assertIn("fs.readdirSync(testDirectory)", build_script)
+        self.assertIn(r"/\.test\.(ts|js)$/", build_script)
         self.assertTrue(property_test_path.is_file())
 
         property_test = property_test_path.read_text(encoding="utf-8")

@@ -68,11 +68,11 @@ export const PLAN_WORK_INPUT_SCHEMA = z.object({
   expected_state_version: z.number().int().nonnegative().default(0),
   objective: z.string().min(1).describe("The outcome the user asked for, in their own words."),
   goal_binding_id: z.string().nullable().default(null).describe("Native Goal this request progresses or steers, else null."),
-  requested_work_mode: z.enum(["single", "phased", "managed-goal"]).nullable().default(null).describe("Envelope requested by the user; null classifies automatically."),
+  requested_work_mode: z.enum(["single", "phased", "managed-goal"]).nullable().default(null).describe("Envelope requested by the user; null uses deterministic automatic classification."),
   explicit_skill_ids: z.array(z.string()).default([]).describe("Skills the user named, protected by Explicit Skill Lock; [] plans automatically. Use skill:<name> or a bare Skill name; other forms are rejected."),
   explicit_semantics: z.enum(["use", "only", "all"]).nullable().default(null).describe("How named Skills constrain routing; null without a lock."),
   routing_context: routingContext.optional().describe(
-    "Optional Profile matching context; grants no authority.",
+    "Context for matching an optional deterministic Profile; grants no authority.",
   ),
 }).strict().superRefine((value, context) => {
   if (value.explicit_skill_ids.length === 0 && value.explicit_semantics !== null) {

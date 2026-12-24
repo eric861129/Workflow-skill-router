@@ -63,7 +63,7 @@ Profile 放在 Plugin cache 外；輸出是 `intended-unverified`，直到 Runti
 
 `plan_work`、`propose_support_consent`、`transition_support_consent` 與 `get_router_status` 是 local-ready。`get_next_work`、`record_work_event` 與 `evaluate_gate` 在 Router 自有工作圖可條件式本機執行；Native Goal、`sync_runtime_context` 與 `validate_route` 仍需要已驗證的 Host 能力。模型評測工具需要已設定 adapter。不可用的呼叫會回傳 `capability-unavailable`，並列出需求與 fallback。
 
-`v2.1.0` 另增八個 Workflow Memory 工具。Memory 預設關閉；各工具的 readiness 請見 [MCP 工具參考](/Workflow-skill-router/zh-tw/reference/mcp-tools/)。
+`v2.1.0` 另增八個 Workflow Memory 工具。Memory 預設關閉；開發版在你加入個人 Memory policy 或設定 `WORKFLOW_SKILL_ROUTER_TOOLS=all` 後才列出這些工具。各工具的 readiness 請見 [MCP 工具參考](/Workflow-skill-router/zh-tw/reference/mcp-tools/)。
 
 ## 移除
 

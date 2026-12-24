@@ -16,7 +16,7 @@ SKILL.md 決策規則的完整版本，只在選擇或同意規則有疑問時�
 7. 未來 Phase 的能力不得提前列入目前 support_skills。Phase transition 後建立新 route，不沿用或聚合舊 route。
 8. `managed-goal` 的 Primary 代表目前 Work Item 的規劃或執行能力。Goal 規劃 Work Item 只選規劃本身需要的能力；未來 Work Item 的 SKILL 只能記在計畫，進入該 Work Item 時重新路由。
 9. 除非任務本身是在維護 Router，否則不得以 workflow-skill-router 取代領域 SKILL。
-10. `availability` 是 activation gate，不是 semantic selection filter。能力不可用時保留 intended SKILL 為 Primary 並標示 unavailable／degraded；fallback 不得改寫 primary_skill 或塞入 support_skills。
+10. `availability` 是 activation gate，不是 semantic selection filter。有已驗證的 capability snapshot 時以它為準，不以名稱或安裝痕跡推定可用。能力不可用時保留 intended SKILL 為 Primary 並標示 unavailable／degraded；fallback 不得改寫 primary_skill 或塞入 support_skills。
 11. Profile 只提供 intended route；Runtime Capability Discovery、host hard constraints 與 R2/R3 approval 仍是 activation gate，能力不可用時 fail closed。
 
 ## 使用者指定 SKILL 與同意

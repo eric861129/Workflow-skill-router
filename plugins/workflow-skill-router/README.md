@@ -20,7 +20,7 @@ codex plugin add workflow-skill-router@workflow-skill-router
 codex plugin list
 ```
 
-Restart Codex or open a new Codex task, then ask Codex to show the Workflow Skill Router status. Expect the `bundled-local-r0` runtime label. The `v2.1.2` snapshot has 20 tools (10 local-ready, 5 conditional-local, 2 verified-host-required, 3 configured-adapter-required), including eight opt-in Memory tools; Memory is default-off. The previous `v2.0.2` release has 12 tools (4 local-ready, 3 conditional-local, 2 verified-host-required, 3 configured-adapter-required). Inspect `doctor` for the installed surface.
+Restart Codex or open a new Codex task, then ask Codex to show the Workflow Skill Router status. Expect the `bundled-local-r0` runtime label. The development version lists seven of its 20 tools by default ([choose which tools load](#choose-which-tools-load)). The `v2.1.2` snapshot has 20 tools (10 local-ready, 5 conditional-local, 2 verified-host-required, 3 configured-adapter-required), including eight opt-in Memory tools; Memory is default-off. The previous `v2.0.2` release has 12 tools (4 local-ready, 3 conditional-local, 2 verified-host-required, 3 configured-adapter-required). Inspect `doctor` for the installed surface.
 
 For a contributor checkout, run this from the repository root:
 
@@ -67,9 +67,17 @@ Workspace Profiles use `.codex/workflow-skill-router.json`; `plan_work.routing_c
 
 If Plugin or MCP loading is unavailable, install the separate `workflow-skill-router-skill-v2.1.2.zip` GitHub Release asset into the Codex Skills directory. Skill-only mode preserves routing instructions and Explicit Skill Lock, but scoped consent remains advisory because there is no persisted proposal or deterministic transition. It can load fixed Profile files only when the Host grants filesystem access to those locations. It also has no durable resume, CAS, complete drift detection, or sealed activation instrumentation, and must not be reported as `hybrid-full`.
 
-## Load fewer tools
+## Choose which tools load
 
-Set `WORKFLOW_SKILL_ROUTER_TOOLS=core` in the MCP server's environment to advertise only the seven tools of the local planning loop: `plan_work`, `get_next_work`, `record_work_event`, `evaluate_gate`, `get_router_status`, `propose_support_consent`, and `transition_support_consent`. Their definitions take 15.4 KB instead of 36.9 KB. Leave it unset to use Workflow Memory, a verified Host, or an evaluation adapter; the default advertises all 20 tools. This setting is not in `v2.1.2`.
+Tool definitions take context in every session, so the server lists only what the installation can use. Set `WORKFLOW_SKILL_ROUTER_TOOLS` in the MCP server's environment to change that:
+
+| Value | Tools listed |
+| --- | --- |
+| not set | The seven planning tools, plus the eight Memory tools once a personal Memory policy or Memory history exists |
+| `core` | The seven planning tools only |
+| `all` | All 20 public tools, including the two that need a verified Host and the three that need an evaluation adapter |
+
+The planning tools are `plan_work`, `get_next_work`, `record_work_event`, `evaluate_gate`, `get_router_status`, `propose_support_consent`, and `transition_support_consent`; their definitions take 13.5 KB. Restart the session after you add a Memory policy. `v2.1.2` always lists all 20 tools.
 
 ## Local state and privacy
 

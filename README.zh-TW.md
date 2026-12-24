@@ -101,14 +101,18 @@ codex plugin list
 | 重播計畫 | 21.6 ms | 1.4 ms |
 | 取得下一個工作項目 | 5.0 ms | 0.5 ms |
 | 啟動 MCP server | 638 ms | 508 ms |
-| AI agent 載入的工具定義 | 44.0 KB | 36.9 KB |
-| 設定 `WORKFLOW_SKILL_ROUTER_TOOLS=core` 之後 | – | 15.4 KB |
+| AI agent 載入的工具定義 | 44.0 KB | **13.5 KB** |
+| AI agent 載入的 Codex Skill 指令 | 7.2 KB | **4.3 KB** |
+| AI agent 走完一個計畫（到通過 gate）要寫出的內容 | 1.9 KB | **0.7 KB** |
 
 - **更準確判斷工作型態。** Router 改為找出你真正要求的動作，不再只計算關鍵字；仍使用固定規則，不呼叫任何模型。[語料、方法與限制](evaluation/v2/classifier/README.md)都在 repo 內；標註由 AI 撰寫，尚未經過人工審查。
-- **可以選擇少用 Token。** 在 MCP server 的環境變數設定 `WORKFLOW_SKILL_ROUTER_TOOLS=core`，就只載入本機計畫會用到的七個工具；預設仍載入全部 20 個。以約 4 bytes 換 1 token 粗估，工具定義從約 11,000 tokens 降到 9,000，使用 `core` 時約 4,000；實際數量依模型而定。
+- **預設就少用 Token。** MCP server 只列出七個規劃工具；加入 Memory policy 後才會出現八個 Memory 工具，設定 `WORKFLOW_SKILL_ROUTER_TOOLS=all` 則列出全部 20 個。以約 4 bytes 換 1 token 粗估，工具定義從約 11,000 tokens 降到 3,400；實際數量依模型而定，會依需要才載入工具的 agent 在兩個版本都用得更少。
+- **agent 要填的欄位更少。** `plan_work` 只需要目標；session、policy 與重播欄位會自動補上，每次結果也會附上下一次呼叫需要的版本與檢查項目。
+- **中斷的工作可以接續。** 重新啟動後，`get_next_work` 會回傳已經開始的項目。
+- **啟動被擋下時，不會整個 session 都失去 Router。** 作業系統拒絕啟動 Python 時，server 會繼續運作，並在下一次使用工具時再試。
 - **Profile 關鍵字以整個單字比對。** `ui` 不再命中 “build”，`api` 仍會命中 “APIs” 與 “OpenAPI”。
 
-執行 `python scripts/benchmark-runtime.py` 可以重現時間數據。
+執行 `python scripts/benchmark-runtime.py` 可以重現時間數據。精簡後的 Skill 指令尚未以模型評測；下方的實測結果來自較早的版本。
 
 ## 實測結果與限制
 
