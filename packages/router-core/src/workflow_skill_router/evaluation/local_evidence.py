@@ -5,9 +5,13 @@ import os
 from pathlib import Path
 import stat
 import subprocess
+import time
 
 
 _RUN_PROCESS = subprocess.run
+_SLEEP = time.sleep
+# Windows 忙碌時偶爾會拒絕建立行程；此時指令完全沒有執行，可以安全重試。
+_START_RETRY_DELAYS = (0.1, 0.4, 1.0)
 _POWERSHELL_ENV_ALLOWLIST = (
     "ComSpec",
     "LOCALAPPDATA",
@@ -115,20 +119,24 @@ class LocalEvidenceProtector:
             "-Command",
             "-",
         ]
-        try:
-            completed = _RUN_PROCESS(
-                command,
-                shell=False,
-                input=script,
-                text=True,
-                encoding="utf-8",
-                capture_output=True,
-                timeout=15,
-                check=False,
-                env=environment,
-            )
-        except (OSError, subprocess.TimeoutExpired) as error:
-            raise EvidenceProtectionError("windows_acl_command_failed") from error
+        for delay in (*_START_RETRY_DELAYS, None):
+            try:
+                completed = _RUN_PROCESS(
+                    command,
+                    shell=False,
+                    input=script,
+                    text=True,
+                    encoding="utf-8",
+                    capture_output=True,
+                    timeout=15,
+                    check=False,
+                    env=environment,
+                )
+                break
+            except (OSError, subprocess.TimeoutExpired) as error:
+                if delay is None or not isinstance(error, PermissionError):
+                    raise EvidenceProtectionError("windows_acl_command_failed") from error
+                _SLEEP(delay)
         if completed.returncode != 0 or completed.stderr.strip():
             raise EvidenceProtectionError("windows_acl_command_rejected")
         return completed.stdout.strip()
