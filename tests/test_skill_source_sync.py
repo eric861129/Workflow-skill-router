@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -5,6 +7,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "starter" / "v2" / "workflow-skill-router"
 TARGET = ROOT / "plugins" / "workflow-skill-router" / "skills" / "workflow-skill-router"
+CLAUDE_SKILL = (
+    ROOT / "plugins/claude-code/workflow-skill-router/skills/workflow-skill-router/SKILL.md"
+)
 SKILL_FILES = (
     Path("SKILL.md"),
     Path("assets/personal-routing-profile.example.json"),
@@ -31,6 +36,29 @@ class SkillSourceSyncTests(unittest.TestCase):
                 (TARGET / relative).read_bytes(),
                 relative.as_posix(),
             )
+
+    def test_sync_script_runs_and_leaves_a_synchronized_copy_unchanged(self) -> None:
+        before = {relative: (TARGET / relative).read_bytes() for relative in SKILL_FILES}
+        result = subprocess.run(
+            [sys.executable, str(TARGET.parents[1] / "scripts" / "sync-skill.py")],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        for relative, content in before.items():
+            self.assertEqual(content, (TARGET / relative).read_bytes(), relative.as_posix())
+
+    def test_skill_instructions_stay_within_their_context_budget(self) -> None:
+        # Hosts load SKILL.md on every activation; details belong in on-demand references.
+        for path in (SOURCE / "SKILL.md", CLAUDE_SKILL):
+            with self.subTest(path=path.relative_to(ROOT).as_posix()):
+                self.assertLess(len(path.read_bytes()), 5_200)
+
+    def test_claude_code_skill_states_the_same_routing_rules(self) -> None:
+        def rules(path: Path) -> str:
+            text = path.read_text(encoding="utf-8")
+            return text[text.index("## 1. "):text.index("- system、developer、safety")]
+
+        self.assertEqual(rules(SOURCE / "SKILL.md"), rules(CLAUDE_SKILL))
 
     def test_canonical_skill_states_the_consent_and_reporting_contract(self) -> None:
         skill = (SOURCE / "SKILL.md").read_text(encoding="utf-8")
