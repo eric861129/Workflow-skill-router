@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cache
 import re
 import unicodedata
 
 from workflow_skill_router.routing.models import TaskSignals
 
+from . import objective_lexicon as lexicon
+from .objective_actions import ActionOccurrence, scan_actions
 
-_CLASSIFIER_REVISION = "deterministic-objective-v2"
+
+_CLASSIFIER_REVISION = "deterministic-objective-v3"
 _MAX_OBJECTIVE_LENGTH = 4096
 _STRONG_TAGS = {
     "cross-repo": "cross-repository-signal",
@@ -17,32 +21,12 @@ _STRONG_TAGS = {
     "milestone": "milestone-signal",
     "dependency-dag": "dependency-signal",
 }
-_STRONG_PATTERNS = {
-    "cross-repo": re.compile(r"\bcross[-\s]?repositor(?:y|ies)\b|跨(?:儲存庫|倉庫|專案)"),
-    "resumable": re.compile(
-        r"\b(?:resumable|long[-\s]?running|resume)\b|(?:可續|持續|續作|保留進度|恢復(?:工作|任務|進度))"
-    ),
-    "milestone": re.compile(r"\bmilestones?\b|里程碑"),
-    "dependency-dag": re.compile(r"\bdependency[-\s]?(?:dag|graph)\b|相依(?:性)?(?:圖|工作|dag)"),
-}
-_ACTION_PATTERNS = {
-    "plan": re.compile(r"\b(?:plan|analyze|analyse)\b|(?:規劃|分析|盤點|釐清需求)"),
-    "implement": re.compile(r"\b(?:implement|build|develop|code|fix|repair)\b|(?:實作|開發|修復|修正)"),
-    "test": re.compile(r"\b(?:test|verify|validate)\b|(?:測試|驗證)"),
-    "document": re.compile(
-        r"\b(?:document|write\s+(?:documentation|docs))\b|(?:撰寫文件|文件化|更新文件)"
-    ),
-}
-_ENGLISH_NEGATION_PREFIX = re.compile(r"\b(?:do\s+not|don't|skip)\s*$")
-_COORDINATED_ENGLISH_NEGATION = re.compile(
-    r"\b(?:do\s+not|don't|skip)(?:\s+[a-z-]+){1,3}\s+(?:or|and)\s*$"
-)
-_CHINESE_NEGATION_PREFIX = re.compile(r"(?:不要|不需要|不|勿)\s*$")
-_COORDINATED_CHINESE_NEGATION = re.compile(
-    r"(?:不要|不需要|不|勿)[^,，;；]{0,16}(?:或|和|及)\s*$"
-)
-_SEQUENCE_PATTERN = re.compile(r"\b(?:then|after\s+that|finally|next)\b|(?:先|再|接著|最後)")
-_NUMBERED_STAGE_PATTERN = re.compile(r"(?:^|[;\n])\s*\d{1,2}[.)、]")
+_NUMBERED_STAGE_PATTERN = re.compile(r"(?:^|[\s;,(])(\d{1,2})[.)、](?!\d)")
+
+
+@cache
+def _pattern(expression: str) -> re.Pattern[str]:
+    return re.compile(expression)
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,13 +37,6 @@ class TaskSignalAnalysis:
     confidence: str
     classifier_revision: str
     reason_codes: tuple[str, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class _ActionOccurrence:
-    family: str
-    start: int
-    end: int
 
 
 def analyze_task_signals(
@@ -74,8 +51,9 @@ def analyze_task_signals(
     normalized_tags = _normalize_values(trusted_tags)
 
     reason_codes: list[str] = []
-    positive_actions, ignored_negation = _find_positive_actions(normalized_objective)
-    if ignored_negation:
+    scan = scan_actions(normalized_objective)
+    positive_actions = scan.actions
+    if scan.ignored_negation:
         reason_codes.append("negated-action-ignored")
 
     distinct_stages, numbered_action_entries = _count_distinct_stages(
@@ -84,7 +62,7 @@ def analyze_task_signals(
     )
     if distinct_stages > 1:
         if numbered_action_entries > 1 or (
-            _has_sequence_between_actions(normalized_objective, positive_actions)
+            _count_sequence_breaks(normalized_objective, positive_actions) > 0
         ):
             reason_codes.append("multi-stage-sequence")
         else:
@@ -141,59 +119,37 @@ def _normalize_values(values: tuple[str, ...]) -> frozenset[str]:
     )
 
 
-def _find_positive_actions(objective: str) -> tuple[tuple[_ActionOccurrence, ...], bool]:
-    positive_actions: list[_ActionOccurrence] = []
-    ignored_negation = False
-    for family, pattern in _ACTION_PATTERNS.items():
-        for match in pattern.finditer(objective):
-            occurrence = _ActionOccurrence(family, match.start(), match.end())
-            if _is_negated_occurrence(objective, occurrence):
-                ignored_negation = True
-            else:
-                positive_actions.append(occurrence)
-    return tuple(sorted(positive_actions, key=lambda action: action.start)), ignored_negation
-
-
-def _is_negated_occurrence(objective: str, occurrence: _ActionOccurrence) -> bool:
-    preceding_text = objective[max(0, occurrence.start - 48):occurrence.start]
-    return bool(
-        _ENGLISH_NEGATION_PREFIX.search(preceding_text)
-        or _COORDINATED_ENGLISH_NEGATION.search(preceding_text)
-        or _CHINESE_NEGATION_PREFIX.search(preceding_text)
-        or _COORDINATED_CHINESE_NEGATION.search(preceding_text)
-    )
-
-
 def _count_distinct_stages(
     objective: str,
-    positive_actions: tuple[_ActionOccurrence, ...],
+    positive_actions: tuple[ActionOccurrence, ...],
 ) -> tuple[int, int]:
-    action_families = {action.family for action in positive_actions}
+    families = {action.family for action in positive_actions}
     numbered_action_entries = _count_numbered_action_entries(objective, positive_actions)
-    sequenced_occurrences = len(positive_actions) if _has_sequence_between_actions(
-        objective,
-        positive_actions,
-    ) else 1
-    return max(1, len(action_families), numbered_action_entries, sequenced_occurrences), numbered_action_entries
+    sequenced = 1 + _count_sequence_breaks(objective, positive_actions)
+    return max(1, len(families), numbered_action_entries, sequenced), numbered_action_entries
 
 
-def _has_sequence_between_actions(
+def _count_sequence_breaks(
     objective: str,
-    positive_actions: tuple[_ActionOccurrence, ...],
-) -> bool:
-    return any(
-        _SEQUENCE_PATTERN.search(objective[left.end:right.start])
+    positive_actions: tuple[ActionOccurrence, ...],
+) -> int:
+    """計算相鄰動作之間有幾處明確的先後順序。"""
+    sequence = _pattern(f"{lexicon.ENGLISH_SEQUENCE}|{lexicon.CHINESE_SEQUENCE}")
+    return sum(
+        sequence.search(objective, left.end, right.start) is not None
         for left, right in zip(positive_actions, positive_actions[1:])
     )
 
 
 def _count_numbered_action_entries(
     objective: str,
-    positive_actions: tuple[_ActionOccurrence, ...],
+    positive_actions: tuple[ActionOccurrence, ...],
 ) -> int:
-    markers = list(_NUMBERED_STAGE_PATTERN.finditer(objective))
-    if not markers:
-        return 0
+    markers: list[re.Match[str]] = []
+    for marker in _NUMBERED_STAGE_PATTERN.finditer(objective):
+        # 只接受 1、2、3… 的連續編號，避免把版本或數量當成步驟。
+        if int(marker.group(1)) == len(markers) + 1:
+            markers.append(marker)
     count = 0
     for index, marker in enumerate(markers):
         entry_end = markers[index + 1].start() if index + 1 < len(markers) else len(objective)
@@ -203,16 +159,22 @@ def _count_numbered_action_entries(
 
 
 def _find_strong_evidence(objective: str, tags: frozenset[str]) -> frozenset[str]:
-    return frozenset(
+    evidence = {
         tag
-        for tag, pattern in _STRONG_PATTERNS.items()
+        for tag, expression in lexicon.STRUCTURAL_SIGNALS.items()
         if tag in tags or any(
-            not _is_negated_occurrence(
-                objective, _ActionOccurrence(tag, match.start(), match.end())
-            )
-            for match in pattern.finditer(objective)
+            not _is_negated_structure(objective, match.start())
+            for match in _pattern(expression).finditer(objective)
         )
-    )
+    }
+    named = set(_pattern(lexicon.NAMED_REPOSITORY).findall(objective))
+    if len(named - lexicon.NAMED_REPOSITORY_FILLERS) > 1:
+        evidence.add("cross-repo")
+    return frozenset(evidence)
+
+
+def _is_negated_structure(objective: str, start: int) -> bool:
+    return _pattern(lexicon.STRUCTURAL_NEGATION).search(objective[max(0, start - 48):start]) is not None
 
 
 def _confidence(distinct_stages: int, domain_count: int, managed_goal: bool) -> str:
