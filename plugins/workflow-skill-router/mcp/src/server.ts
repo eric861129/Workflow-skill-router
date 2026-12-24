@@ -1,11 +1,14 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import os from "node:os";
 import path from "node:path";
 import { CfWorkerJsonSchemaValidator } from "./cfworker-json-schema-provider.js";
 import { CoreBridgeError, CoreClient } from "./core-client.js";
 import { resolveHost } from "./host.js";
+import { applyRequestDefaults, workspaceSessionId } from "./request-defaults.js";
 import { startupFailureMessage } from "./startup-diagnostics.js";
-import { selectToolDefinitions } from "./tool-definitions.js";
+import { TOOLSET_ENVIRONMENT_VARIABLE, selectToolDefinitions } from "./tool-definitions.js";
+import { defaultDataDir, isMemoryInUse } from "./state-path.js";
 import { TOOL_OUTPUT_SCHEMAS } from "./tool-output-schemas.js";
 import { MEMORY_INPUT_SCHEMAS, isMemoryTool } from "./memory-tool-schemas.js";
 import { PLAN_WORK_INPUT_SCHEMA } from "./tool-schemas.js";
@@ -42,7 +45,12 @@ const trustedWorkspaceRoots = async () => {
     .filter(Boolean);
   return collectTrustedWorkspaceRoots(clientRoots, configured);
 };
-for (const definition of selectToolDefinitions()) {
+// 同一個行程內固定不變：roots 之後即使改變，也不會讓進行中的 plan 換到另一個 session。
+let sessionId: Promise<string> | undefined;
+const defaultSessionId = () => (sessionId ??= trustedWorkspaceRoots().then((roots) => workspaceSessionId(roots)));
+const memoryInUse = isMemoryInUse(defaultDataDir(process.platform, process.env, os.homedir()));
+for (const definition of selectToolDefinitions(process.env[TOOLSET_ENVIRONMENT_VARIABLE], { memoryInUse })) {
+  const acceptedFields = new Set(Object.keys(definition.inputSchema));
   server.registerTool(definition.name, {
     title: definition.title,
     description: definition.description,
@@ -50,11 +58,16 @@ for (const definition of selectToolDefinitions()) {
     outputSchema: definition.outputSchema,
     annotations: definition.annotations,
   },
-    async (arguments_: unknown) => {
+    async (rawArguments: unknown) => {
       try {
+        const given = (rawArguments ?? {}) as Record<string, unknown>;
+        const givenSession = (given.context as { session_id?: string } | undefined)?.session_id;
+        const arguments_ = applyRequestDefaults(
+          definition.name, given, acceptedFields, givenSession ?? await defaultSessionId(),
+        );
         const boundArguments = definition.name === "plan_work"
           ? bindPlanWorkWorkspaceRoot(
-            arguments_ as Record<string, unknown>,
+            arguments_,
             await trustedWorkspaceRoots(),
           )
           : isMemoryTool(definition.name)

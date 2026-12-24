@@ -22,16 +22,17 @@ const feedbackReason = z.enum(["user-accepted", "user-rejected", "user-correctio
 const dimension = z.enum(["work-mode", "phase-order", "primary-skill", "support-skill", "exit-gate", "matcher", "target"]);
 const purgeScope = z.enum(["history-only", "analytics-only", "candidates-only", "revisions-only", "managed-profiles-only", "all-memory-data"]);
 const context = z.object({
-  session_id: key.max(128), actor: key.max(128), runtime_policy_snapshot_id: key.max(128),
-}).strict().describe("Session and actor IDs; they grant no Host write authority.");
+  session_id: key.max(128).optional(), actor: key.max(128).optional(),
+  runtime_policy_snapshot_id: key.max(128).optional(),
+}).strict().optional().describe("Omit to use this workspace's session. Grants no Host write authority.");
 const control = {
   context,
   workspace_root: z.string().min(1).max(4096).refine((value) => !value.includes("\0"))
-    .nullable().describe("Authorized Workspace root, or null; never a target filename."),
+    .nullable().default(null).describe("Authorized Workspace root, or null; never a target filename."),
 };
 const mutation = {
-  idempotency_key: key.describe("Stable key; reuse it only to replay the same command."),
-  correlation_id: key.describe("Public-safe trace ID; keep it unchanged on replay."),
+  idempotency_key: key.optional().describe("Optional replay key."),
+  correlation_id: key.optional(),
 };
 const version = z.number().int().min(1).max(2_147_483_647);
 const correctionDimensions = z.array(dimension).max(7)

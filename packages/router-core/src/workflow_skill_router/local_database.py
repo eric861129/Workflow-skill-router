@@ -20,12 +20,15 @@ class LocalDatabase:
     def __init__(self, path: Path) -> None:
         self.path = path
         self._shared: sqlite3.Connection | None = None
+        self._keep_open = False
 
     def keep_open(self) -> None:
-        if self._shared is None:
-            self._shared = self._connect()
+        """第一次使用後才保留連線，只啟動而未呼叫工具的行程不會佔用檔案。"""
+
+        self._keep_open = True
 
     def close(self) -> None:
+        self._keep_open = False
         if self._shared is not None:
             self._shared.close()
             self._shared = None
@@ -50,6 +53,8 @@ class LocalDatabase:
 
     @contextmanager
     def _connection(self) -> Iterator[sqlite3.Connection]:
+        if self._keep_open and self._shared is None:
+            self._shared = self._connect()
         if self._shared is not None:
             yield self._shared
             return

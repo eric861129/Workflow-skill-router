@@ -124,7 +124,8 @@ class LocalWorkLoopTests(unittest.TestCase):
         item: sqlite3.Row,
         *,
         expected_state_version: int,
-        expected_evidence_digest: str,
+        expected_evidence_digest: str | None,
+        expected_plan_revision: int | None = 1,
         evidence_refs: tuple[str, ...] = (),
         idempotency_key: str = "gate-local",
         phase_id: str | None = None,
@@ -134,7 +135,7 @@ class LocalWorkLoopTests(unittest.TestCase):
             workflow_run_id=plan.workflow_run_id,
             phase_id=phase_id or item["phase_id"],
             expected_state_version=expected_state_version,
-            expected_plan_revision=1,
+            expected_plan_revision=expected_plan_revision,
             expected_evidence_digest=expected_evidence_digest,
             evidence_refs=evidence_refs,
             idempotency_key=idempotency_key,
@@ -203,6 +204,87 @@ class LocalWorkLoopTests(unittest.TestCase):
                 },
             }],
         }), encoding="utf-8")
+
+    def test_next_work_reports_what_the_following_call_needs(self) -> None:
+        plan = self.service.plan_work(self.command())
+        ready = self.service.get_next_work(self.query(plan.workflow_run_id))
+        self.assertEqual("ready", ready.status)
+        self.assertEqual(1, ready.state_version)
+        self.assertEqual((self.SINGLE_COMPLETION_CHECK_ID,), ready.required_check_ids)
+
+        item = {"work_item_id": ready.work_item.work_item_id, "phase_id": ready.work_item.phase_id}
+        for transition, status, checks in (
+            ("start", "active", ()),
+            ("pause", "paused", ()),
+            ("resume", "active", ()),
+            ("submit", "verifying", ready.required_check_ids),
+        ):
+            current = self.service.get_next_work(self.query(plan.workflow_run_id))
+            self.service.record_work_event(self.record_command(
+                plan, item, transition=transition, check_ids=checks,
+                expected_state_version=current.state_version, idempotency_key=transition,
+            ))
+            resumed = LocalControlPlaneService(self.database).get_next_work(
+                self.query(plan.workflow_run_id)
+            )
+            self.assertEqual("in-progress", resumed.status, transition)
+            self.assertEqual(status, resumed.work_item.status)
+            self.assertEqual(current.state_version + 1, resumed.state_version)
+
+        self.service.evaluate_gate(self.gate_command(
+            plan, item, expected_state_version=resumed.state_version,
+            expected_plan_revision=None, expected_evidence_digest=None,
+        ))
+        finished = self.service.get_next_work(self.query(plan.workflow_run_id))
+        self.assertEqual(("no-ready-work", None, None, ()), (
+            finished.status, finished.work_item, finished.state_version, finished.required_check_ids,
+        ))
+
+    def test_gate_without_a_digest_keeps_version_checks_and_replays_exactly(self) -> None:
+        plan = self.service.plan_work(self.command())
+        ready = self.service.get_next_work(self.query(plan.workflow_run_id)).work_item
+        item = {"work_item_id": ready.work_item_id, "phase_id": ready.phase_id}
+        self.service.record_work_event(self.record_command(
+            plan, item, transition="start", expected_state_version=1, idempotency_key="start",
+        ))
+        self.service.record_work_event(self.record_command(
+            plan, item, transition="submit", check_ids=(), expected_state_version=2,
+            idempotency_key="submit",
+        ))
+
+        def gate(**changes):
+            return self.service.evaluate_gate(self.gate_command(plan, item, **{
+                "expected_state_version": 3, "expected_plan_revision": None,
+                "expected_evidence_digest": None, **changes,
+            }))
+
+        with self.assertRaises(ConcurrencyConflict):
+            gate(expected_state_version=2, idempotency_key="stale")
+        with self.assertRaises(ConcurrencyConflict):
+            gate(expected_plan_revision=2, idempotency_key="revision")
+        with self.assertRaises(ConcurrencyConflict):
+            gate(expected_evidence_digest="sha256:" + "0" * 64, idempotency_key="digest")
+
+        failed = gate()
+        self.assertFalse(failed.passed)
+        self.assertEqual((f"missing-local-check:{self.SINGLE_COMPLETION_CHECK_ID}",), failed.failures)
+        self.assertEqual(self.local_evidence_digest(()), failed.evidence_digest)
+        self.assertTrue(gate().replayed)
+        self.assertTrue(gate(
+            expected_plan_revision=1, expected_evidence_digest=failed.evidence_digest,
+        ).replayed)
+        with self.assertRaises(IdempotencyConflict):
+            gate(expected_evidence_digest="sha256:" + "0" * 64)
+
+    def test_only_started_work_opens_a_database_connection_that_stays_open(self) -> None:
+        plan = self.service.plan_work(self.command())
+        kept = LocalControlPlaneService(self.database)
+        kept.keep_database_open()
+        self.assertIsNone(kept._database._shared)
+        kept.get_next_work(self.query(plan.workflow_run_id))
+        self.assertIsNotNone(kept._database._shared)
+        kept.close()
+        self.assertIsNone(kept._database._shared)
 
     def test_fresh_and_repeated_migration_create_append_only_graph_tables(self) -> None:
         migrate(self.database)

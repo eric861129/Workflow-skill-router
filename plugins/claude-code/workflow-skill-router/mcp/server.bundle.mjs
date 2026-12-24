@@ -26948,14 +26948,14 @@ var Protocol = class {
     const handler = this._requestHandlers.get(request.method) ?? this.fallbackRequestHandler;
     const capturedTransport = this._transport;
     const relatedTaskId = request.params?._meta?.[RELATED_TASK_META_KEY]?.taskId;
-    const sessionId = capturedTransport?.sessionId;
+    const sessionId2 = capturedTransport?.sessionId;
     const store = this._taskStore;
     let relatedTaskFound = true;
     let relatedTaskLookup;
-    if (relatedTaskId && store && this._taskMessageQueue && sessionId !== void 0) {
+    if (relatedTaskId && store && this._taskMessageQueue && sessionId2 !== void 0) {
       relatedTaskFound = false;
       relatedTaskLookup = (async () => {
-        if (!await store.getTask(relatedTaskId, sessionId)) {
+        if (!await store.getTask(relatedTaskId, sessionId2)) {
           throw new McpError(ErrorCode.InvalidParams, `Task not found: ${relatedTaskId}`);
         }
         relatedTaskFound = true;
@@ -26972,7 +26972,7 @@ var Protocol = class {
       };
       if (relatedTaskId && relatedTaskLookup) {
         const queuedError = { type: "error", message: errorResponse, timestamp: Date.now() };
-        relatedTaskLookup.then(() => this._enqueueTaskMessage(relatedTaskId, queuedError, sessionId), () => capturedTransport?.send(errorResponse)).catch((error62) => this._onerror(new Error(`Failed to send an error response: ${error62}`)));
+        relatedTaskLookup.then(() => this._enqueueTaskMessage(relatedTaskId, queuedError, sessionId2), () => capturedTransport?.send(errorResponse)).catch((error62) => this._onerror(new Error(`Failed to send an error response: ${error62}`)));
       } else if (relatedTaskId && this._taskMessageQueue) {
         this._enqueueTaskMessage(relatedTaskId, {
           type: "error",
@@ -27537,21 +27537,21 @@ var Protocol = class {
    * the error appropriately (e.g., by failing the task, logging, etc.). The Protocol layer
    * simply propagates the error.
    */
-  async _enqueueTaskMessage(taskId, message, sessionId) {
+  async _enqueueTaskMessage(taskId, message, sessionId2) {
     if (!this._taskStore || !this._taskMessageQueue) {
       throw new Error("Cannot enqueue task message: taskStore and taskMessageQueue are not configured");
     }
     const maxQueueSize = this._options?.maxTaskQueueSize;
-    await this._taskMessageQueue.enqueue(taskId, message, sessionId ?? this._transport?.sessionId, maxQueueSize);
+    await this._taskMessageQueue.enqueue(taskId, message, sessionId2 ?? this._transport?.sessionId, maxQueueSize);
   }
   /**
    * Clears the message queue for a task and rejects any pending request resolvers.
    * @param taskId The task ID whose queue should be cleared
    * @param sessionId Optional session ID for binding the operation to a specific session
    */
-  async _clearTaskQueue(taskId, sessionId) {
+  async _clearTaskQueue(taskId, sessionId2) {
     if (this._taskMessageQueue) {
-      const messages = await this._taskMessageQueue.dequeueAll(taskId, sessionId);
+      const messages = await this._taskMessageQueue.dequeueAll(taskId, sessionId2);
       for (const message of messages) {
         if (message.type === "request" && isJSONRPCRequest(message.message)) {
           const requestId = message.message.id;
@@ -27574,10 +27574,10 @@ var Protocol = class {
    * @param sessionId Session of the request that waits, passed to the task store
    * @returns Promise that resolves when an update occurs or rejects if aborted
    */
-  async _waitForTaskUpdate(taskId, signal, sessionId) {
+  async _waitForTaskUpdate(taskId, signal, sessionId2) {
     let interval = this._options?.defaultTaskPollInterval ?? 1e3;
     try {
-      const task = await this._taskStore?.getTask(taskId, sessionId);
+      const task = await this._taskStore?.getTask(taskId, sessionId2);
       if (task?.pollInterval) {
         interval = task.pollInterval;
       }
@@ -27595,7 +27595,7 @@ var Protocol = class {
       }, { once: true });
     });
   }
-  requestTaskStore(request, sessionId) {
+  requestTaskStore(request, sessionId2) {
     const taskStore = this._taskStore;
     if (!taskStore) {
       throw new Error("No task store configured");
@@ -27608,18 +27608,18 @@ var Protocol = class {
         return await taskStore.createTask(taskParams, request.id, {
           method: request.method,
           params: request.params
-        }, sessionId);
+        }, sessionId2);
       },
       getTask: async (taskId) => {
-        const task = await taskStore.getTask(taskId, sessionId);
+        const task = await taskStore.getTask(taskId, sessionId2);
         if (!task) {
           throw new McpError(ErrorCode.InvalidParams, "Failed to retrieve task: Task not found");
         }
         return task;
       },
       storeTaskResult: async (taskId, status, result) => {
-        await taskStore.storeTaskResult(taskId, status, result, sessionId);
-        const task = await taskStore.getTask(taskId, sessionId);
+        await taskStore.storeTaskResult(taskId, status, result, sessionId2);
+        const task = await taskStore.getTask(taskId, sessionId2);
         if (task) {
           const notification = TaskStatusNotificationSchema.parse({
             method: "notifications/tasks/status",
@@ -27632,18 +27632,18 @@ var Protocol = class {
         }
       },
       getTaskResult: (taskId) => {
-        return taskStore.getTaskResult(taskId, sessionId);
+        return taskStore.getTaskResult(taskId, sessionId2);
       },
       updateTaskStatus: async (taskId, status, statusMessage) => {
-        const task = await taskStore.getTask(taskId, sessionId);
+        const task = await taskStore.getTask(taskId, sessionId2);
         if (!task) {
           throw new McpError(ErrorCode.InvalidParams, `Task "${taskId}" not found - it may have been cleaned up`);
         }
         if (isTerminal(task.status)) {
           throw new McpError(ErrorCode.InvalidParams, `Cannot update task "${taskId}" from terminal status "${task.status}" to "${status}". Terminal states (completed, failed, cancelled) cannot transition to other states.`);
         }
-        await taskStore.updateTaskStatus(taskId, status, statusMessage, sessionId);
-        const updatedTask = await taskStore.getTask(taskId, sessionId);
+        await taskStore.updateTaskStatus(taskId, status, statusMessage, sessionId2);
+        const updatedTask = await taskStore.getTask(taskId, sessionId2);
         if (updatedTask) {
           const notification = TaskStatusNotificationSchema.parse({
             method: "notifications/tasks/status",
@@ -27656,7 +27656,7 @@ var Protocol = class {
         }
       },
       listTasks: (cursor) => {
-        return taskStore.listTasks(cursor, sessionId);
+        return taskStore.listTasks(cursor, sessionId2);
       }
     };
   }
@@ -29052,8 +29052,8 @@ var Server = class extends Protocol {
     this._serverInfo = _serverInfo;
     this._loggingLevels = /* @__PURE__ */ new Map();
     this.LOG_LEVEL_SEVERITY = new Map(LoggingLevelSchema.options.map((level, index) => [level, index]));
-    this.isMessageIgnored = (level, sessionId) => {
-      const currentLevel = this._loggingLevels.get(sessionId);
+    this.isMessageIgnored = (level, sessionId2) => {
+      const currentLevel = this._loggingLevels.get(sessionId2);
       return currentLevel ? this.LOG_LEVEL_SEVERITY.get(level) < this.LOG_LEVEL_SEVERITY.get(currentLevel) : false;
     };
     this._capabilities = options?.capabilities ?? {};
@@ -29387,9 +29387,9 @@ var Server = class extends Protocol {
    * @param params
    * @param sessionId optional for stateless and backward compatibility
    */
-  async sendLoggingMessage(params, sessionId) {
+  async sendLoggingMessage(params, sessionId2) {
     if (this._capabilities.logging) {
-      if (!this.isMessageIgnored(params.level, sessionId)) {
+      if (!this.isMessageIgnored(params.level, sessionId2)) {
         return this.notification({ method: "notifications/message", params });
       }
     }
@@ -30237,8 +30237,8 @@ var McpServer = class {
    * @param params
    * @param sessionId optional for stateless and backward compatibility
    */
-  async sendLoggingMessage(params, sessionId) {
-    return this.server.sendLoggingMessage(params, sessionId);
+  async sendLoggingMessage(params, sessionId2) {
+    return this.server.sendLoggingMessage(params, sessionId2);
   }
   /**
    * Sends a resource list changed event to the client, if connected.
@@ -30449,6 +30449,7 @@ var StdioServerTransport = class {
 };
 
 // mcp/src/server.ts
+import os2 from "node:os";
 import path4 from "node:path";
 
 // mcp/src/core-client.ts
@@ -30545,6 +30546,7 @@ async function startWithPython(platform, start, { probe = defaultProbe, override
 }
 
 // mcp/src/state-path.ts
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -30554,6 +30556,9 @@ function defaultDataDir(platform, env, home) {
   if (platform === "win32") return paths.join(env.LOCALAPPDATA ?? paths.join(home, "AppData", "Local"), "Codex", "workflow-skill-router");
   if (platform === "darwin") return paths.join(home, "Library", "Application Support", "Codex", "workflow-skill-router");
   return paths.join(env.XDG_STATE_HOME ?? paths.join(home, ".local", "state"), "codex", "workflow-skill-router");
+}
+function isMemoryInUse(dataDirectory) {
+  return ["json", "yaml", "yml"].some((extension) => existsSync(path.join(dataDirectory, "config", `workflow-memory.${extension}`))) || existsSync(path.join(dataDirectory, "memory", "workflow-memory.sqlite3"));
 }
 async function resolveState(platform, pluginRoot, env = process.env, home = os.homedir()) {
   const directory = defaultDataDir(platform, env, home);
@@ -30897,6 +30902,46 @@ function resolveHost(env = process.env) {
   throw new HostConfigurationError(raw);
 }
 
+// mcp/src/request-defaults.ts
+import { createHash, randomUUID } from "node:crypto";
+var sha256 = (value) => createHash("sha256").update(value, "utf8").digest("hex");
+var canonical = (value) => {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const entries = Object.entries(value).filter(([, item]) => item !== void 0);
+    return `{${entries.sort(([left], [right]) => left < right ? -1 : 1).map(([key2, item]) => `${JSON.stringify(key2)}:${canonical(item)}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+};
+function workspaceSessionId(trustedRoots, cwd = process.cwd()) {
+  return `workspace-${sha256(trustedRoots.length > 0 ? trustedRoots.join("\n") : cwd).slice(0, 16)}`;
+}
+function applyRequestDefaults(name, arguments_, accepts, sessionId2, newId = randomUUID) {
+  const result = { ...arguments_ };
+  result.context = {
+    session_id: sessionId2,
+    actor: "local-user",
+    runtime_policy_snapshot_id: "host-default",
+    ...arguments_.context
+  };
+  if (name === "propose_support_consent" || name === "transition_support_consent") {
+    const prefix = name === "propose_support_consent" ? "" : "current_";
+    result[`${prefix}scope_anchor_id`] ??= result[`${prefix}phase_id`];
+    result[`${prefix}context_fingerprint`] ??= `sha256:${sha256(
+      `${result[`${prefix}phase_id`]}\0${result[`${prefix}scope_anchor_id`]}`
+    )}`;
+  }
+  const observation = arguments_.observation;
+  if (name === "record_work_event" && observation !== null && typeof observation === "object" && "transition" in observation) {
+    result.observation = { check_ids: [], ...observation };
+  }
+  if (accepts.has("idempotency_key") && result.idempotency_key === void 0) {
+    result.idempotency_key = accepts.has("expected_state_version") && name !== "plan_work" ? `auto-${sha256(canonical({ name, ...result, correlation_id: void 0 })).slice(0, 40)}` : `auto-${newId()}`;
+  }
+  if (accepts.has("correlation_id")) result.correlation_id ??= result.idempotency_key;
+  return result;
+}
+
 // mcp/src/startup-diagnostics.ts
 var PYTHON_STARTUP_FAILURE = "Workflow Skill Router\uFF1APython runtime \u4E0D\u53EF\u7528\uFF1BMCP server \u7121\u6CD5\u555F\u52D5\u3002\u8ACB\u6539\u7528\u7368\u7ACB\u5B89\u88DD\u7684 Skill-only \u6A21\u5F0F\u3002\n";
 var HOST_STARTUP_FAILURE = "Workflow Skill Router\uFF1AWORKFLOW_SKILL_ROUTER_HOST \u4E0D\u53D7\u652F\u63F4\uFF1BMCP server \u7121\u6CD5\u555F\u52D5\u3002\u8ACB\u8A2D\u5B9A\u70BA codex \u6216 claude-code\uFF0C\u6216\u79FB\u9664\u9019\u500B\u8B8A\u6578\u3002\n";
@@ -31069,17 +31114,17 @@ var feedbackReason = external_exports.enum(["user-accepted", "user-rejected", "u
 var dimension = external_exports.enum(["work-mode", "phase-order", "primary-skill", "support-skill", "exit-gate", "matcher", "target"]);
 var purgeScope = external_exports.enum(["history-only", "analytics-only", "candidates-only", "revisions-only", "managed-profiles-only", "all-memory-data"]);
 var context = external_exports.object({
-  session_id: key.max(128),
-  actor: key.max(128),
-  runtime_policy_snapshot_id: key.max(128)
-}).strict().describe("Session and actor IDs; they grant no Host write authority.");
+  session_id: key.max(128).optional(),
+  actor: key.max(128).optional(),
+  runtime_policy_snapshot_id: key.max(128).optional()
+}).strict().optional().describe("Omit to use this workspace's session. Grants no Host write authority.");
 var control = {
   context,
-  workspace_root: external_exports.string().min(1).max(4096).refine((value) => !value.includes("\0")).nullable().describe("Authorized Workspace root, or null; never a target filename.")
+  workspace_root: external_exports.string().min(1).max(4096).refine((value) => !value.includes("\0")).nullable().default(null).describe("Authorized Workspace root, or null; never a target filename.")
 };
 var mutation = {
-  idempotency_key: key.describe("Stable key; reuse it only to replay the same command."),
-  correlation_id: key.describe("Public-safe trace ID; keep it unchanged on replay.")
+  idempotency_key: key.optional().describe("Optional replay key."),
+  correlation_id: key.optional()
 };
 var version2 = external_exports.number().int().min(1).max(2147483647);
 var correctionDimensions = external_exports.array(dimension).max(7).refine((values) => new Set(values).size === values.length, "Correction dimensions must be unique.");
@@ -31404,15 +31449,15 @@ var MEMORY_OUTPUT_SCHEMAS = {
 
 // mcp/src/tool-schemas.ts
 var context2 = external_exports.object({
-  session_id: external_exports.string().min(1).describe("Stable session ID."),
-  actor: external_exports.string().min(1).describe("Requesting user or Host actor."),
-  runtime_policy_snapshot_id: external_exports.string().min(1).describe("Host policy snapshot ID.")
-}).strict().describe("Host-supplied request context.");
+  session_id: external_exports.string().min(1).optional(),
+  actor: external_exports.string().min(1).optional(),
+  runtime_policy_snapshot_id: external_exports.string().min(1).optional()
+}).strict().optional().describe("Omit to use this workspace's session; if set, reuse it in every call for the plan.");
 var mutation2 = {
   context: context2,
-  expected_state_version: external_exports.number().int().nonnegative().describe("Expected state version (compare-and-swap)."),
-  idempotency_key: external_exports.string().min(1).describe("Stable key; reuse it only to replay the same command."),
-  correlation_id: external_exports.string().min(1).describe("Public-safe trace ID.")
+  expected_state_version: external_exports.number().int().nonnegative().describe("state_version from the last result."),
+  idempotency_key: external_exports.string().min(1).optional().describe("Optional replay key."),
+  correlation_id: external_exports.string().min(1).optional()
 };
 var sha256Fingerprint = external_exports.string().regex(
   /^sha256:[0-9a-f]{64}$/,
@@ -31423,9 +31468,12 @@ var workObservation = external_exports.union([
   external_exports.object({
     work_item_id: external_exports.string(),
     transition: external_exports.enum(["start", "submit", "pause", "resume", "fail"]),
-    check_ids: external_exports.array(external_exports.string()),
-    reported_outcome: external_exports.string().nullable()
-  }).strict().describe("Router-local progress; check_ids lists checks actually completed."),
+    check_ids: external_exports.array(external_exports.string()).optional().describe("Required on submit: only checks actually completed."),
+    reported_outcome: external_exports.string().nullable().default(null)
+  }).strict().refine(
+    (value) => value.transition !== "submit" || value.check_ids !== void 0,
+    "submit must state check_ids; use [] when no check was completed."
+  ).describe("Router-local progress."),
   external_exports.object({ capability_id: external_exports.string(), activation_receipt_ref: external_exports.string() }).strict(),
   external_exports.object({ gate_id: external_exports.string(), evidence_kind: external_exports.string(), evidence_receipt_ref: external_exports.string() }).strict(),
   external_exports.object({ action_digest: external_exports.string(), intent_receipt_ref: external_exports.string() }).strict(),
@@ -31448,22 +31496,23 @@ var agentSnapshot = external_exports.object({
 var routingIdentifier = external_exports.string().regex(/^[a-z0-9][a-z0-9._-]{0,63}$/);
 var routingIdentifiers = external_exports.array(routingIdentifier).max(32).refine((values) => new Set(values).size === values.length, "Routing identifiers must be unique.");
 var routingContext = external_exports.object({
-  workspace_root: external_exports.string().min(1).nullable().describe(
+  workspace_root: external_exports.string().min(1).nullable().default(null).describe(
     "Authorized workspace root whose Profile may load: .codex/workflow-skill-router.json for Codex, or .claude/ before .codex/ for Claude Code."
   ),
-  domains: routingIdentifiers.describe("Domain IDs for Profile matching."),
-  tags: routingIdentifiers.describe("Task tags for Profile matching."),
-  current_phase_id: routingIdentifier.nullable().describe(
+  domains: routingIdentifiers.default([]).describe("Domain IDs for Profile matching."),
+  tags: routingIdentifiers.default([]).describe("Task tags for Profile matching."),
+  current_phase_id: routingIdentifier.nullable().default(null).describe(
     "Current Phase; only its Primary and support Skills become current intent."
   )
 }).strict();
 var PLAN_WORK_INPUT_SCHEMA = external_exports.object({
   ...mutation2,
+  expected_state_version: external_exports.number().int().nonnegative().default(0),
   objective: external_exports.string().min(1).describe("The outcome the user asked for, in their own words."),
-  goal_binding_id: external_exports.string().nullable().describe("Native Goal this request progresses or steers, else null."),
-  requested_work_mode: external_exports.enum(["single", "phased", "managed-goal"]).nullable().describe("Envelope requested by the user; null classifies automatically."),
-  explicit_skill_ids: external_exports.array(external_exports.string()).describe("Skills the user named, protected by Explicit Skill Lock; [] plans automatically. Use skill:<name> or a bare Skill name; other forms are rejected."),
-  explicit_semantics: external_exports.enum(["use", "only", "all"]).nullable().describe("How named Skills constrain routing; null without a lock."),
+  goal_binding_id: external_exports.string().nullable().default(null).describe("Native Goal this request progresses or steers, else null."),
+  requested_work_mode: external_exports.enum(["single", "phased", "managed-goal"]).nullable().default(null).describe("Envelope requested by the user; null classifies automatically."),
+  explicit_skill_ids: external_exports.array(external_exports.string()).default([]).describe("Skills the user named, protected by Explicit Skill Lock; [] plans automatically. Use skill:<name> or a bare Skill name; other forms are rejected."),
+  explicit_semantics: external_exports.enum(["use", "only", "all"]).nullable().default(null).describe("How named Skills constrain routing; null without a lock."),
   routing_context: routingContext.optional().describe(
     "Optional Profile matching context; grants no authority."
   )
@@ -31491,22 +31540,22 @@ var TOOL_INPUT_SHAPES = {
     ...mutation2,
     workflow_run_id: external_exports.string().min(1).describe("Explicit-locked workflow plan."),
     phase_id: external_exports.string().min(1).describe("Current Phase the proposal is scoped to."),
-    scope_anchor_id: external_exports.string().min(1).describe("Scope anchor of the current Phase."),
-    goal_revision: external_exports.number().int().nonnegative().nullable().describe("Native Goal revision, or null."),
-    plan_revision: external_exports.number().int().positive().describe("Current plan revision."),
+    scope_anchor_id: external_exports.string().min(1).optional().describe("Defaults to the Phase."),
+    goal_revision: external_exports.number().int().nonnegative().nullable().default(null).describe("Native Goal revision, or null."),
+    plan_revision: external_exports.number().int().positive().default(1).describe("Current plan revision."),
     primary_skill_id: external_exports.string().min(1).describe("User-locked primary Skill."),
     support_skill_ids: external_exports.array(external_exports.string().min(1)).min(1).max(3).describe("Distinct supporting Skills for this Phase."),
-    context_fingerprint: sha256Fingerprint.describe("Context fingerprint; a change invalidates consent.")
+    context_fingerprint: sha256Fingerprint.optional().describe("Optional context fingerprint; a change invalidates consent.")
   }).strict().shape,
   transition_support_consent: external_exports.object({
     ...mutation2,
     proposal_id: external_exports.string().min(1).describe("Support proposal being decided."),
     action: external_exports.enum(["approve", "reject"]).describe("The user's decision."),
     current_phase_id: external_exports.string().min(1).describe("Current Phase."),
-    current_scope_anchor_id: external_exports.string().min(1).describe("Current scope anchor."),
-    current_goal_revision: external_exports.number().int().nonnegative().nullable().describe("Native Goal revision, or null."),
-    current_plan_revision: external_exports.number().int().positive().describe("Current plan revision."),
-    current_context_fingerprint: sha256Fingerprint.describe("Current context fingerprint.")
+    current_scope_anchor_id: external_exports.string().min(1).optional().describe("Defaults to the Phase."),
+    current_goal_revision: external_exports.number().int().nonnegative().nullable().default(null).describe("Native Goal revision, or null."),
+    current_plan_revision: external_exports.number().int().positive().default(1).describe("Current plan revision."),
+    current_context_fingerprint: sha256Fingerprint.optional().describe("Required only if the proposal set one.")
   }).strict().shape,
   get_next_work: external_exports.object({
     ...control2,
@@ -31523,36 +31572,36 @@ var TOOL_INPUT_SHAPES = {
     workflow_run_id: external_exports.string().min(1).describe("Workflow run ID."),
     phase_id: external_exports.string().min(1).describe("Phase ID."),
     observation: workObservation,
-    activation_receipt_ref: external_exports.string().nullable().describe("Single-use activation receipt; null for router-local progress.")
+    activation_receipt_ref: external_exports.string().nullable().default(null).describe("Single-use activation receipt; null for router-local progress.")
   }).strict().shape,
   evaluate_gate: external_exports.object({
     ...mutation2,
     workflow_run_id: external_exports.string().min(1).describe("Workflow run ID."),
     phase_id: external_exports.string().min(1).describe("Phase ID."),
-    expected_plan_revision: external_exports.number().int().nonnegative().describe("Current plan revision."),
-    expected_evidence_digest: external_exports.string().min(1).describe('For router-local work: sha256: plus the SHA-256 of this compact, sorted-key UTF-8 JSON: {"evidence_class":"user-or-agent-reported-local","persisted_check_ids":[...sorted persisted check IDs...]}. Check IDs come from the Profile phase exit_gate, or router-local-single-completed for Single work without a Profile. Never invent evidence or use a command-output hash.'),
-    evidence_refs: external_exports.array(external_exports.string()).describe("Evidence references; [] for router-local gates.")
+    expected_plan_revision: external_exports.number().int().nonnegative().nullable().default(null).describe("Optional plan revision check."),
+    expected_evidence_digest: external_exports.string().min(1).nullable().default(null).describe("Optional evidence_digest check. Never invent one."),
+    evidence_refs: external_exports.array(external_exports.string()).default([]).describe("Evidence references; [] for router-local gates.")
   }).strict().shape,
   get_router_status: external_exports.object({
     ...control2,
-    goal_binding_id: external_exports.string().nullable().describe("Native Goal filter, or null."),
-    workflow_run_id: external_exports.string().nullable().describe("Workflow run filter, or null.")
+    goal_binding_id: external_exports.string().nullable().default(null).describe("Native Goal filter, or null."),
+    workflow_run_id: external_exports.string().nullable().default(null).describe("Workflow run filter, or null.")
   }).strict().shape,
   run_model_evaluation: external_exports.object({
     ...control2,
     authorization_ref: external_exports.string().min(1).describe("Authorization selecting a configured adapter."),
     sealed_case_ref: external_exports.string().min(1).describe("Sealed evaluation package."),
     repeats: external_exports.number().int().min(1).describe("Fresh attempts per case."),
-    idempotency_key: external_exports.string().min(1).describe("Stable replay key."),
-    correlation_id: external_exports.string().min(1).describe("Public-safe trace ID.")
+    idempotency_key: external_exports.string().min(1).optional().describe("Optional replay key."),
+    correlation_id: external_exports.string().min(1).optional()
   }).strict().shape,
   compare_evaluations: external_exports.object({
     ...control2,
     authorization_ref: external_exports.string().min(1).describe("Authorization for this comparison."),
     baseline_run_id: external_exports.string().min(1).describe("Completed baseline run."),
     candidate_run_id: external_exports.string().min(1).describe("Completed candidate run."),
-    idempotency_key: external_exports.string().min(1).describe("Stable replay key."),
-    correlation_id: external_exports.string().min(1).describe("Public-safe trace ID.")
+    idempotency_key: external_exports.string().min(1).optional().describe("Optional replay key."),
+    correlation_id: external_exports.string().min(1).optional()
   }).strict().shape,
   export_router_artifact: external_exports.object({
     ...control2,
@@ -31560,8 +31609,8 @@ var TOOL_INPUT_SHAPES = {
     comparison_ref: external_exports.string().min(1).describe("Validated comparison."),
     export_kind: external_exports.string().min(1).describe("Sanitized export format."),
     attestation_ref: external_exports.string().nullable().describe("Trusted attestation, or null for review-required output."),
-    idempotency_key: external_exports.string().min(1).describe("Stable replay key."),
-    correlation_id: external_exports.string().min(1).describe("Public-safe trace ID.")
+    idempotency_key: external_exports.string().min(1).optional().describe("Optional replay key."),
+    correlation_id: external_exports.string().min(1).optional()
   }).strict().shape
 };
 
@@ -31764,6 +31813,10 @@ var TOOL_OUTPUT_SCHEMAS = {
   transition_support_consent: supportConsent,
   get_next_work: external_exports.object({
     ...nextWorkFields,
+    state_version: external_exports.number().int().nonnegative().nullable().optional().describe(
+      "Pass as expected_state_version in the next call for this item."
+    ),
+    required_check_ids: external_exports.array(external_exports.string()).optional().describe("Checks this item's exit gate needs."),
     authority_mode: external_exports.enum(["router-local", "verified-host"]),
     host_goal_mutated: external_exports.boolean()
   }).strict().superRefine((value, context3) => {
@@ -31883,10 +31936,10 @@ var DESCRIPTIONS = {
   rollback_profile_revision: "Create a reviewable rollback Proposal from a stored Revision. Writes no Profile: approve it with transition_profile_update; workspace files still require verified Host authority.",
   purge_workflow_memory: "Permanently delete an explicitly confirmed local Memory scope bound to the current summary Digest. Works after capture is disabled and never deletes user-owned Profiles; unsupported scopes return scope-not-available.",
   sync_runtime_context: "Synchronize a verified Host capability snapshot before routing or resuming. Requires verified-host authority; fails closed in the bundled local runtime.",
-  plan_work: "Create or replay a durable Single, Phased, or Managed Goal plan by deterministic classification, plus an optional Profile from user-owned configuration. Returns the envelope, its sources, and planned Skill intent; activation stays unverified until Runtime Discovery supplies evidence. Explicit Skill Lock and consent still apply. Does not activate Skills, change a native Host Goal, or grant deployment or production authority.",
+  plan_work: "Create or replay a durable Single, Phased, or Managed Goal plan by deterministic automatic classification, plus an optional deterministic Profile from user-owned configuration. Only objective is required. Returns the envelope, its sources, and planned Skill intent; activation stays unverified until Runtime Discovery supplies evidence. Explicit Skill Lock and consent still apply. Does not activate Skills, change a native Host Goal, or grant deployment or production authority.",
   propose_support_consent: "Persist one concrete Phase-scoped support Skill set for an explicit-locked plan before asking the user. Binds route, scope, revisions, and context.",
   transition_support_consent: "Apply the user's approve or reject decision to a persisted support proposal. Rejects stale scope, stale revisions, and conflicting replays.",
-  get_next_work: "Return the next item of a Router-owned work graph (authority_mode=router-local, host_goal_mutated=false). On decomposition-required with a null work_item nothing is executable: do not invent work_item_id or phase_id, or call record_work_event/evaluate_gate for it. Phased or Managed Goal execution needs a matching user-owned Profile Skill Tree, loaded through plan_work.routing_context with a trusted workspace root; otherwise report the limitation and stay advisory. Native Goal scheduling requires verified-host-scheduler; unsafe branches fail closed.",
+  get_next_work: "Return the ready or in-progress item of a Router-owned work graph with the state_version and required_check_ids for the next call (authority_mode=router-local, host_goal_mutated=false). Call it first when resuming. On decomposition-required with a null work_item nothing is executable: do not invent work_item_id or phase_id, or call record_work_event/evaluate_gate for it. Phased or Managed Goal execution needs a matching user-owned Profile Skill Tree, loaded through plan_work.routing_context with a trusted workspace root; otherwise report the limitation and stay advisory. Native Goal scheduling requires verified-host-scheduler; unsafe branches fail closed.",
   validate_route: "Validate a concrete route and proposed support against current policy, consent, risk, and runtime evidence. Requires verified-host snapshots and activation authority.",
   record_work_event: "Append user-or-agent-reported-local progress to a Router-owned work graph (host_transition_authorized=false). Native Goal work requires verified-event-store and activation-receipt-verifier. A missing graph asks for local creation or replay; unsafe branches fail closed.",
   evaluate_gate: "Evaluate a Phase gate of a Router-owned work graph from persisted local check IDs only (host_transition_authorized=false). A local pass is not Skill activation, Native Goal completion, deployment, or production approval. Native Goal gates require verified-evidence-store and gate-authority; unsafe branches fail closed.",
@@ -31935,8 +31988,11 @@ var CORE_TOOL_NAMES = /* @__PURE__ */ new Set([
   "transition_support_consent"
 ]);
 var TOOLSET_ENVIRONMENT_VARIABLE = "WORKFLOW_SKILL_ROUTER_TOOLS";
-function selectToolDefinitions(toolset = process.env[TOOLSET_ENVIRONMENT_VARIABLE]) {
-  return toolset?.trim().toLowerCase() === "core" ? TOOL_DEFINITIONS.filter((definition) => CORE_TOOL_NAMES.has(definition.name)) : TOOL_DEFINITIONS;
+function selectToolDefinitions(toolset, { memoryInUse: memoryInUse2 = false } = {}) {
+  const mode2 = toolset?.trim().toLowerCase();
+  if (mode2 === "all") return TOOL_DEFINITIONS;
+  const memory = new Set(memoryInUse2 && mode2 !== "core" ? MEMORY_TOOL_NAMES : []);
+  return TOOL_DEFINITIONS.filter(({ name }) => CORE_TOOL_NAMES.has(name) || memory.has(name));
 }
 var TOOL_DEFINITIONS = PUBLIC_TOOL_NAMES.map((name) => ({
   name,
@@ -31982,16 +32038,16 @@ function collectTrustedWorkspaceRoots(clientRoots, configuredRoots) {
     try {
       const url2 = new URL(root.uri);
       if (url2.protocol === "file:") {
-        const canonical = canonicalExistingDirectory(fileURLToPath(url2));
-        if (canonical !== null) roots.add(canonical);
+        const canonical2 = canonicalExistingDirectory(fileURLToPath(url2));
+        if (canonical2 !== null) roots.add(canonical2);
       }
     } catch {
     }
   }
   for (const root of configuredRoots) {
     if (root.trim()) {
-      const canonical = canonicalExistingDirectory(root);
-      if (canonical !== null) roots.add(canonical);
+      const canonical2 = canonicalExistingDirectory(root);
+      if (canonical2 !== null) roots.add(canonical2);
     }
   }
   return [...roots].sort((left, right) => left.localeCompare(right));
@@ -32072,7 +32128,11 @@ var trustedWorkspaceRoots = async () => {
   const configured = (process.env.WORKFLOW_SKILL_ROUTER_WORKSPACE_ROOTS ?? "").split(path4.delimiter).filter(Boolean);
   return collectTrustedWorkspaceRoots(clientRoots, configured);
 };
-for (const definition of selectToolDefinitions()) {
+var sessionId;
+var defaultSessionId = () => sessionId ??= trustedWorkspaceRoots().then((roots) => workspaceSessionId(roots));
+var memoryInUse = isMemoryInUse(defaultDataDir(process.platform, process.env, os2.homedir()));
+for (const definition of selectToolDefinitions(process.env[TOOLSET_ENVIRONMENT_VARIABLE], { memoryInUse })) {
+  const acceptedFields = new Set(Object.keys(definition.inputSchema));
   server.registerTool(
     definition.name,
     {
@@ -32082,8 +32142,16 @@ for (const definition of selectToolDefinitions()) {
       outputSchema: definition.outputSchema,
       annotations: definition.annotations
     },
-    async (arguments_) => {
+    async (rawArguments) => {
       try {
+        const given = rawArguments ?? {};
+        const givenSession = given.context?.session_id;
+        const arguments_ = applyRequestDefaults(
+          definition.name,
+          given,
+          acceptedFields,
+          givenSession ?? await defaultSessionId()
+        );
         const boundArguments = definition.name === "plan_work" ? bindPlanWorkWorkspaceRoot(
           arguments_,
           await trustedWorkspaceRoots()

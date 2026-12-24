@@ -26,7 +26,7 @@ assert.ok(relativeState.startsWith("..") || path.isAbsolute(relativeState), "sta
 
 const child = spawn(process.execPath, [path.join(root, "mcp", "server.bundle.mjs")], {
   cwd: root,
-  env: { ...process.env, WORKFLOW_SKILL_ROUTER_DATA_DIR: stateDirectory },
+  env: { ...process.env, WORKFLOW_SKILL_ROUTER_DATA_DIR: stateDirectory, WORKFLOW_SKILL_ROUTER_TOOLS: "all" },
   shell: false,
   stdio: ["pipe", "pipe", "pipe"],
 });

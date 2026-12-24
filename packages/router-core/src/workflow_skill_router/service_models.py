@@ -158,6 +158,8 @@ class NextWorkResult(ResultCodec):
     work_item: object | None
     authority_mode: str = "verified-host"
     host_goal_mutated: bool = False
+    state_version: int | None = None
+    required_check_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -214,8 +216,8 @@ class EvaluateGate:
     workflow_run_id: str
     phase_id: str
     expected_state_version: int
-    expected_plan_revision: int
-    expected_evidence_digest: str
+    expected_plan_revision: int | None
+    expected_evidence_digest: str | None
     evidence_refs: tuple[str, ...]
     idempotency_key: str
     correlation_id: str

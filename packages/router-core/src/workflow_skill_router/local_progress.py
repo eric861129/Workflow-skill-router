@@ -53,9 +53,19 @@ class LocalProgressService:
             load_local_plan(connection, command, tool_name)
 
     def next_work(self, query) -> NextWorkResult:
+        state_version: int | None = None
+        required_check_ids: tuple[str, ...] = ()
         with self._database.read() as connection:
-            _, items = load_local_plan(connection, query, "get_next_work")
-        status, work_item = next_ready_local_work_item(items)
+            plan, items = load_local_plan(connection, query, "get_next_work")
+            status, work_item = next_ready_local_work_item(items)
+            if work_item is not None:
+                # 直接附上下一次呼叫需要的值，呼叫端不必猜測版本或檢查項目。
+                row = connection.execute(
+                    "SELECT state_version FROM local_work_items WHERE work_item_id=?",
+                    (work_item.work_item_id,),
+                ).fetchone()
+                state_version = int(row["state_version"])
+                required_check_ids = expected_check_ids(plan).get(work_item.phase_id, ())
         refresh_requirements = (
             ("local-work-graph-decomposition-required",)
             if status == "decomposition-required"
@@ -67,6 +77,8 @@ class LocalProgressService:
             work_item=work_item,
             authority_mode="router-local",
             host_goal_mutated=False,
+            state_version=state_version,
+            required_check_ids=required_check_ids,
         )
 
     def record(self, command) -> LocalRecordWorkEventResult:
@@ -208,10 +220,13 @@ class LocalProgressService:
             isinstance(command.expected_state_version, bool)
             or not isinstance(command.expected_state_version, int)
             or isinstance(command.expected_plan_revision, bool)
-            or not isinstance(command.expected_plan_revision, int)
+            or not isinstance(command.expected_plan_revision, int | None)
             or not isinstance(command.evidence_refs, tuple)
-            or not isinstance(command.expected_evidence_digest, str)
-            or _SHA256.fullmatch(command.expected_evidence_digest) is None
+            or not isinstance(command.expected_evidence_digest, str | None)
+            or (
+                command.expected_evidence_digest is not None
+                and _SHA256.fullmatch(command.expected_evidence_digest) is None
+            )
         ):
             raise LocalObservationPolicyError("invalid-local-gate-command")
         if command.evidence_refs:
@@ -222,7 +237,9 @@ class LocalProgressService:
         with self._database.write() as connection:
             plan, items = load_local_plan(connection, command, "evaluate_gate")
             persisted_plan_revision = int(plan["state_version"])
-            if command.expected_plan_revision != persisted_plan_revision:
+            # 省略 plan revision 或 evidence digest 時，仍由必填的 expected_state_version 防止漂移：
+            # 每次提交檢查都會推進 state version。
+            if command.expected_plan_revision not in (None, persisted_plan_revision):
                 raise ConcurrencyConflict(
                     "expected_plan_revision="
                     f"{command.expected_plan_revision}, actual={persisted_plan_revision}"
@@ -260,10 +277,10 @@ class LocalProgressService:
                     or document.get("phase_id") != command.phase_id
                     or tuple(document.get("required_check_ids", ()))
                     != required_check_ids
-                    or document.get("expected_plan_revision")
-                    != command.expected_plan_revision
-                    or document.get("evidence_digest")
-                    != command.expected_evidence_digest
+                    or command.expected_plan_revision
+                    not in (None, document.get("expected_plan_revision"))
+                    or command.expected_evidence_digest
+                    not in (None, document.get("evidence_digest"))
                 ):
                     raise IdempotencyConflict(
                         "相同 idempotency key 不得對應不同 Router-local gate"
@@ -283,7 +300,7 @@ class LocalProgressService:
                     connection, item.work_item_id
                 )
                 evidence_digest = local_evidence_digest(persisted_check_ids)
-                if command.expected_evidence_digest != evidence_digest:
+                if command.expected_evidence_digest not in (None, evidence_digest):
                     raise ConcurrencyConflict("local-evidence-digest-changed")
                 failures = tuple(
                     f"missing-local-check:{check_id}"
@@ -300,7 +317,7 @@ class LocalProgressService:
                     "passed": passed,
                     "failures": list(failures),
                     "evidence_digest": evidence_digest,
-                    "expected_plan_revision": command.expected_plan_revision,
+                    "expected_plan_revision": persisted_plan_revision,
                     "authority_mode": "router-local",
                     "evidence_class": "user-or-agent-reported-local",
                     "host_transition_authorized": False,

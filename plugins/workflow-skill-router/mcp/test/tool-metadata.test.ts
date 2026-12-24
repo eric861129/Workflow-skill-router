@@ -49,15 +49,19 @@ test("Memory metadata separates read-only previews from conditional writes and p
   assert.equal(byName.remember_workflow.annotations.readOnlyHint, false);
 });
 
-test("the core toolset is opt-in and keeps the complete local planning loop", () => {
-  for (const toolset of [undefined, "", "all", "unknown"]) {
-    assert.equal(selectToolDefinitions(toolset).length, 20, String(toolset));
-  }
-  const core = selectToolDefinitions(" Core ");
+test("default tools follow what the installation can use, and all stays available", () => {
+  assert.equal(selectToolDefinitions("all").length, 20);
+  assert.equal(selectToolDefinitions(" ALL ", { memoryInUse: true }).length, 20);
+  const core = selectToolDefinitions(undefined);
   assert.deepEqual(core.map((item) => item.name), [
     "plan_work", "propose_support_consent", "transition_support_consent", "get_next_work",
     "record_work_event", "evaluate_gate", "get_router_status",
   ]);
+  for (const toolset of [" Core ", "", "unknown"]) assert.deepEqual(selectToolDefinitions(toolset), core);
+  assert.deepEqual(selectToolDefinitions("core", { memoryInUse: true }), core);
+  const names = selectToolDefinitions(undefined, { memoryInUse: true }).map((item) => item.name);
+  assert.equal(names.length, 15);
+  assert.ok(names.includes("purge_workflow_memory"));
   assert.ok(core.every((item) => ["local-r0", "conditional-local"].includes(item.runtimeRequirement)));
 });
 

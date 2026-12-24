@@ -104,7 +104,7 @@ class V2ReleaseCandidateTests(unittest.TestCase):
             / "src"
             / "workflow_skill_router"
             / "capabilities"
-            / "codecs.py"
+            / "models.py"
         ).read_text(encoding="utf-8")
         self.assertIn('SCHEMA_VERSION = "2.0.0-alpha.1"', codecs)
 

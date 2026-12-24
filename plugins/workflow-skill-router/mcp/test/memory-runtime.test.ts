@@ -78,7 +78,7 @@ test("bundled MCP executes the eight Memory tools with explicit consent and no a
   const transport = new StdioClientTransport({
     command: process.execPath, args: [path.join(pluginRoot, "mcp/server.bundle.mjs")], cwd: pluginRoot,
     env: {...Object.fromEntries(Object.entries(process.env).filter((entry): entry is [string,string] => typeof entry[1] === "string")),
-      WORKFLOW_SKILL_ROUTER_DATA_DIR: state, WORKFLOW_SKILL_ROUTER_WORKSPACE_ROOTS: ""},
+      WORKFLOW_SKILL_ROUTER_DATA_DIR: state, WORKFLOW_SKILL_ROUTER_WORKSPACE_ROOTS: "", WORKFLOW_SKILL_ROUTER_TOOLS: "all"},
     stderr: "pipe",
   });
   const client = new Client({name: "memory-runtime-test", version: "1.0.0"}, {capabilities: {roots: {listChanged: false}}});
