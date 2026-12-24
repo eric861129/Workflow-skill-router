@@ -67,8 +67,13 @@ def _english_actions(objective: str) -> Iterator[tuple[ActionOccurrence, bool]]:
         for match in _TOKEN.finditer(objective)
     ]
     previous_negated_at = -1
+    seen_action = False
     for index, token in enumerate(tokens):
         if token.kind != "word":
+            continue
+        if seen_action and (joiner := _deliverable_joiner(tokens, index)):
+            for family in _artifact_families(tokens, index + joiner) or (lexicon.IMPLEMENT,):
+                yield ActionOccurrence(family, token.start, token.end), False
             continue
         families = _english_families(tokens, index)
         if not families:
@@ -78,8 +83,29 @@ def _english_actions(objective: str) -> Iterator[tuple[ActionOccurrence, bool]]:
         negated = inherits or _is_english_negated(tokens, index)
         if negated:
             previous_negated_at = index
+        seen_action = True
         for family in families:
             yield ActionOccurrence(family, token.start, token.end), negated
+    if not seen_action:
+        yield from ((item, False) for item in _english_deliverable_list(tokens))
+
+
+def _english_deliverable_list(tokens: list[_Token]) -> Iterator[ActionOccurrence]:
+    """「Wireframes, implementation and test coverage for X」：沒有動詞的交付清單。"""
+
+    families = _artifact_families(tokens, 0)
+    if len(families) > 1:
+        for position, family in enumerate(families):
+            yield ActionOccurrence(family, tokens[position].start, tokens[position].end)
+
+
+def _deliverable_joiner(tokens: list[_Token], index: int) -> int:
+    for words in lexicon.ENGLISH_DELIVERABLE_JOINERS:
+        if tuple(token.text for token in tokens[index:index + len(words)]) == words:
+            # plus、along with 只有接著已知產物時才是新的交付項目。
+            if words[0] in {"followed", "follow"} or _artifact_families(tokens, index + len(words)):
+                return len(words)
+    return 0
 
 
 def _english_families(tokens: list[_Token], index: int) -> tuple[str, ...]:
@@ -205,6 +231,8 @@ def _artifact_families(tokens: list[_Token], start: int) -> tuple[str, ...]:
 
 
 def _artifact_family(phrase: list[str]) -> str | None:
+    if phrase and phrase[-1] in {"first", "second", "third"}:
+        phrase = phrase[:-1]
     if not phrase:
         return None
     compound = lexicon.ENGLISH_ARTIFACT_PHRASES.get(tuple(phrase[-2:]))
@@ -275,12 +303,10 @@ def _chinese_actions(objective: str) -> Iterator[tuple[ActionOccurrence, bool]]:
         return
     for clause in _CHINESE_CLAUSE.finditer(objective):
         accepted_end = -1
-        for start, end, family in _chinese_candidates(clause.group()):
-            text = clause.group()
+        text = clause.group()
+        for start, end, family in _chinese_candidates(text):
             # 「規劃遷移」「規劃釋出」的後一個動作是前一個動作的受詞。
-            if start == accepted_end and family != lexicon.RELEASE or start < accepted_end:
-                continue
-            if start == accepted_end and _pattern(r"規劃$|設計$").search(text[:start]):
+            if start <= accepted_end:
                 continue
             if not _is_chinese_action(text, start, end):
                 continue
@@ -289,6 +315,22 @@ def _chinese_actions(objective: str) -> Iterator[tuple[ActionOccurrence, bool]]:
                 ActionOccurrence(family, clause.start() + start, clause.start() + end),
                 _is_chinese_negated(text[:start]),
             )
+    yield from _chinese_deliverable_list(objective)
+
+
+def _chinese_deliverable_list(objective: str) -> Iterator[tuple[ActionOccurrence, bool]]:
+    items: list[ActionOccurrence] = []
+    start = 0
+    for separator in (*_pattern(lexicon.CHINESE_LIST_SEPARATOR).finditer(objective), None):
+        stop = len(objective) if separator is None else separator.start()
+        segment = objective[start:stop].rstrip()
+        for family, expression in lexicon.CHINESE_LIST_ITEMS.items():
+            if (match := _pattern(expression).search(segment)) and not _is_chinese_negated(segment[:match.start()]):
+                items.append(ActionOccurrence(family, start + match.start(), start + match.end()))
+        start = stop if separator is None else separator.end()
+    # 單一項目多半只是名詞，兩種以上不同交付才是清單。
+    if len({item.family for item in items}) > 1:
+        yield from ((item, False) for item in items)
 
 
 def _chinese_candidates(clause: str) -> list[tuple[int, int, str]]:
@@ -330,14 +372,11 @@ def _chinese_generic_actions(clause: str) -> list[tuple[int, int, str]]:
         }
         if not families and verb.group() in {"整理", "寫", "撰寫"} and _pattern(lexicon.CHINESE_PROCESS_NOTES).search(tail):
             actions.append((verb.start(), verb.end(), lexicon.DOCUMENT))
-        for family, artifact in families.items():
-            # 產物後面還有其他受詞時（「測試設定檔」）不是要求該產物。
-            actions.append((verb.start(), verb.end(), family) if len(families) == 1 else (
-                verb.start() if artifact is min(families.values(), key=lambda item: item.start())
-                else verb.end() + artifact.start(),
-                verb.end() + artifact.end(),
-                family,
-            ))
+        # 範圍涵蓋到產物為止，中間的「部署」「建置」是修飾語，不是另一個動作。
+        begin = verb.start()
+        for family, artifact in sorted(families.items(), key=lambda item: item[1].start()):
+            actions.append((begin, verb.end() + artifact.end(), family))
+            begin = verb.end() + artifact.end() + 1
         if not families and (default := lexicon.CHINESE_GENERIC_DEFAULT.get(verb.group())):
             if not any(item[0] == verb.start() for item in actions):
                 actions.append((verb.start(), verb.end(), default))

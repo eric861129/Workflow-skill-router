@@ -77,7 +77,9 @@ def analyze_task_signals(
         if tag in strong_evidence:
             reason_codes.append(reason_code)
 
-    managed_goal = len(strong_evidence) >= 2
+    managed_goal = len(strong_evidence) >= 2 and _is_long_running_work(
+        normalized_objective, normalized_tags
+    )
     if managed_goal:
         reason_codes.append("managed-goal-evidence")
 
@@ -171,6 +173,20 @@ def _find_strong_evidence(objective: str, tags: frozenset[str]) -> frozenset[str
     if len(named - lexicon.NAMED_REPOSITORY_FILLERS) > 1:
         evidence.add("cross-repo")
     return frozenset(evidence)
+
+
+def _is_long_running_work(objective: str, tags: frozenset[str]) -> bool:
+    """排除只是在描述既有系統的局部工作。
+
+    「修正兩個服務互相等待造成的死結」提到多個服務與相依，但工作本身只有一步。
+    """
+
+    if _pattern(lexicon.LOCAL_CHANGE_HEAD).search(objective) is None:
+        return True
+    work = _pattern(lexicon.DESCRIBED_SYSTEM).sub(" ", objective)
+    evidence = _find_strong_evidence(work, tags)
+    # 局部工作必須自己說明要跨多次進行或分段驗收，光是範圍廣或有相依並不足夠。
+    return len(evidence) >= 2 and not evidence.isdisjoint({"resumable", "milestone"})
 
 
 def _is_negated_structure(objective: str, start: int) -> bool:
