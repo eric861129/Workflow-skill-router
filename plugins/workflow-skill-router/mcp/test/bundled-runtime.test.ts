@@ -39,6 +39,8 @@ const INITIALIZE_PARAMS = {
 };
 const MUTATED_MCP_SERVER_VERSION = "9.9.9";
 const GENERIC_STARTUP_FAILURE = "Workflow Skill Router：MCP 啟動失敗。請確認本機狀態目錄、檔案系統權限與 Plugin 安裝設定後再試。\n";
+const startupFailure = (reason: string) =>
+  `${GENERIC_STARTUP_FAILURE}Workflow Skill Router: MCP server could not start. Reason code: ${reason}\n`;
 const fakeBridge = String.raw`import json
 import sys
 
@@ -474,7 +476,7 @@ test("bundled MCP server gives generic remediation when the Python executable ca
   assert.equal(result.code, 78);
   assert.equal(
     result.stderr,
-    GENERIC_STARTUP_FAILURE,
+    startupFailure("spawn-enoent"),
   );
 });
 
@@ -486,7 +488,7 @@ test("bundled MCP server gives generic remediation for state-path startup failur
   });
 
   assert.equal(result.code, 78);
-  assert.equal(result.stderr, GENERIC_STARTUP_FAILURE);
+  assert.equal(result.stderr, startupFailure("state-path-inside-plugin"));
 });
 
 test("bundled MCP server gives generic remediation when the bridge exits during bootstrap", async () => {
@@ -513,7 +515,7 @@ test("bundled MCP server gives generic remediation when the bridge exits during 
       WORKFLOW_SKILL_ROUTER_DATA_DIR: stateDirectory,
     });
     assert.equal(result.code, 78);
-    assert.equal(result.stderr, GENERIC_STARTUP_FAILURE);
+    assert.equal(result.stderr, startupFailure("bridge-restarted"));
   } finally {
     await unlink(path.join(mcpDirectory, "server.bundle.mjs"));
     await unlink(path.join(runtimeDirectory, "workflow_skill_router.pyz"));

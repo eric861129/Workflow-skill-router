@@ -37,6 +37,30 @@ CONTEXT = {
 }
 
 
+denied_starts = 0
+
+
+def open_process(command: list[str], **options) -> tuple[subprocess.Popen, float]:
+    """Start a process and return it with its start time.
+
+    Windows real-time protection can briefly refuse process creation. A refused
+    attempt is counted and retried; the clock covers only the attempt that ran.
+    """
+
+    global denied_starts
+    for attempt in range(5):
+        started = time.perf_counter()
+        try:
+            return subprocess.Popen(
+                command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL, text=True, encoding="utf-8", **options,
+            ), started
+        except PermissionError:
+            denied_starts += 1
+            time.sleep(0.1 * (attempt + 1))
+    raise SystemExit("the operating system kept refusing to start the process")
+
+
 class Bridge:
     """One `serve-jsonl` process, timed from spawn to the first answered line."""
 
@@ -49,12 +73,10 @@ class Bridge:
         )
         environment.pop("PYTHONPATH", None)
         self._sequence = 0
-        started = time.perf_counter()
-        self._process = subprocess.Popen(
+        self._process, started = open_process(
             [sys.executable, str(runtime), "serve-jsonl",
              "--database", str(data_dir / "router-v2.sqlite3")],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            text=True, encoding="utf-8", env=environment,
+            env=environment,
         )
         self.request(HANDSHAKE, {}, expect_ok=False)
         self.start_ms = (time.perf_counter() - started) * 1000
@@ -145,11 +167,8 @@ def mcp_sample(runtime: Path, data_dir: Path) -> tuple[float, dict]:
 
     environment = dict(os.environ, WORKFLOW_SKILL_ROUTER_DATA_DIR=str(data_dir))
     root = runtime.parents[1]
-    started = time.perf_counter()
-    process = subprocess.Popen(
-        ["node", str(root / "mcp" / "server.bundle.mjs")], cwd=root,
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-        text=True, encoding="utf-8", env=environment,
+    process, started = open_process(
+        ["node", str(root / "mcp" / "server.bundle.mjs")], cwd=root, env=environment,
     )
 
     def send(message: dict) -> None:
@@ -241,11 +260,13 @@ def main() -> int:
         "evidence_class": "local-runtime-benchmark",
         "python": platform.python_version(),
         "platform": platform.platform(),
+        "denied_process_starts": denied_starts,
         "archives": report,
     }
     if args.json:
         print(json.dumps(document, indent=2, sort_keys=True))
         return 0
+    print(f"denied process starts (retried, not timed): {denied_starts}")
     for name, metrics in report.items():
         print(f"{name}: {archives[name]}")
         for metric, values in metrics.items():

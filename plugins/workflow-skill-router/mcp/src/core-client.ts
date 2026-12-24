@@ -1,6 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import path from "node:path";
-import { discoverPython } from "./python-discovery.js";
+import { retryTransientSpawn, startWithPython, type PythonCommand } from "./python-discovery.js";
 import { resolveState } from "./state-path.js";
 
 type Pending = {
@@ -48,6 +48,8 @@ export class CoreBridgeError extends Error {
 export class CoreClient {
   private child?: ChildProcessWithoutNullStreams;
   private startPromise?: Promise<void>;
+  private closeRequested = false;
+  private failedStart?: { error: unknown; output: Buffer[] };
   private generation = 0;
   private sequence = 0;
   private pending = new Map<string, Pending>();
@@ -61,8 +63,9 @@ export class CoreClient {
   ) {}
 
   async start() {
-    if (this.child) return;
     if (this.startPromise) return await this.startPromise;
+    if (this.child) return;
+    this.closeRequested = false;
     this.startPromise = this.startBridge();
     try {
       await this.startPromise;
@@ -72,7 +75,26 @@ export class CoreClient {
   }
 
   private async startBridge() {
-    const child = this.bridgeSpawner ? await this.bridgeSpawner() : await this.spawnBridge();
+    if (this.bridgeSpawner) return await this.launchBridge(this.bridgeSpawner);
+    const state = await resolveState(process.platform, this.pluginRoot);
+    try {
+      await startWithPython(process.platform, (python) => retryTransientSpawn(async () => {
+        if (this.closeRequested) throw new Error("bridge-closed");
+        await this.launchBridge(() => this.spawnBridge(python, state.database));
+      }));
+    } catch (error) {
+      // 直譯器正常但 bridge 啟動失敗時，保留 Python 的原始診斷。
+      if (this.failedStart?.error === error) {
+        for (const chunk of this.failedStart.output) process.stderr.write(chunk);
+      }
+      throw error;
+    } finally {
+      this.failedStart = undefined;
+    }
+  }
+
+  private async launchBridge(spawner: BridgeSpawner) {
+    const child = await spawner();
     this.generation += 1;
     const generation = this.generation;
     this.child = child;
@@ -86,8 +108,12 @@ export class CoreClient {
     };
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", (chunk) => this.onData(child, generation, chunk));
+    // 候選 Python 通過握手前先保留輸出，避免把不合適的直譯器訊息當成 Router 錯誤。
+    let ready = false;
+    const output: Buffer[] = [];
     child.stderr.on("data", (chunk) => {
-      if (this.isActiveBridge(child, generation)) process.stderr.write(chunk);
+      if (!ready) output.push(chunk);
+      else if (this.isActiveBridge(child, generation)) process.stderr.write(chunk);
     });
     let resolveStartup!: () => void;
     let rejectStartup!: (error: Error) => void;
@@ -111,7 +137,14 @@ export class CoreClient {
       const error = new Error("bridge-restarted");
       if (this.isActiveBridge(child, generation)) this.failGeneration(error, false);
     });
-    await startup;
+    try {
+      await startup;
+    } catch (error) {
+      this.failedStart = { error, output };
+      throw error;
+    }
+    ready = true;
+    for (const chunk of output) process.stderr.write(chunk);
   }
 
   private beginStartupHandshake(child: ChildProcessWithoutNullStreams, generation: number) {
@@ -136,11 +169,9 @@ export class CoreClient {
     }
   }
 
-  private async spawnBridge() {
-    const python = await discoverPython(process.platform);
-    const state = await resolveState(process.platform, this.pluginRoot);
+  private spawnBridge(python: PythonCommand, database: string) {
     const pyz = path.join(this.pluginRoot, "runtime", "workflow_skill_router.pyz");
-    return spawn(python.command, [...python.prefixArgs, pyz, "serve-jsonl", "--database", state.database],
+    return spawn(python.command, [...python.prefixArgs, pyz, "serve-jsonl", "--database", database],
       {
         cwd: this.pluginRoot,
         env: {
@@ -343,5 +374,5 @@ export class CoreClient {
     });
   }
 
-  async close() { this.failGeneration(new Error("bridge-closed"), true); }
+  async close() { this.closeRequested = true; this.failGeneration(new Error("bridge-closed"), true); }
 }

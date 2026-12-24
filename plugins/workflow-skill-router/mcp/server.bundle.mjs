@@ -30466,7 +30466,27 @@ var PythonDiscoveryError = class extends Error {
 function candidates(platform) {
   return platform === "win32" ? [{ command: "py", prefixArgs: ["-3.11"] }, { command: "python", prefixArgs: [] }] : [{ command: "python3", prefixArgs: [] }, { command: "python", prefixArgs: [] }];
 }
+var TRANSIENT_SPAWN_CODES = /* @__PURE__ */ new Set(["EACCES", "EAGAIN", "EBUSY", "EPERM"]);
+var SPAWN_RETRY_DELAYS_MS = [60, 180, 400];
+function isTransientSpawnError(error62) {
+  const { code, syscall } = error62 ?? {};
+  return TRANSIENT_SPAWN_CODES.has(code ?? "") && Boolean(syscall?.startsWith("spawn"));
+}
+async function retryTransientSpawn(operation, delays = SPAWN_RETRY_DELAYS_MS) {
+  for (const delay of delays) {
+    try {
+      return await operation();
+    } catch (error62) {
+      if (!isTransientSpawnError(error62)) throw error62;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+  return await operation();
+}
 async function defaultProbe(candidate2) {
+  return await retryTransientSpawn(() => probeVersion(candidate2));
+}
+async function probeVersion(candidate2) {
   return await new Promise((resolve, reject) => {
     const child = spawn(
       candidate2.command,
@@ -30494,21 +30514,29 @@ async function defaultProbe(candidate2) {
     });
   });
 }
-async function discoverPython(platform, probe = defaultProbe, override = process.env.WORKFLOW_SKILL_ROUTER_PYTHON) {
+async function startWithPython(platform, start, { probe = defaultProbe, override = process.env.WORKFLOW_SKILL_ROUTER_PYTHON } = {}) {
   const choices = override ? [{ command: override, prefixArgs: [] }] : candidates(platform);
   let confirmedUnsupported = false;
   let lastFailure;
   for (const choice of choices) {
     try {
-      const [major, minor] = (await probe(choice)).split(".").map(Number);
-      if (!Number.isInteger(major) || !Number.isInteger(minor)) {
-        lastFailure = new Error("python-version-probe-invalid");
+      return await start(choice);
+    } catch (startFailure) {
+      let version3;
+      try {
+        version3 = await probe(choice);
+      } catch (error62) {
+        lastFailure = error62 instanceof Error ? error62 : new Error("python-probe-failed");
         continue;
       }
-      if (major > 3 || major === 3 && minor >= 11) return choice;
-      confirmedUnsupported = true;
-    } catch (error62) {
-      lastFailure = error62 instanceof Error ? error62 : new Error("python-probe-failed");
+      const [major, minor] = version3.split(".").map(Number);
+      if (!Number.isInteger(major) || !Number.isInteger(minor)) {
+        lastFailure = new Error("python-version-probe-invalid");
+      } else if (major > 3 || major === 3 && minor >= 11) {
+        throw startFailure;
+      } else {
+        confirmedUnsupported = true;
+      }
     }
   }
   if (confirmedUnsupported) throw new PythonDiscoveryError();
@@ -30559,6 +30587,8 @@ var CoreClient = class {
   options;
   child;
   startPromise;
+  closeRequested = false;
+  failedStart;
   generation = 0;
   sequence = 0;
   pending = /* @__PURE__ */ new Map();
@@ -30566,8 +30596,9 @@ var CoreClient = class {
   startupHandshake;
   buffer = "";
   async start() {
-    if (this.child) return;
     if (this.startPromise) return await this.startPromise;
+    if (this.child) return;
+    this.closeRequested = false;
     this.startPromise = this.startBridge();
     try {
       await this.startPromise;
@@ -30576,7 +30607,24 @@ var CoreClient = class {
     }
   }
   async startBridge() {
-    const child = this.bridgeSpawner ? await this.bridgeSpawner() : await this.spawnBridge();
+    if (this.bridgeSpawner) return await this.launchBridge(this.bridgeSpawner);
+    const state = await resolveState(process.platform, this.pluginRoot);
+    try {
+      await startWithPython(process.platform, (python) => retryTransientSpawn(async () => {
+        if (this.closeRequested) throw new Error("bridge-closed");
+        await this.launchBridge(() => this.spawnBridge(python, state.database));
+      }));
+    } catch (error62) {
+      if (this.failedStart?.error === error62) {
+        for (const chunk of this.failedStart.output) process.stderr.write(chunk);
+      }
+      throw error62;
+    } finally {
+      this.failedStart = void 0;
+    }
+  }
+  async launchBridge(spawner) {
+    const child = await spawner();
     this.generation += 1;
     const generation = this.generation;
     this.child = child;
@@ -30590,8 +30638,11 @@ var CoreClient = class {
     };
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", (chunk) => this.onData(child, generation, chunk));
+    let ready = false;
+    const output2 = [];
     child.stderr.on("data", (chunk) => {
-      if (this.isActiveBridge(child, generation)) process.stderr.write(chunk);
+      if (!ready) output2.push(chunk);
+      else if (this.isActiveBridge(child, generation)) process.stderr.write(chunk);
     });
     let resolveStartup;
     let rejectStartup;
@@ -30615,7 +30666,14 @@ var CoreClient = class {
       const error62 = new Error("bridge-restarted");
       if (this.isActiveBridge(child, generation)) this.failGeneration(error62, false);
     });
-    await startup;
+    try {
+      await startup;
+    } catch (error62) {
+      this.failedStart = { error: error62, output: output2 };
+      throw error62;
+    }
+    ready = true;
+    for (const chunk of output2) process.stderr.write(chunk);
   }
   beginStartupHandshake(child, generation) {
     const handshake = this.startupHandshake;
@@ -30637,13 +30695,11 @@ var CoreClient = class {
       this.failGeneration(error62 instanceof Error ? error62 : new Error("bridge-write-failed"), true);
     }
   }
-  async spawnBridge() {
-    const python = await discoverPython(process.platform);
-    const state = await resolveState(process.platform, this.pluginRoot);
+  spawnBridge(python, database) {
     const pyz = path2.join(this.pluginRoot, "runtime", "workflow_skill_router.pyz");
     return spawn2(
       python.command,
-      [...python.prefixArgs, pyz, "serve-jsonl", "--database", state.database],
+      [...python.prefixArgs, pyz, "serve-jsonl", "--database", database],
       {
         cwd: this.pluginRoot,
         env: {
@@ -30817,6 +30873,7 @@ var CoreClient = class {
     });
   }
   async close() {
+    this.closeRequested = true;
     this.failGeneration(new Error("bridge-closed"), true);
   }
 };
@@ -30843,9 +30900,31 @@ function resolveHost(env = process.env) {
 var PYTHON_STARTUP_FAILURE = "Workflow Skill Router\uFF1APython runtime \u4E0D\u53EF\u7528\uFF1BMCP server \u7121\u6CD5\u555F\u52D5\u3002\u8ACB\u6539\u7528\u7368\u7ACB\u5B89\u88DD\u7684 Skill-only \u6A21\u5F0F\u3002\n";
 var HOST_STARTUP_FAILURE = "Workflow Skill Router\uFF1AWORKFLOW_SKILL_ROUTER_HOST \u4E0D\u53D7\u652F\u63F4\uFF1BMCP server \u7121\u6CD5\u555F\u52D5\u3002\u8ACB\u8A2D\u5B9A\u70BA codex \u6216 claude-code\uFF0C\u6216\u79FB\u9664\u9019\u500B\u8B8A\u6578\u3002\n";
 var GENERIC_STARTUP_FAILURE = "Workflow Skill Router\uFF1AMCP \u555F\u52D5\u5931\u6557\u3002\u8ACB\u78BA\u8A8D\u672C\u6A5F\u72C0\u614B\u76EE\u9304\u3001\u6A94\u6848\u7CFB\u7D71\u6B0A\u9650\u8207 Plugin \u5B89\u88DD\u8A2D\u5B9A\u5F8C\u518D\u8A66\u3002\n";
+var PUBLIC_REASONS = /* @__PURE__ */ new Set([
+  "bridge-closed",
+  "bridge-protocol-error",
+  "bridge-readiness-failed",
+  "bridge-restarted",
+  "bridge-startup-timeout",
+  "python-probe-failed",
+  "python-probe-timeout",
+  "python-version-probe-invalid",
+  "state-path-inside-plugin"
+]);
+function startupReasonCode(error62) {
+  if (error62 instanceof HostConfigurationError) return "host-unsupported";
+  if (error62 instanceof PythonDiscoveryError) return "python-3.11-unavailable";
+  if (!(error62 instanceof Error)) return "unclassified";
+  const { code, syscall } = error62;
+  if (code && /^E[A-Z]{2,15}$/.test(code)) {
+    return `${syscall?.startsWith("spawn") ? "spawn" : "filesystem"}-${code.toLowerCase()}`;
+  }
+  return PUBLIC_REASONS.has(error62.message) ? error62.message : "unclassified";
+}
 function startupFailureMessage(error62) {
-  if (error62 instanceof HostConfigurationError) return HOST_STARTUP_FAILURE;
-  return error62 instanceof PythonDiscoveryError ? PYTHON_STARTUP_FAILURE : GENERIC_STARTUP_FAILURE;
+  const message = error62 instanceof HostConfigurationError ? HOST_STARTUP_FAILURE : error62 instanceof PythonDiscoveryError ? PYTHON_STARTUP_FAILURE : GENERIC_STARTUP_FAILURE;
+  return `${message}Workflow Skill Router: MCP server could not start. Reason code: ${startupReasonCode(error62)}
+`;
 }
 
 // mcp/src/routing-profile-contract.json
