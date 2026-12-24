@@ -112,7 +112,7 @@ codex plugin list
 - **啟動被擋下時，不會整個 session 都失去 Router。** 作業系統拒絕啟動 Python 時，server 會繼續運作，並在下一次使用工具時再試。
 - **Profile 關鍵字以整個單字比對。** `ui` 不再命中 “build”，`api` 仍會命中 “APIs” 與 “OpenAPI”。
 
-執行 `python scripts/benchmark-runtime.py` 可以重現時間數據。精簡後的 Skill 指令尚未以模型評測；下方的實測結果來自較早的版本。
+執行 `python scripts/benchmark-runtime.py` 可以重現時間數據。電腦滿載時，兩個版本都約需兩倍時間，彼此的差距則相近。精簡後的 Skill 指令尚未以模型評測；下方的實測結果來自較早的版本。
 
 ## 實測結果與限制
 

@@ -61,6 +61,11 @@ All notable changes to Workflow Skill Router are documented here.
   late. The server keeps running, starts Python again on the next tool call, and
   returns `bridge-unavailable` with a reason code if that fails. A bridge that
   exits before its handshake is started once more.
+- The MCP server ends by itself as soon as the Host disconnects, after answering
+  the calls in progress. It used to keep running, with its database open, until
+  the Host stopped the process.
+- Protecting evaluation evidence on Windows retries a refused PowerShell start
+  before it fails closed, so one refusal no longer aborts an evaluation.
 - `sync-skill.py` failed before copying anything; it works again.
 - The Plugin test builder used a fixed list of test files and silently skipped
   new ones. It now reads the test directory.

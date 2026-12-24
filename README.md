@@ -112,7 +112,7 @@ These changes are on `main` and not in `v2.1.2`. Measured on one Windows 11 comp
 - **A blocked start no longer costs you the session.** If the operating system refuses to start Python, the server stays up and tries again on the next tool call.
 - **Profile keywords match whole words.** `ui` no longer matches “build”, and `api` still matches “APIs” and “OpenAPI”.
 
-Reproduce the timings with `python scripts/benchmark-runtime.py`. The shorter Skill instructions have not been evaluated with a model yet; the evidence below covers earlier versions.
+Reproduce the timings with `python scripts/benchmark-runtime.py`. Both versions take about twice as long on a fully loaded computer, with a similar difference between them. The shorter Skill instructions have not been evaluated with a model yet; the evidence below covers earlier versions.
 
 ## Evidence and limits
 
