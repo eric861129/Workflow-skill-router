@@ -27,6 +27,16 @@ This message is reserved for a confirmed Python discovery failure; an OS spawn e
 
 If the error instead says that MCP startup failed, treat it as a state-path, filesystem-permission, or Plugin-installation problem—not a Python diagnosis. Check the configured local state directory, its permissions, and the Plugin installation, then retry.
 
+The development version also prints a reason code:
+
+| Reason code | What to do |
+| --- | --- |
+| `python-3.11-unavailable` | Install Python 3.11 or later, or set `WORKFLOW_SKILL_ROUTER_PYTHON`. |
+| `host-unsupported` | Set `WORKFLOW_SKILL_ROUTER_HOST` to `codex` or `claude-code`, or remove it. |
+| `spawn-eperm`, `spawn-eacces` | The operating system or security software kept blocking Python for about three seconds. Restart the session; if it repeats, check the security software's log. |
+| `filesystem-…`, `state-path-inside-plugin` | Choose a writable state directory outside the Plugin with `WORKFLOW_SKILL_ROUTER_DATA_DIR`. |
+| `bridge-restarted`, `bridge-readiness-failed` | Python started but the Router did not. Read the Python error printed above the message, then reinstall the Plugin. |
+
 If the Runtime crashes after startup, requests in that bridge generation return an error and a retry may be necessary. This is not a high-availability guarantee.
 
 ## Skill-only does not trigger

@@ -4,6 +4,44 @@ All notable changes to Workflow Skill Router are documented here.
 
 ## Unreleased
 
+### Changed
+
+- The objective classifier is now `deterministic-objective-v3`. It extracts the
+  requested actions (English and Traditional Chinese), ignores nouns, negated
+  actions, and subordinate clauses, and separates long-running work from
+  requests that only describe a system with stages or dependencies. On 150
+  unseen AI-labelled objectives it matches the expected envelope in 82.7%,
+  against 44.0% for v2. Existing plans keep their recorded revision and
+  envelope on replay. Because automatic classification can now return a
+  different envelope for the same text, set `requested_work_mode` when you need
+  a fixed one. See `evaluation/v2/classifier/README.md`.
+- Routing Profile `objective_keywords` in Latin script now match whole words,
+  with common inflections, camelCase parts, and `open`/`web`/`micro` compounds.
+  `ui` no longer matches "build" and `api` no longer matches "rapid". Keywords
+  in Chinese and other scripts keep substring matching. A Profile that relied
+  on a fragment inside a longer word must now list that word.
+- MCP tool and field descriptions are 16% smaller in total. Schemas, tool names,
+  and authority requirements are unchanged.
+- The bundled runtime loads only the modules a command needs, starts the bridge
+  without a separate Python version probe, and reuses one database connection.
+- `local_control.py` is split into planning, plan records, progress, consent,
+  and database modules.
+
+### Added
+
+- `WORKFLOW_SKILL_ROUTER_TOOLS=core` advertises only the seven tools of the
+  local planning loop. Any other value keeps all 20 tools.
+- `scripts/benchmark-runtime.py` measures start time, tool latency, and
+  tool-definition size, optionally against a second runtime.
+- `scripts/score-classifier.py` and a 630-objective corpus score the classifier.
+
+### Fixed
+
+- A temporary Windows process-start denial (`spawn EPERM`) no longer ends the
+  MCP server for the whole session. Starts are retried for about three seconds,
+  and a bridge that exits before its handshake is started once more.
+- Startup failures now print a public-safe reason code.
+
 ## 2.1.2
 
 ### Fixed

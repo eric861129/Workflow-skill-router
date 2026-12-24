@@ -67,6 +67,10 @@ Workspace Profiles use `.codex/workflow-skill-router.json`; `plan_work.routing_c
 
 If Plugin or MCP loading is unavailable, install the separate `workflow-skill-router-skill-v2.1.2.zip` GitHub Release asset into the Codex Skills directory. Skill-only mode preserves routing instructions and Explicit Skill Lock, but scoped consent remains advisory because there is no persisted proposal or deterministic transition. It can load fixed Profile files only when the Host grants filesystem access to those locations. It also has no durable resume, CAS, complete drift detection, or sealed activation instrumentation, and must not be reported as `hybrid-full`.
 
+## Load fewer tools
+
+Set `WORKFLOW_SKILL_ROUTER_TOOLS=core` in the MCP server's environment to advertise only the seven tools of the local planning loop: `plan_work`, `get_next_work`, `record_work_event`, `evaluate_gate`, `get_router_status`, `propose_support_consent`, and `transition_support_consent`. Their definitions take 15.4 KB instead of 36.9 KB. Leave it unset to use Workflow Memory, a verified Host, or an evaluation adapter; the default advertises all 20 tools. This setting is not in `v2.1.2`.
+
 ## Local state and privacy
 
 State is stored outside the Plugin cache:
@@ -88,6 +92,7 @@ Router state resolves outside the Plugin installation/cache boundary. The automa
 ## Troubleshooting
 
 - `python-3.11-unavailable`: install Python 3.11+ or set `WORKFLOW_SKILL_ROUTER_PYTHON` to one executable path.
+- `spawn-eperm`: security software kept blocking Python for about three seconds. Restart the session, then check its log if this repeats.
 - MCP server does not start: confirm `node --version` reports Node.js 24+ and rerun the extracted-package smoke.
 - `capability-unavailable`: read the returned requirement and fallback; the tool needs a verified host or configured adapter.
 - State path is rejected: choose a directory outside the Plugin installation/cache path.

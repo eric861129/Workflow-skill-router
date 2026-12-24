@@ -21,9 +21,11 @@ A Managed Goal work item may use `single` or `phased` as its inner envelope. Cla
 2. Native Goal progress or steer establishes the outer `managed-goal` envelope.
 3. For a detached request or the current work item, `requested_work_mode`, the deterministic analyzer, a deterministic Profile route, and the builtin fallback choose the inner envelope, in that order.
 
-The structural analyzer records `classifier_revision: deterministic-objective-v2`, `classification_source`, and `classification_reason_codes`. It evaluates bounded signals such as stages, dependencies, and resumability. It does not claim to understand every task semantically, and classification never authorizes a Skill, tool, or side effect. A semantic adapter may suggest a reviewable candidate but cannot directly rewrite a persisted route.
+The structural analyzer records `classifier_revision: deterministic-objective-v3`, `classification_source`, and `classification_reason_codes`. It evaluates bounded signals such as stages, dependencies, and resumability. It does not claim to understand every task semantically, and classification never authorizes a Skill, tool, or side effect. A semantic adapter may suggest a reviewable candidate but cannot directly rewrite a persisted route.
 
-`deterministic-objective-v2` adds common Traditional Chinese repair, requirements, cross-project, and progress-retention signals, and ignores negated long-running signals. Existing records retain their original classifier revision on replay.
+`deterministic-objective-v3` extracts the actions you ask for and ignores nouns, negated actions, and subordinate clauses. `managed-goal` needs two independent signs of long-running work, such as several repositories plus sessions to resume. “Fix the deadlock when two services wait for each other” describes a complex system but stays `single`. Released `v2.1.x` uses `deterministic-objective-v2`. Existing records retain their original classifier revision on replay.
+
+The rules can still be wrong. If you already know the shape of the work, say so or set `requested_work_mode`; an explicit choice always wins.
 
 <a id="example"></a>
 ## State, input, and output example
@@ -34,7 +36,7 @@ The structural analyzer records `classifier_revision: deterministic-objective-v2
   "decision": {
     "execution_kind": "routed-work",
     "envelope": "phased",
-    "classifier_revision": "deterministic-objective-v2",
+    "classifier_revision": "deterministic-objective-v3",
     "classification_source": "deterministic-analyzer",
     "classification_reason_codes": ["multiple-distinct-stages"]
   },

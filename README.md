@@ -90,6 +90,26 @@ The local runtime uses deterministic rules for work classification and profile m
 
 The project is open source so you can inspect the routing rules, adapt a personal or team workflow, and test whether it helps your own tasks.
 
+## On the development branch
+
+These changes are on `main` and not in `v2.1.2`. Measured on one Windows 11 computer against the v2.1.2 runtime:
+
+| | v2.1.2 | Development |
+| --- | ---: | ---: |
+| New requests given the expected work shape (150 unseen examples) | 44.0% | **82.7%** |
+| Create a plan | 8.6 ms | 2.5 ms |
+| Replay a plan | 21.6 ms | 1.4 ms |
+| Get the next work item | 5.0 ms | 0.5 ms |
+| Start the MCP server | 638 ms | 508 ms |
+| Tool definitions your agent loads | 44.0 KB | 36.9 KB |
+| The same with `WORKFLOW_SKILL_ROUTER_TOOLS=core` | – | 15.4 KB |
+
+- **Better work-shape detection.** The Router looks for the actions you asked for instead of counting keywords. It still uses fixed rules and calls no model. The [corpus, method, and limits](evaluation/v2/classifier/README.md) are in the repository; the labels were written by AI and have not been reviewed by people.
+- **Fewer tokens if you want them.** Set `WORKFLOW_SKILL_ROUTER_TOOLS=core` in the MCP server's environment to load only the seven tools a local plan uses. The default still loads all 20. At a rough 4 bytes per token, definitions drop from about 11,000 tokens to 9,000, or 4,000 with `core`; exact counts depend on the model.
+- **Profile keywords match whole words.** `ui` no longer matches “build”, and `api` still matches “APIs” and “OpenAPI”.
+
+Reproduce the timings with `python scripts/benchmark-runtime.py`.
+
 ## Evidence and limits
 
 The 2026-10-19 exploration compared model-only routing with Router-assisted routing on six cases, using GPT-6.1 Sol, GPT-6 Astra, and GPT-6 Luna at `medium` reasoning. Each case ran once per arm. It tested routing decisions, not completed software development.

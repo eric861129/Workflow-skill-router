@@ -30533,7 +30533,8 @@ async function startWithPython(platform, start, { probe = defaultProbe, override
       if (!Number.isInteger(major) || !Number.isInteger(minor)) {
         lastFailure = new Error("python-version-probe-invalid");
       } else if (major > 3 || major === 3 && minor >= 11) {
-        throw startFailure;
+        if (startFailure instanceof Error && startFailure.message === "bridge-startup-timeout") throw startFailure;
+        return await start(choice);
       } else {
         confirmedUnsupported = true;
       }

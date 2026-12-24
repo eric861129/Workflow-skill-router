@@ -36,7 +36,7 @@ test("explicit override is one executable without shell parsing", async () => {
   assert.deepEqual(seen, [{ command: "C:/Python/python.exe --bad", prefixArgs: [] }]);
 });
 
-test("a Router failure on a supported Python is reported, not retried on another interpreter", async () => {
+test("a repeated Router failure on a supported Python is reported without trying another interpreter", async () => {
   const seen: string[] = [];
   await assert.rejects(
     startWithPython("linux", async (candidate) => { seen.push(candidate.command); return await failToStart(); }, {
@@ -45,7 +45,29 @@ test("a Router failure on a supported Python is reported, not retried on another
     }),
     (error: unknown) => error === startFailure,
   );
-  assert.deepEqual(seen, ["python3"]);
+  assert.deepEqual(seen, ["python3", "python3"]);
+});
+
+test("a bridge that exits once before the handshake is started again", async () => {
+  let starts = 0;
+  const started = await startWithPython("linux", async (candidate) => {
+    starts += 1;
+    return starts === 1 ? await failToStart() : candidate.command;
+  }, { probe: async () => "3.12", override: "" });
+  assert.equal(started, "python3");
+  assert.equal(starts, 2);
+});
+
+test("a startup timeout is reported without a second full wait", async () => {
+  let starts = 0;
+  await assert.rejects(
+    startWithPython("linux", async () => { starts += 1; throw new Error("bridge-startup-timeout"); }, {
+      probe: async () => "3.12",
+      override: "",
+    }),
+    /bridge-startup-timeout/,
+  );
+  assert.equal(starts, 1);
 });
 
 test("an unsupported Python is skipped and only then receives typed guidance", async () => {

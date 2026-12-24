@@ -1,0 +1,360 @@
+{"id": "dev-001", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫購物車結帳流程補一個 Playwright 的端對端測試"}
+{"id": "dev-002", "set": "dev", "language": "mixed", "expected": "phased", "second_label": "phased", "objective": "investigate 一下 cache miss rate 為什麼這麼高，修完之後更新 runbook"}
+{"id": "dev-003", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "diagnose why the iOS build takes 40 minutes, cut it down, and write up what you changed for the team"}
+{"id": "dev-004", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "測試報告的標題日期格式錯了，要改成民國年"}
+{"id": "dev-005", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "把 jQuery 的日期選擇器換成原生的 input type=date"}
+{"id": "dev-006", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "把報表模組重構完，然後部署到測試機"}
+{"id": "dev-007", "set": "dev", "language": "mixed", "expected": "phased", "second_label": "phased", "objective": "幫我 design 一個 trial 到期的 upgrade flow，然後 implement 成 React component"}
+{"id": "dev-008", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "I need a landing page for the beta: sketch out the layout first, build it in Astro, then run an SEO pass"}
+{"id": "dev-009", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫我在專案管理頁的里程碑卡片上加到期日"}
+{"id": "dev-010", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "後台側邊選單的順序改成跟新版設計稿一樣"}
+{"id": "dev-011", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "update the dependency graph diagram in the architecture doc"}
+{"id": "dev-012", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "先幫這個專案做一次授權條款健檢，再把有問題的套件換掉"}
+{"id": "dev-013", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "首頁的主視覺在 iPad 直向時會被切掉，幫我處理"}
+{"id": "dev-014", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "我們雖然有好幾個 repo，但這次只要換前端這個的 favicon"}
+{"id": "dev-015", "set": "dev", "language": "mixed", "expected": "single", "second_label": "single", "objective": "這個 hook 的 dependency array 有 lint warning，fix 一下"}
+{"id": "dev-016", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "set up OpenTelemetry tracing across the API, build a Grafana dashboard on top, and write an on-call guide"}
+{"id": "dev-017", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "上週改版後訂單掉了三成，先看數據找出原因，再改結帳頁，改完設定追蹤事件"}
+{"id": "dev-018", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "研究第三方金流的退款流程，整理出做法後把退款功能做完並上線"}
+{"id": "dev-019", "set": "dev", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "法規要求的個資改善有三十幾項，有些要等前一項做完才能開工，請跨好幾次工作階段慢慢完成並更新狀態"}
+{"id": "dev-020", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "add an index on orders.customer_id"}
+{"id": "dev-021", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "先不要動程式碼，幫我寫一份快取策略的設計文件就好"}
+{"id": "dev-022", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Come up with the UX for a saved-searches feature, then build it"}
+{"id": "dev-023", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "幫我把程式碼裡寫死的密碼都找出來、搬到金鑰管理服務，並且整理一份輪替流程"}
+{"id": "dev-024", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "profile the dashboard, optimize whatever is slowest, and add a perf regression check to CI"}
+{"id": "dev-025", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "把這幾份訪談紀錄整理成需求規格，然後做出第一版的原型"}
+{"id": "dev-026", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "會員點數功能先給我資料表設計，我看過沒問題再把 API 做出來"}
+{"id": "dev-027", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "寫一支腳本把舊的 log 檔壓縮搬到封存資料夾"}
+{"id": "dev-028", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫專案設定 Prettier，縮排統一用兩個空格"}
+{"id": "dev-029", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "We have several repos, but I only need the changelog in this one tidied up"}
+{"id": "dev-030", "set": "dev", "language": "mixed", "expected": "managed-goal", "second_label": "managed-goal", "objective": "這個 epic 有很多 sub-task 互相 block，要跑好幾個 sprint，每次開新 session 都要能接著做"}
+{"id": "dev-031", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "Add a dark mode toggle to the settings page"}
+{"id": "dev-032", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫我畫一張登入流程的時序圖"}
+{"id": "dev-033", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫我寫商品折扣計算的單元測試"}
+{"id": "dev-034", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "I'll pick this up again tomorrow, for now just silence the deprecation warning from Pillow"}
+{"id": "dev-035", "set": "dev", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "我們有六個儲存庫要改用 pnpm，請逐一處理並保存進度，中斷後能接著做"}
+{"id": "dev-036", "set": "dev", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "多租戶改造是個大工程，先後順序牽涉很多模組，請維護一份依賴圖，並且讓我隔天回來能直接續做"}
+{"id": "dev-037", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "把寫死在畫面上的錯誤訊息全部抽到 i18n 檔裡"}
+{"id": "dev-038", "set": "dev", "language": "mixed", "expected": "single", "second_label": "single", "objective": "把 staging 的 feature flag 打開就好，production 先不要動"}
+{"id": "dev-039", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "Optimize the orders list query, it takes like 8 seconds with 50k rows"}
+{"id": "dev-040", "set": "dev", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Take our design system from v1 to v3 in the component repo, the docs repo and two product repos, with a gate at the end of each stage before moving on"}
+{"id": "dev-041", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "把圖片搬到物件儲存，搬完之後寫一份還原演練的文件"}
+{"id": "dev-042", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "set up a Postgres replica in Terraform and write the failover runbook"}
+{"id": "dev-043", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "訂單編號重複的問題麻煩查一下原因，找到再跟我說要怎麼處理"}
+{"id": "dev-044", "set": "dev", "language": "mixed", "expected": "single", "second_label": "single", "objective": "幫我 check 一下這個 component 為什麼會 re-render 這麼多次"}
+{"id": "dev-045", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "rename the UserDto class to UserResponse across the API project"}
+{"id": "dev-046", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "add GraphQL subscriptions for chat and document the schema for the mobile folks, don't bother with deployment"}
+{"id": "dev-047", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "商品搜尋的 API 要五、六秒才回來，幫我調快一點"}
+{"id": "dev-048", "set": "dev", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "要把三個產品的權限系統合併成一套，程式分散在五個 repo，資料表沒統一之前服務都不能切，請統籌到全部切換完"}
+{"id": "dev-049", "set": "dev", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "這份工作一次對話做不完，請把待辦、誰卡住誰都記下來，之後我會分很多次回來繼續"}
+{"id": "dev-050", "set": "dev", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "電商平台要支援多幣別，會動到網站、後台、結帳服務三個 repo，並且分 Alpha、Beta、正式三個里程碑"}
+{"id": "dev-051", "set": "dev", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "幫我管理整個測試補強專案：五百多支 API 分批補，每批設一個檢核點，斷掉之後可以從中斷的地方接回來"}
+{"id": "dev-052", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "turn the release notes for 3.2 into a shorter customer-facing version"}
+{"id": "dev-053", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "why is our Postgres CPU pegged at 90% every morning around 9?"}
+{"id": "dev-054", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "harden the nginx config: HSTS, no server tokens, modern TLS only"}
+{"id": "dev-055", "set": "dev", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "This is a quarter-long project to get SOC 2 evidence automated. Milestones every two weeks, and remember what's done between conversations."}
+{"id": "dev-056", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫訂單列表加上匯出 Excel 的按鈕"}
+{"id": "dev-057", "set": "dev", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "把十二個專案的登入都換成單一登入，每個專案排一個里程碑，做到哪裡要能隨時接續"}
+{"id": "dev-058", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "規劃並實作站內通知功能，最後寫一份給客服的使用說明"}
+{"id": "dev-059", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "This work doesn't need milestones or a roadmap, just add pagination to the /invoices endpoint"}
+{"id": "dev-060", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "分析會員資料有哪些外洩風險，把敏感欄位加密，最後產出給稽核看的報告"}
+{"id": "dev-061", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "1) 把手動對帳改成自動排程 2) 加上異常通知 3) 交一份財務同仁看得懂的說明文件"}
+{"id": "dev-062", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "Look into why the staging pods keep getting OOMKilled. Just tell me the cause, don't fix it yet."}
+{"id": "dev-063", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "找出哪些頁面沒有多語系，補完翻譯，最後在 CI 加上檢查避免再漏"}
+{"id": "dev-064", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "重構 InvoiceController，把重複的權限判斷抽成共用方法"}
+{"id": "dev-065", "set": "dev", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "We're moving 14 services off Jenkins over the next couple of months. Track progress per repo, and set milestones so we can pause and pick it back up."}
+{"id": "dev-066", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "update next.config.js so images from our CDN domain are allowed"}
+{"id": "dev-067", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "figure out why webhooks are being dropped, fix it, and write a short postmortem"}
+{"id": "dev-068", "set": "dev", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Replace our homegrown ORM everywhere. It touches six codebases, so let's have phases with exit criteria and a place that records where we left off."}
+{"id": "dev-069", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "fix the flaky checkout e2e test, it times out maybe 1 in 5 runs"}
+{"id": "dev-070", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "migrate the sessions table to Redis. Once that's done, load test it and give me the numbers"}
+{"id": "dev-071", "set": "dev", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "幫我把 Angular 慢慢換成 React，總共幾十頁，每次做一點、記錄做到哪，每十頁當一個里程碑"}
+{"id": "dev-072", "set": "dev", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "幫我主導 API v3 的改版，核心服務、SDK 跟文件站分屬不同 repo，每個版本里程碑過關才能往下走"}
+{"id": "dev-073", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "make the design tokens file export a TypeScript type"}
+{"id": "dev-074", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "for the next milestone I need the export feature built and then documented, that's all"}
+{"id": "dev-075", "set": "dev", "language": "mixed", "expected": "phased", "second_label": "phased", "objective": "先 refactor auth middleware，再補 integration test，最後 deploy 到 staging"}
+{"id": "dev-076", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Write the spec for bulk import, implement it, and document the CSV format for support"}
+{"id": "dev-077", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "audit our npm dependencies for vulnerabilities, upgrade the bad ones, and cut a release"}
+{"id": "dev-078", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "plan the API versioning approach, then implement v2 of the orders endpoints"}
+{"id": "dev-079", "set": "dev", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Merge our four separate frontend repositories into one Nx workspace, with a milestone for each app that moves over"}
+{"id": "dev-080", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "Explain how the deployment pipeline decides between staging and production"}
+{"id": "dev-081", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "review the migration plan in docs/db-plan.md and tell me what's risky"}
+{"id": "dev-082", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "port the CLI from Python to Go, then set up goreleaser so we can publish binaries"}
+{"id": "dev-083", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "the phase column in the rollout dashboard shows null, figure out why"}
+{"id": "dev-084", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Add audit logging to the admin API, then design and build a page where admins can browse the logs"}
+{"id": "dev-085", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "做一個內部用的報修系統：畫面設計、後端 API、上線部署都要"}
+{"id": "dev-086", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "GitHub Actions 的 Node 版本改成 22"}
+{"id": "dev-087", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Investigate the spike in 502s last night and write an incident report. Then add an alert so we catch it next time."}
+{"id": "dev-088", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "document the build flags in our Makefile"}
+{"id": "dev-089", "set": "dev", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Plan and run the data warehouse migration as a multi-month program with milestones, handoffs between sessions, and a dependency map of the pipelines"}
+{"id": "dev-090", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "swap out our homegrown cron for BullMQ and roll it out to staging, then prod after a day of monitoring"}
+{"id": "dev-091", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "先重現訂單重複扣款的狀況，找到原因修掉，再發一版 hotfix"}
+{"id": "dev-092", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "寫爬蟲把公開的匯率資料抓下來存進資料庫，再做一個走勢圖儀表板"}
+{"id": "dev-093", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "write unit tests for the currency formatter"}
+{"id": "dev-094", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫我看一下這份備援計畫有沒有漏洞"}
+{"id": "dev-095", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "OrderServiceTests 裡有一個測試一直紅燈，修好它"}
+{"id": "dev-096", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "查一下為什麼排程每天凌晨三點都會重跑兩次"}
+{"id": "dev-097", "set": "dev", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Do the Python 2 to 3 port module by module, respecting import order, and checkpoint after each module so tomorrow's session can carry on from there"}
+{"id": "dev-098", "set": "dev", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "客服系統要整個換掉，時程三個月，每個月一個里程碑，中間換人接手也要看得懂進度"}
+{"id": "dev-099", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫我解釋這段 RxJS 的資料流到底在做什麼"}
+{"id": "dev-100", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "實作條碼產生的 SDK，寫範例程式跟教學文件，然後發佈 1.0"}
+{"id": "dev-101", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "Review my implementation of the LRU cache for thread-safety issues"}
+{"id": "dev-102", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "the milestone names in the burndown chart are truncated, show the full text on hover"}
+{"id": "dev-103", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Write a threat model for the file upload feature and then implement the mitigations"}
+{"id": "dev-104", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "train a small spam classifier on the labeled tickets, evaluate it, and put it behind an API endpoint"}
+{"id": "dev-105", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "give me a code review of PR 482"}
+{"id": "dev-106", "set": "dev", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "help me run the open-source relaunch: website repo, core repo and plugin repos all need work, with target dates for beta, RC and final"}
+{"id": "dev-107", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "Add retry with exponential backoff to the S3 upload client"}
+{"id": "dev-108", "set": "dev", "language": "en", "expected": "phased", "second_label": "phased", "objective": "1. pull the email logic out of UserService 2. add unit tests around it 3. update the architecture doc"}
+{"id": "dev-109", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "speed up the Docker build, it's taking 12 minutes because nothing is cached"}
+{"id": "dev-110", "set": "dev", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Build the game over the next few months, one vertical slice per milestone, and make it possible to stop at any point and continue later"}
+{"id": "dev-111", "set": "dev", "language": "en", "expected": "single", "second_label": "single", "objective": "Can you audit the auth middleware for missing permission checks? Don't change anything, I just want the findings."}
+{"id": "dev-112", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "第一階段的驗收文件有錯字，幫我校對一遍"}
+{"id": "dev-113", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "分析首頁載入慢在哪裡、動手優化，最後給我優化前後的數據報告"}
+{"id": "dev-114", "set": "dev", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Roll the new logging library out to all our repos, ordering them by dependency so shared packages go before the apps that use them"}
+{"id": "dev-115", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "把部署腳本裡寫死的路徑改成讀環境變數"}
+{"id": "dev-116", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "建立 CI 流程，接著設定自動部署到 Kubernetes，再寫一份維運手冊"}
+{"id": "dev-117", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "把 App 的推播功能做完，然後準備上架要用的截圖跟說明文字"}
+{"id": "dev-118", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "測試環境的資料庫連線字串改成新的那台"}
+{"id": "dev-119", "set": "dev", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "先寫測試把現在的行為鎖住，再來拆 OrderManager 這個大類別"}
+{"id": "dev-120", "set": "dev", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "這次不用寫測試也不用更新文件，只要把逾時時間改成 30 秒"}
+{"id": "dev2-001", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "這件事一次做不完，請把進度記下來之後接著做：把四十支報表逐批改寫，每批結束我來確認"}
+{"id": "dev2-002", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "The milestone badge in the project list is rendering off-centre, nudge it back"}
+{"id": "dev2-003", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Write the firmware OTA updater, bench-test it on hardware, and hand over a field upgrade guide"}
+{"id": "dev2-004", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "從現在到年底，逐季把技術債還完，每季訂出看得到成果的目標"}
+{"id": "dev2-005", "set": "dev2", "language": "mixed", "expected": "phased", "second_label": null, "objective": "幫我 refactor 這個 service，然後 deploy 到 staging"}
+{"id": "dev2-006", "set": "dev2", "language": "mixed", "expected": "single", "second_label": null, "objective": "把 CI 的 Node version pin 在 20 LTS"}
+{"id": "dev2-007", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "用測試把舊行為鎖住以後，拆掉那支兩千行的服務類別"}
+{"id": "dev2-008", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "這次不碰前端，庫存扣減先設計再實作，最後做併發測試"}
+{"id": "dev2-009", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Come up with the ERD for the booking system, build the CRUD service on top of it, and write a demo script for sales"}
+{"id": "dev2-010", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Cap the retry backoff in the payment webhook consumer at 30 seconds"}
+{"id": "dev2-011", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "重構計畫書第三節的時程寫錯了，幫我更正"}
+{"id": "dev2-012", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Get us to SOC 2 readiness: a series of control areas with acceptance evidence for each, worked on in whatever spare hours I can find"}
+{"id": "dev2-013", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Shepherd the Postgres 12 to 17 upgrade through dev, staging, and three production regions, each region waiting for the one before it to pass validation; this will spill over into next month"}
+{"id": "dev2-014", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Please get rid of the N+1 query on the order history screen"}
+{"id": "dev2-015", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "地圖拖曳很卡，幫我分析、改善，並附上量測報告"}
+{"id": "dev2-016", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Unify logging in all six of our backends, starting with the shared library since the rest wait on it"}
+{"id": "dev2-017", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Split the orders module out of the monolith and afterwards write contract tests around it"}
+{"id": "dev2-018", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "幫後台做一版新的視覺風格提案，我選好之後套用到所有頁面"}
+{"id": "dev2-019", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "付款失敗率突然變高，麻煩找出原因、補上修正，最後加上監控告警"}
+{"id": "dev2-020", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Continue where previous runs left off on the batch-to-streaming conversion; twelve jobs remain and several can't begin until the schema registry one is finished"}
+{"id": "dev2-021", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "敵人 AI 會卡在樓梯轉角，幫我解決"}
+{"id": "dev2-022", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "規格我還沒寫，你先訪談我把需求釐清，之後再開始動工"}
+{"id": "dev2-023", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Drive the Flutter rewrite to completion through alpha, beta and store launch, saving state so a fresh context can continue"}
+{"id": "dev2-024", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "這支爬蟲偶爾會漏抓最後一頁，幫我抓一下兇手"}
+{"id": "dev2-025", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "韌體、手機端、雲端三邊各有自己的 repo，通訊協定升級要分三波釋出，每波通過實機驗證才放行下一波"}
+{"id": "dev2-026", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Draft release notes for 4.2 from the merged PR titles"}
+{"id": "dev2-027", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "寫一份新人環境建置說明"}
+{"id": "dev2-028", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "串好物流商的 API，再寫一份給合作夥伴看的串接教學"}
+{"id": "dev2-029", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Get the Storybook build to stop complaining about duplicate React versions"}
+{"id": "dev2-030", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "訓練到一半的檢查點檔名會互相覆蓋，改成帶上步數"}
+{"id": "dev2-031", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "前端拆成微前端會牽動六份各自獨立的原始碼，也會做上好一陣子，先把殼做好，其餘的再陸續接進來"}
+{"id": "dev2-032", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Make the migration script idempotent"}
+{"id": "dev2-033", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "把 utils 裡面重複的日期處理函式合併成一支"}
+{"id": "dev2-034", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Ask me questions until the expense tool's requirements are clear, turn that into a PRD, and scaffold the app"}
+{"id": "dev2-035", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Translate the onboarding tooltip strings into Japanese"}
+{"id": "dev2-036", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "里程碑頁面的進度條超過 100% 會爆版，修一下"}
+{"id": "dev2-037", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Convert this blocking SPI driver function to use DMA"}
+{"id": "dev2-038", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Carry the HIPAA logging changes through our intake, scheduling and billing services, pausing for compliance to sign at every stop; no production deploys from your side"}
+{"id": "dev2-039", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "重構登入模組，然後發佈到正式環境"}
+{"id": "dev2-040", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "使用者改密碼之後舊的登入狀態還有效，這個漏洞要堵起來"}
+{"id": "dev2-041", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "專案做了快半年，今天只想請你把 README 的安裝指令更新一下"}
+{"id": "dev2-042", "set": "dev2", "language": "mixed", "expected": "managed-goal", "second_label": null, "objective": "這個 epic 有十幾張 ticket，有些 blocked by 其他 ticket，預計做到下個 quarter，請你 end-to-end 負責"}
+{"id": "dev2-043", "set": "dev2", "language": "mixed", "expected": "phased", "second_label": null, "objective": "debug 一下 memory leak 的原因，fix 完順便寫 postmortem"}
+{"id": "dev2-044", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Set this up as a standing objective: every service passes the new security baseline, tracked service by service, carried on whenever I come back to it"}
+{"id": "dev2-045", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Design the notification preferences API, then build it"}
+{"id": "dev2-046", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "資料庫拆分預計做到明年第一季，先切會員、再切訂單、最後切庫存，前面沒穩定後面就不開工"}
+{"id": "dev2-047", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Write up the threat model for file uploads, close whatever holes it turns up, and add regression tests"}
+{"id": "dev2-048", "set": "dev2", "language": "mixed", "expected": "single", "second_label": null, "objective": "這個 Dockerfile build 出來快 2GB，幫我 slim down 一下"}
+{"id": "dev2-049", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Own the deprecation of API v1 end to end, including the changes needed in the partner portal, the mobile clients and the internal dashboards, with the shutdown only after all three are confirmed"}
+{"id": "dev2-050", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "把十二個微服務的日誌格式統一，共用套件要先發版，其他服務才能跟進"}
+{"id": "dev2-051", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "我想知道現在的快取失效策略是怎麼運作的，講解給我聽就好，不用改"}
+{"id": "dev2-052", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "部署腳本裡寫死的路徑抽成環境變數"}
+{"id": "dev2-053", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "The implementation of the cache layer reads fine to me but please audit it for race conditions"}
+{"id": "dev2-054", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "測試報告標題的日期格式錯了，改成西元年"}
+{"id": "dev2-055", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "time to drop the unused legacy_flags table"}
+{"id": "dev2-056", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "1) profile the level loading 2) fix the top offender 3) record before/after numbers in the wiki"}
+{"id": "dev2-057", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "I'll be dipping in and out of this for weeks: consolidate our seven npm packages scattered over separate repos into one workspace"}
+{"id": "dev2-058", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "無障礙改善是長期抗戰：底層元件沒改好前頁面先不動，我有空就開一輪，每輪做一點"}
+{"id": "dev2-059", "set": "dev2", "language": "mixed", "expected": "phased", "second_label": null, "objective": "Set up 一個 feature flag 系統，然後寫 onboarding guide 給其他 team"}
+{"id": "dev2-060", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Take ownership of the payment provider switch: sandbox parity, shadow traffic, 10% rollout, full cutover; we only advance when the previous step's metrics hold, and I'll be away between steps so leave yourself notes"}
+{"id": "dev2-061", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "這個關卡先畫白盒草圖，再用 Godot 把它搭起來，最後調整敵人配置的難度"}
+{"id": "dev2-062", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "This will outlive any single chat, so keep a progress file and take the Python 2 to 3 conversion from stage to stage, stopping for my approval at each boundary"}
+{"id": "dev2-063", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Find a lighter alternative to moment.js for our bundle, a recommendation is enough"}
+{"id": "dev2-064", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "不用拆什麼階段，直接幫我把這個下拉選單換成可搜尋的就好"}
+{"id": "dev2-065", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Swap the hard-coded hex values in Button.tsx for our colour tokens"}
+{"id": "dev2-066", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Skip the deployment for now, but I do want the feature-flag service designed, coded and covered by integration tests"}
+{"id": "dev2-067", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "隱私權政策要配合新法更新，寫完之後把同意視窗也做出來"}
+{"id": "dev2-068", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Coordinate the SDK v5 release over the core library, the CLI, the docs site and the sample apps, where nothing downstream starts until core is tagged"}
+{"id": "dev2-069", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "工廠端的監控系統要分廠區上線，A 廠跑穩了才換 B 廠，再來 C 廠，整體時程抓四個月"}
+{"id": "dev2-070", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "幫我把錯誤訊息的用語統一成「請稍後再試」"}
+{"id": "dev2-071", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Just sketch the schema for the loyalty points ledger, no code yet"}
+{"id": "dev2-072", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "The next eight sprints are all about splitting the game client from the netcode; set a deliverable for every sprint and record what carries over"}
+{"id": "dev2-073", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "訂單編號的正規表示式太寬鬆，收緊到只接受 12 碼數字"}
+{"id": "dev2-074", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "The avatar upload on the profile page rotates portrait photos sideways on iOS, can you sort that out"}
+{"id": "dev2-075", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Plan the move to UUID keys for the users table, run it against staging, and optimise whichever queries got slower"}
+{"id": "dev2-076", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "I need mockups for the empty-cart screen and after that the React code for it"}
+{"id": "dev2-077", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "I'd like the flaky checkout e2e test stabilised, nothing else in that suite"}
+{"id": "dev2-078", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "評估要用哪一套狀態管理，選定後把購物車模組改寫過去"}
+{"id": "dev2-079", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Write a Terraform module for a private S3 bucket with versioning on"}
+{"id": "dev2-080", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "我打算花半年把這款遊戲從原型做到上架，中間設幾個關卡：垂直切片、Alpha、Beta，各自有通過條件"}
+{"id": "dev2-081", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Build the CSV import wizard plus a full Playwright suite covering it"}
+{"id": "dev2-082", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "先用壓測找出瓶頸，接著優化，最後把前後數據整理成簡報"}
+{"id": "dev2-083", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "請把上線公告的草稿改得口語一點"}
+{"id": "dev2-084", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "智慧電表專案接下來幾個月的工作請你主導，分樣機、試產、量產三個節點，節點沒過就不往下走"}
+{"id": "dev2-085", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "統籌整個資料中台的建置，分成五個里程碑，橫跨好幾個程式碼庫"}
+{"id": "dev2-086", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Have the search relevance looked into, and when that's done redesign the results page accordingly"}
+{"id": "dev2-087", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "畫一張目前登入流程的時序圖"}
+{"id": "dev2-088", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "For the v3 milestone, redesign the export dialog and follow that with the SwiftUI build of it"}
+{"id": "dev2-089", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "想請你把聊天室功能做起來，另外獨立寫一套整合測試"}
+{"id": "dev2-090", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "B 排程一定要等 A 排程跑完才能啟動，幫我在設定裡加上這個相依"}
+{"id": "dev2-091", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "從單體架構走向模組化，請列出完整的工作項目與前後依賴，每完成一個檢核點就停下來等我說可以"}
+{"id": "dev2-092", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Multi-week effort: re-platform search from Solr to OpenSearch; index schema first, dual writes unlocked by that, read switch unlocked by dual writes"}
+{"id": "dev2-093", "set": "dev2", "language": "mixed", "expected": "single", "second_label": null, "objective": "幫我 review 這個 PR 的 error handling，有問題直接列出來"}
+{"id": "dev2-094", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "後台匯出的 CSV 用 Excel 打開是亂碼，處理一下"}
+{"id": "dev2-095", "set": "dev2", "language": "mixed", "expected": "single", "second_label": null, "objective": "useEffect 的 dependency array 少了 userId，補上然後跑一下 type check"}
+{"id": "dev2-096", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "每個週末我會撥一點時間，請陪我把這個開源編譯器做完，從詞法分析到程式碼產生，前一塊完成才解鎖下一塊"}
+{"id": "dev2-097", "set": "dev2", "language": "mixed", "expected": "phased", "second_label": null, "objective": "UI mockup 先出兩版給我挑，挑完再用 Tailwind 刻出來"}
+{"id": "dev2-098", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "幫我維護一份隨時可以接手的狀態檔，把舊 API 一組一組下架，上游沒停用前不能關下游"}
+{"id": "dev2-099", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Before touching the parser, pin its behaviour down with characterization tests; after that, rewrite it in Rust"}
+{"id": "dev2-100", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Track down why invoices are being duplicated, patch it, and write a postmortem"}
+{"id": "dev2-101", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "The seed job has to wait for the database job in docker-compose, add the healthcheck condition"}
+{"id": "dev2-102", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "用史詩的規模處理這次會計模組翻新，子任務要有阻擋關係，做到哪裡要能續跑"}
+{"id": "dev2-103", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Bump the Gradle wrapper to 8.10 and check that the app still compiles"}
+{"id": "dev2-104", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "前台、後台、App 三個專案庫都要換成新的登入機制，身分服務沒上線之前其他的都不能動"}
+{"id": "dev2-105", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Rename the cust_nm alias to customer_name in the weekly revenue query"}
+{"id": "dev2-106", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "The robot firmware, the companion app and the cloud gateway each live in their own repo and all need the new pairing protocol, released in agreed waves with a soak period between"}
+{"id": "dev2-107", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Over the next quarter, move all eleven microservices off Java 8, one at a time, with a sign-off after each"}
+{"id": "dev2-108", "set": "dev2", "language": "mixed", "expected": "managed-goal", "second_label": null, "objective": "這個 migration 會跨好幾個 sprint，幫我開 milestone 追蹤，每個 milestone 都要有 exit criteria"}
+{"id": "dev2-109", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Put together a one-page runbook for rotating the signing key"}
+{"id": "dev2-110", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "替付款回呼加上簽章驗證"}
+{"id": "dev2-111", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "用戶端 SDK 有五種語言、五個 repo，規格定案後才能動，改完要一起過相容性關卡"}
+{"id": "dev2-112", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Set up the Kubernetes manifests for the image resizer, followed by alerts and a dashboard for it"}
+{"id": "dev2-113", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Write the unit tests for the date-range parser; leave the parser itself alone"}
+{"id": "dev2-114", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Rework the look of the hero section, and with the visuals settled bring the page's LCP under 2.5s"}
+{"id": "dev2-115", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Stand up the data lakehouse in increments: landing zone, curated layer, semantic layer, BI cutover, each gated on a reconciliation check, likely running into spring"}
+{"id": "dev2-116", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Do a security pass over the admin panel, fix what you find, and cut a patch release"}
+{"id": "dev2-117", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "這是一場馬拉松：兩百個頁面的改版，要可暫停、可恢復，每個區塊達到效能門檻才算數"}
+{"id": "dev2-118", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Add a --dry-run flag to the backup CLI"}
+{"id": "dev2-119", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "未來三個月要把全站從 Vue 2 搬到 Vue 3，每完成一個模組都要驗收過才能繼續"}
+{"id": "dev2-120", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "這段 SQL 跑了四十秒，有沒有辦法壓到五秒內"}
+{"id": "dev2-121", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Port our docs from Sphinx to Docusaurus and rewrite the getting-started tutorial from scratch"}
+{"id": "dev2-122", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "We're retiring the on-prem Jenkins farm: forty pipelines, a tracked backlog, prerequisites between some of them, and whoever continues next should know the state"}
+{"id": "dev2-123", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "We're in month three of the billing rewrite; today I only need the VAT rounding bug on invoice lines fixed"}
+{"id": "dev2-124", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "幫我把核心系統汰換拆成任務清單，標出誰要等誰，然後分多天慢慢推進"}
+{"id": "dev2-125", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "把弱點掃描報告裡的高風險項目補完，再幫我寫一份給主管看的說明"}
+{"id": "dev2-126", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "把推薦模型重新訓練一次，評估完沒問題就部署到測試環境"}
+{"id": "dev2-127", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Make the 300 legacy endpoints OpenAPI-described; maintain a ledger of done and remaining so any later session can take over, and freeze each domain once it meets the definition of done"}
+{"id": "dev2-128", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Add an aria-label to the icon-only close button in the modal component"}
+{"id": "dev2-129", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "把舊版 App 的功能一個個補到新版，直到完全對齊，追蹤清單要保留，每兩週驗收一次"}
+{"id": "dev2-130", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "The design doc for the refund flow has a stale sequence diagram, please redraw it"}
+{"id": "dev2-131", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "把設計系統推行到公司七個產品線，每條產品線各有獨立的程式庫，分梯次導入，每梯次都要產品負責人點頭"}
+{"id": "dev2-132", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "幫我管理這次雲端搬遷：三十幾台主機、批次之間有前置條件，預計跑好幾週"}
+{"id": "dev2-133", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "資料清洗、特徵工程、模型訓練三件事依序幫我完成"}
+{"id": "dev2-134", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Refactor the auth middleware into its own package and roll it out to staging"}
+{"id": "dev2-135", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "下次開新對話也要能無縫接續：把整套測試從 Selenium 換成 Playwright，按模組分段完成並逐段簽核"}
+{"id": "dev2-136", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "五個團隊各自維護的 Terraform 專案都要升到新版，網路層的先升，其他層得等它"}
+{"id": "dev2-137", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "登入頁在 Safari 上按鈕會一直閃，麻煩修掉"}
+{"id": "dev2-138", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "接續上次停下來的地方，繼續把剩下的十八個排程遷到新平台，有些要等共用連線模組好了才能搬"}
+{"id": "dev2-139", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Roll the new design tokens out to the web, iOS, Android and marketing-site codebases; the token package has to land before any of the consumers can start"}
+{"id": "dev2-140", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Figure out which commit made the nightly ETL twice as slow"}
+{"id": "dev2-141", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Why does our websocket reconnect loop peg the CPU when the laptop wakes from sleep?"}
+{"id": "dev2-142", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "新增電子發票功能，做完之後補齊操作手冊給客服看"}
+{"id": "dev2-143", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Set aside the next six months for accessibility: go product area by product area, each with its own exit criteria"}
+{"id": "dev2-144", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Our game's console port: certification prep depends on the renderer swap, which depends on the new asset pipeline; expect it to span several months"}
+{"id": "dev2-145", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "幫我把遊戲存檔格式重新設計，寫轉檔工具，然後驗證舊玩家的存檔都讀得進來"}
+{"id": "dev2-146", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "The referral program: spec, backend endpoints, landing page copy"}
+{"id": "dev2-147", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "建立元件庫的色彩規範，再把按鈕、輸入框、卡片照規範實作出來"}
+{"id": "dev2-148", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "The new tooltip needs a design token proposal first and an actual implementation second"}
+{"id": "dev2-149", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "資料倉儲的分層架構要重新設計，設計完把舊的排程搬過來"}
+{"id": "dev2-150", "set": "dev2", "language": "mixed", "expected": "single", "second_label": null, "objective": "release pipeline 的 approval gate 文案有 typo，改成 Approve to production"}
+{"id": "dev2-151", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "產一份假資料，五百筆會員，生日要分布在 18 到 65 歲"}
+{"id": "dev2-152", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Map out everything the warehouse robotics integration requires as a DAG of tickets and execute it node by node, surviving restarts"}
+{"id": "dev2-153", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "訂位系統的介面設計、前端實作，還有端對端測試"}
+{"id": "dev2-154", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "先規劃會員分級制度的資料模型，再把 API 做出來"}
+{"id": "dev2-155", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "幫我做競品研究，然後根據結果提出新版定價頁的設計"}
+{"id": "dev2-156", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "幫我估算把圖片改存 WebP 可以省多少流量"}
+{"id": "dev2-157", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Bring up our custom sensor board from bootloader to production image, with EVT, DVT and PVT reviews along the way, spread across most of next year"}
+{"id": "dev2-158", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "供應鏈系統、倉儲系統、門市 POS 要一起改用新的商品編碼，主檔先行，門市排最後，前面都確認了才切換"}
+{"id": "dev2-159", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "多語系要鋪到官網、電商、客服系統和行動應用，彼此有先後關係，請建立相依圖來管理"}
+{"id": "dev2-160", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Run the GDPR remediation as a programme with four checkpoints, touching CRM, billing, analytics and support, which are all separate projects"}
+{"id": "dev2-161", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "檢查整個網站的 SEO 問題，把能改的改掉，然後產出下一波的內容規劃"}
+{"id": "dev2-162", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "請持續推進資安改善計畫直到全部結案，中途隨時可能中斷，每個階段要留下佐證"}
+{"id": "dev2-163", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "幫忙比較三家簡訊供應商的 API 限制，整理成表格"}
+{"id": "dev2-164", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "搜尋功能後端做完以後，請接著調校查詢速度，並把對外的 API 文件更新"}
+{"id": "dev2-165", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "推薦系統走離線評估、小流量實驗、全量三關，沒達標就退回，而且不同天的工作要能銜接"}
+{"id": "dev2-166", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "No docs needed, just design the retry queue and code it up"}
+{"id": "dev2-167", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "員工請假申請功能，從需求文件開始，一路做到測試與上線"}
+{"id": "dev2-168", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "First pass: simplify the pricing engine. Second pass: benchmark it. Third pass: publish the package to npm."}
+{"id": "dev2-169", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "不需要寫測試，但設計稿跟切版都要麻煩你"}
+{"id": "dev2-170", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "模型推論的批次大小改成可以從設定檔讀"}
+{"id": "dev2-171", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "推播點下去沒有跳到對應的聊天室，麻煩排除"}
+{"id": "dev2-172", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "驗收清單少了無障礙的項目，補上去"}
+{"id": "dev2-173", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Get us onto Rails 7.2, and once that's merged ship it to production behind a flag"}
+{"id": "dev2-174", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Can you explain how the particle pool recycles emitters in our Unity project?"}
+{"id": "dev2-175", "set": "dev2", "language": "mixed", "expected": "phased", "second_label": null, "objective": "先寫 spec 再 implement 這個 webhook retry 機制，最後補 integration test"}
+{"id": "dev2-176", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "感測器韌體讀到的溫度永遠多 2 度，校正一下偏移量"}
+{"id": "dev2-177", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Break the monolith extraction into work items, note which ones block which, and keep going with it for as many sessions as it takes"}
+{"id": "dev2-178", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Build out the ML platform in tranches (feature store, training orchestration, model registry, serving), with acceptance tests closing each tranche and later ones relying on earlier ones"}
+{"id": "dev2-179", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "一、盤點現有權限；二、重新設計角色；三、改寫後端檢查邏輯"}
+{"id": "dev2-180", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "幫我把官網文案重寫、版面重新設計，並且把無障礙問題一併改善"}
+{"id": "dev2-181", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "補一個單元測試，驗證折扣碼過期時會丟例外"}
+{"id": "dev2-182", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "登入改版卡在設計還沒定案，先出設計稿給我，定案後切版"}
+{"id": "dev2-183", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Let's treat the i18n rollout as an epic with child tasks that have predecessors, and report at the end of each increment"}
+{"id": "dev2-184", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Dig through last night's outage logs, and afterwards put guardrails in place so it can't recur"}
+{"id": "dev2-185", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Keep chipping away at strict TypeScript mode week after week, leaf packages before the ones that import them, logging where you stopped"}
+{"id": "dev2-186", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "研究一下離線同步的做法，寫成技術提案，並做一個可以跑的雛形"}
+{"id": "dev2-187", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "This isn't a multi-session effort or anything, just make the sidebar collapse state survive a refresh"}
+{"id": "dev2-188", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Long haul: grow the design system from 12 to 60 components, batch by batch, each batch accepted by design before the next opens"}
+{"id": "dev2-189", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Same typo in all three of our frontend repos, \"recieve\" should be \"receive\", please correct it"}
+{"id": "dev2-190", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "支付閘道改版牽涉到訂單、會員、財務、通知四個服務，要照相依順序一個一個來"}
+{"id": "dev2-191", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Dependency graph view in the admin console crashes when a node has no children, fix please"}
+{"id": "dev2-192", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "可能要分兩天做，先整理 API 規格，再產生用戶端 SDK"}
+{"id": "dev2-193", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Create a Grafana panel showing p95 latency per endpoint"}
+{"id": "dev2-194", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Please research which vector store fits us, and stand up a proof of concept with the winner"}
+{"id": "dev2-195", "set": "dev2", "language": "mixed", "expected": "managed-goal", "second_label": null, "objective": "Long-term goal：把所有 service 搬到 gRPC，每個 service 過 gate 才 go live，context 滿了也要能 resume"}
+{"id": "dev2-196", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Summarise what the deploy script actually does, don't change it"}
+{"id": "dev2-197", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Wireframes, component implementation and visual regression coverage for the new date picker"}
+{"id": "dev2-198", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "I want to be able to close the laptop and pick this up tomorrow: port the whole reporting suite to dbt, model by model, respecting upstream/downstream order"}
+{"id": "dev2-199", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "把首頁輪播的自動播放關掉，順便確認一下畫面沒跑版"}
+{"id": "dev2-200", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Propose a caching strategy for the catalogue service, implement it, and load-test the result"}
+{"id": "dev2-201", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "幫我把公司三套內部工具整併成一套，程式散在不同倉庫，整個過程大概會拖到夏天"}
+{"id": "dev2-202", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Plan and drive the tenancy isolation work in the API, worker, admin and provisioning repositories, with a go/no-go review before each tier"}
+{"id": "dev2-203", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Orchestrate the rebrand over five sites and two apps, none of which share source control, in three releases that product must accept"}
+{"id": "dev2-204", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "could you tidy up the import order in the ingestion package and run the linter afterwards"}
+{"id": "dev2-205", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "寫好 Helm chart 之後部署到測試叢集，再把維運手冊補上"}
+{"id": "dev2-206", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Set up a roadmap for sunsetting three internal tools, with explicit blockers between tasks and a demo at the close of each stage"}
+{"id": "dev2-207", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "深色模式下表格的分隔線看不到，調亮一點"}
+{"id": "dev2-208", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "做一個抽獎活動頁：先出線稿，確認後刻頁面，再埋追蹤事件"}
+{"id": "dev2-209", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Check the contrast ratios on the pricing page against WCAG AA and list the failures"}
+{"id": "dev2-210", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Give me a second opinion on the rollout plan in docs/rollout.md"}
+{"id": "dev2-211", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "整個機器學習平台分期建置，後一期要靠前一期的產出，每期結束跟主管報告通過才往下"}
+{"id": "dev2-212", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Loading the ResNet checkpoint throws a key mismatch on the final layer, patch the loader"}
+{"id": "dev2-213", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "This might take two sittings: draft the localization strategy, then hook up i18n in the Vue app"}
+{"id": "dev2-214", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "幫我訂一個跨季度的文件網站重整目標，每個月有一個明確的交付點"}
+{"id": "dev2-215", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Clean the vibration data, train a baseline anomaly detector, and produce an evaluation report"}
+{"id": "dev2-216", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Add Apple Pay to checkout, document the setup for merchants, and announce it on the blog"}
+{"id": "dev2-217", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Patch the same deserialization hole in nine of our projects on GitHub, libraries ahead of the apps that consume them"}
+{"id": "dev2-218", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "法遵要求的個資盤點要涵蓋所有子系統，逐系統完成、逐系統簽名，估計要分很多次工作階段"}
+{"id": "dev2-219", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "升級到 .NET 10 之後，再把部署方式換成藍綠部署"}
+{"id": "dev2-220", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "請當這個醫療影像專案的長期負責人，依任務之間的牽制安排順序，隔天回來也知道該做什麼"}
+{"id": "dev2-221", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Let's get the clickstream ingestion job written, its data-quality checks in place, and the whole thing scheduled on Airflow"}
+{"id": "dev2-222", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Take the developer portal from nothing to public launch with review board approval at M1, M2 and M3, and don't lose your place between conversations"}
+{"id": "dev2-223", "set": "dev2", "language": "mixed", "expected": "managed-goal", "second_label": null, "objective": "frontend、backend、infra 三個 repo 都要 upgrade，backend 會 block frontend，請照順序推"}
+{"id": "dev2-224", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "韌體更新機制要先出設計文件，審過了再寫程式"}
+{"id": "dev2-225", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "替客服機器人設計對話流程、寫提示詞，並建立一組評測題目來驗證回答品質"}
+{"id": "dev2-226", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "Replace the homegrown auth with OIDC everywhere we have a login: storefront, back office, partner API, kiosk firmware. Identity service goes first, and kiosks can't move until the back office has."}
+{"id": "dev2-227", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "這個元件的實作跟設計稿差了 4px，照設計稿調回來"}
+{"id": "dev2-228", "set": "dev2", "language": "mixed", "expected": "managed-goal", "second_label": null, "objective": "幫我 drive 這個 observability 專案，要 resumable，task 之間的 dependency 也要記錄清楚"}
+{"id": "dev2-229", "set": "dev2", "language": "zh-TW", "expected": "managed-goal", "second_label": null, "objective": "合約管理平台從零到正式營運，各階段都有准出標準，過程中我會換好幾次工作視窗"}
+{"id": "dev2-230", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Work out the dungeon generator on paper, prototype it in Godot, and tune the drop rates through playtesting"}
+{"id": "dev2-231", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Reproduce the BLE disconnect on the dev board first, and once you know the cause, rework the connection state machine and update the integration guide"}
+{"id": "dev2-232", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Compare two card processors for our EU subscriptions, write the decision record, then integrate the chosen one"}
+{"id": "dev2-233", "set": "dev2", "language": "en", "expected": "managed-goal", "second_label": null, "objective": "This is going to take many evenings: rewrite my compiler backend so the IR, register allocator and codegen land in dependency order"}
+{"id": "dev2-234", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "把商品列表的預設排序改成上架時間由新到舊"}
+{"id": "dev2-235", "set": "dev2", "language": "en", "expected": "single", "second_label": null, "objective": "Tell me whether the test plan for the login redesign misses any edge cases"}
+{"id": "dev2-236", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "幫忙看一下資料庫搬遷計畫有沒有漏掉回滾的情境"}
+{"id": "dev2-237", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "這次先不要動程式碼，只要列出購物車模組有哪些效能疑慮"}
+{"id": "dev2-238", "set": "dev2", "language": "zh-TW", "expected": "single", "second_label": null, "objective": "文件網站的搜尋框按 Enter 沒反應"}
+{"id": "dev2-239", "set": "dev2", "language": "zh-TW", "expected": "phased", "second_label": null, "objective": "查出報表數字對不上的原因，修正後寫一份事故紀錄"}
+{"id": "dev2-240", "set": "dev2", "language": "en", "expected": "phased", "second_label": null, "objective": "Audit the booking site for keyboard traps and screen-reader gaps, then remediate the critical ones"}

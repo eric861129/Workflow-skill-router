@@ -90,7 +90,9 @@ export async function startWithPython<T>(
       if (!Number.isInteger(major) || !Number.isInteger(minor)) {
         lastFailure = new Error("python-version-probe-invalid");
       } else if (major > 3 || (major === 3 && minor >= 11)) {
-        throw startFailure;
+        // 直譯器沒問題但 bridge 在交握前結束：可能只是檔案或 DLL 暫時被鎖住，再試一次。
+        if (startFailure instanceof Error && startFailure.message === "bridge-startup-timeout") throw startFailure;
+        return await start(choice);
       } else {
         confirmedUnsupported = true;
       }

@@ -1,0 +1,270 @@
+{"id": "holdout-001", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "write a design doc for the new notification service. No code yet, just the doc."}
+{"id": "holdout-002", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "fix the off-by-one in the pagination helper and run the existing tests to confirm"}
+{"id": "holdout-003", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "the deploy script prints the wrong version after a release, please fix"}
+{"id": "holdout-004", "set": "holdout", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "coordinate the event schema v4 rollout across the producer, consumer and analytics repos; consumers can't start until the registry change lands"}
+{"id": "holdout-005", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "add a test plan template to the wiki folder"}
+{"id": "holdout-006", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "upgrade Django to 5.2, fix whatever breaks, then ship it to production"}
+{"id": "holdout-007", "set": "holdout", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "I want to retire the old admin panel over several weeks. Break it into work items with blockers between them, and keep state so a fresh session can continue."}
+{"id": "holdout-008", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "The build is failing on main with a TS2345 in checkout.ts, can you fix it?"}
+{"id": "holdout-009", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "先不用管文件，把排程服務改成佇列架構，然後做壓測"}
+{"id": "holdout-010", "set": "holdout", "language": "mixed", "expected": "single", "second_label": "single", "objective": "release branch 的 naming convention 幫我寫進 CONTRIBUTING.md"}
+{"id": "holdout-011", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "這個里程碑只剩兩件事：修好匯出的 bug，然後把版本發出去"}
+{"id": "holdout-012", "set": "holdout", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "upgrade all 23 microservice repos to .NET 10; some depend on shared libs being published beforehand. Keep a ledger of which are finished."}
+{"id": "holdout-013", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "clean up the legacy reports module and get it properly covered with tests, no docs needed"}
+{"id": "holdout-014", "set": "holdout", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "we need a durable goal for the monorepo split: each package becomes its own repo, some can't move before others, and it'll span a lot of sessions"}
+{"id": "holdout-015", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "CI 的建置產物一直沒上傳成功，幫我看 workflow 哪裡寫錯並改掉"}
+{"id": "holdout-016", "set": "holdout", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Own the localization project end to end: 12 languages, milestone per language batch, and progress notes so whoever opens the next session knows where things stand"}
+{"id": "holdout-017", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "Draft a migration plan for moving from Webpack to Vite; planning only, we'll implement it some other time"}
+{"id": "holdout-018", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "bump the shared Prettier preset to the new major in all four repos"}
+{"id": "holdout-019", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫我檢查 Dockerfile 有沒有把多餘的東西包進 image"}
+{"id": "holdout-020", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "客服後台要加即時聊天：先畫流程跟畫面，再寫 WebSocket 服務，最後寫端對端測試"}
+{"id": "holdout-021", "set": "holdout", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "資安改善計畫預計跑兩季，項目間有前後依賴，請定期更新狀態，讓我隨時可以暫停或恢復"}
+{"id": "holdout-022", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "「下一步」按鈕在手機上會被鍵盤蓋住，調整一下位置"}
+{"id": "holdout-023", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "這件事不用切里程碑，直接幫我把搜尋框加上防抖"}
+{"id": "holdout-024", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "幫後台加上操作紀錄功能，順便寫單元測試跟更新 API 文件"}
+{"id": "holdout-025", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "bump axios to the latest version"}
+{"id": "holdout-026", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Create the ERD for the booking system and, once it looks right, write the SQL and the repository layer"}
+{"id": "holdout-027", "set": "holdout", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "幫我長期推進網站效能改善，分成幾個里程碑，進度要存下來讓下次可以接著做"}
+{"id": "holdout-028", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "把 utils 資料夾裡沒人用的函式清掉"}
+{"id": "holdout-029", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "model the inventory domain, generate the EF Core migrations, then seed demo data"}
+{"id": "holdout-030", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Redesign the pricing page and write new copy for it, then set up an A/B test"}
+{"id": "holdout-031", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "first name and last name are swapped in the CSV export, fix it"}
+{"id": "holdout-032", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "README 的安裝說明太舊了，更新一下"}
+{"id": "holdout-033", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "影片播放器要記住上次看到哪裡，下次打開接著播"}
+{"id": "holdout-034", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "把 Terraform 的 state 拆成三個環境，拆好後調整部署流程，並寫一份操作說明"}
+{"id": "holdout-035", "set": "holdout", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "後端、前端、App 三個儲存庫要一起改版，App 得等後端介面定下來才能動，幫我統籌整個過程"}
+{"id": "holdout-036", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "generate a Terraform module for an S3 bucket with versioning on"}
+{"id": "holdout-037", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "the design review checklist is out of date, refresh it for WCAG 2.2"}
+{"id": "holdout-038", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "Translate the onboarding docs page into Japanese"}
+{"id": "holdout-039", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "資料庫從 MySQL 搬到 PostgreSQL，搬完要驗證資料一致性，再把應用程式切過去"}
+{"id": "holdout-040", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫我估一下把 Vue 2 升到 Vue 3 會動到哪些地方，先不要開始升"}
+{"id": "holdout-041", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "make a wireframe for the empty state of the search page"}
+{"id": "holdout-042", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "set up ESLint with the flat config for this repo"}
+{"id": "holdout-043", "set": "holdout", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "物聯網專案的韌體、閘道器、雲端各有自己的 repo，請訂出各階段的目標日期並持續追到量產"}
+{"id": "holdout-044", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "migrate this one component from styled-components to Tailwind"}
+{"id": "holdout-045", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "幫我查購物車金額算錯的原因，修好之後補上回歸測試"}
+{"id": "holdout-046", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "Write an ADR on why we picked Kafka over RabbitMQ"}
+{"id": "holdout-047", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "發版說明寫得太技術了，改成客戶看得懂的版本"}
+{"id": "holdout-048", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Start by reproducing the memory leak in the worker. After that fix it and deploy a canary."}
+{"id": "holdout-049", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "登入頁的驗證碼圖片跑版了，幫我修一下"}
+{"id": "holdout-050", "set": "holdout", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "微服務拆分計畫要動到七個程式庫，請排出里程碑，並標示哪些服務要等別的服務先完成"}
+{"id": "holdout-051", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "scaffold a new Expo app, implement login, and get it onto TestFlight"}
+{"id": "holdout-052", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "this ticket is blocked by the auth one, but go ahead and stub the profile endpoint anyway"}
+{"id": "holdout-053", "set": "holdout", "language": "mixed", "expected": "managed-goal", "second_label": "managed-goal", "objective": "整個 platform migration 會跨 4 個 repo，幫我切 milestone，然後 progress 要可以 resume"}
+{"id": "holdout-054", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "change the test database port to 5433 in docker-compose"}
+{"id": "holdout-055", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "第一步先盤點現有的權限規則，第二步改成 RBAC，第三步寫操作手冊"}
+{"id": "holdout-056", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "先跟我確認 API 介面怎麼設計，定案之後再動手實作跟寫測試"}
+{"id": "holdout-057", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "寫一份給新人看的本機開發環境說明"}
+{"id": "holdout-058", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "幫我估算資料量、規劃分割表，再把遷移腳本寫好並在測試環境演練"}
+{"id": "holdout-059", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "add subscription billing to the backend, build the settings UI for it, and test the whole thing end to end"}
+{"id": "holdout-060", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Refactor the image pipeline to use sharp and then deploy it to staging"}
+{"id": "holdout-061", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "before touching any code write up the design for rate limiting. When that's settled, implement it in the gateway"}
+{"id": "holdout-062", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "make file uploads resumable in the web client"}
+{"id": "holdout-063", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "research which feature flag tool fits us best, and after I've picked one wire it into the web app"}
+{"id": "holdout-064", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "collect requirements from the issues labeled \"search\", turn them into a spec, and implement the first version"}
+{"id": "holdout-065", "set": "holdout", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "舊 ERP 要分批汰換，預計半年，模組之間有先後依賴，請建立可追蹤的目標跟階段驗收點"}
+{"id": "holdout-066", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "新增一個健康檢查端點，回傳 200 跟版本號就可以"}
+{"id": "holdout-067", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "remove the step-by-step tutorial popup from the dashboard"}
+{"id": "holdout-068", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "會員編號改成必填，前端的表單驗證要擋住空值"}
+{"id": "holdout-069", "set": "holdout", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "sequence the schema, service and client changes as a graph, since a lot of it can only start when something else lands, and expect this to run for weeks with me checking in now and then"}
+{"id": "holdout-070", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "make the release workflow skip the docs job when only markdown changed"}
+{"id": "holdout-071", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "盤點一下專案裡有哪些套件有已知漏洞，列清單給我就好，先不要升級"}
+{"id": "holdout-072", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "設計一個錯誤碼規範，接著把現有的 API 全部改成照這個規範回傳"}
+{"id": "holdout-073", "set": "holdout", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "歷史資料要分年份搬，會拖好幾週，主檔沒搬完後面的年份不能動，請記住每次做到哪裡"}
+{"id": "holdout-074", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Review the current auth code for security holes and patch anything critical you find; afterwards add regression tests"}
+{"id": "holdout-075", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "把單體裡的發票功能抽成獨立服務，寫好契約測試，再用金絲雀的方式上線"}
+{"id": "holdout-076", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "add a \"Next step\" button to the wizard, it should be disabled until the form validates"}
+{"id": "holdout-077", "set": "holdout", "language": "mixed", "expected": "single", "second_label": "single", "objective": "Please 幫我把 CHANGELOG 的 Unreleased section 整理一下"}
+{"id": "holdout-078", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫這張資料表補上建立時間跟更新時間的欄位"}
+{"id": "holdout-079", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "把訂單狀態的魔術數字換成 enum"}
+{"id": "holdout-080", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫我把這個 SQL 的子查詢改寫成 CTE，結果要一樣"}
+{"id": "holdout-081", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "implement the password reset flow and write a full e2e suite for it in Playwright"}
+{"id": "holdout-082", "set": "holdout", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "請開一個長期目標追蹤雲端搬遷，各系統的搬遷順序有相依性，我每週會回來看一次進度再往下推"}
+{"id": "holdout-083", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "幫商品頁重新設計版面，做完以後跑一次 SEO 健檢並修正問題"}
+{"id": "holdout-084", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "refactor the PaymentService constructor, it takes 14 dependencies. don't touch the tests and don't deploy anything"}
+{"id": "holdout-085", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "prototype two versions of the onboarding flow in plain HTML, and turn the better one into React components"}
+{"id": "holdout-086", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Compare SQLite and DuckDB for our analytics use case, then build a small proof of concept with the winner"}
+{"id": "holdout-087", "set": "holdout", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Drive the Kubernetes upgrade across 8 clusters and 3 infra repos through staged milestones"}
+{"id": "holdout-088", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "convert /lib to TypeScript, publish it as 2.0 on npm, and write the upgrade guide"}
+{"id": "holdout-089", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "下一季的技術債要還哪些，幫我整理成一頁規劃就好"}
+{"id": "holdout-090", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "新增簡訊驗證登入，完成後再從資安角度把整段程式審一遍"}
+{"id": "holdout-091", "set": "holdout", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "這一年要把技術債清完，每一季訂一個里程碑，中途隨時可能暫停再接續"}
+{"id": "holdout-092", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "設計稿上的圓角是 8px，按鈕元件改成一致"}
+{"id": "holdout-093", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "clean up unused imports in the src/components folder"}
+{"id": "holdout-094", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "先做技術選型比較 Elasticsearch 跟 Meilisearch，選定後把商品搜尋接上去"}
+{"id": "holdout-095", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "build the CSV importer, do a security review on it, and publish the package to our registry"}
+{"id": "holdout-096", "set": "holdout", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "keep going on the accessibility overhaul until all 60 screens pass, saving progress after each session, and group the screens into milestones"}
+{"id": "holdout-097", "set": "holdout", "language": "mixed", "expected": "single", "second_label": "single", "objective": "test coverage badge 壞掉了，幫我 update 成新的 URL"}
+{"id": "holdout-098", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "幫我做一個 Unity 的小關卡原型，試玩調整手感後，打包成 WebGL 版本放上網站"}
+{"id": "holdout-099", "set": "holdout", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "this will take many sessions: rewrite the billing engine, keep a task list with which items block which, and let me resume from wherever we stopped"}
+{"id": "holdout-100", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫我審這個 PR，重點看權限檢查有沒有漏"}
+{"id": "holdout-101", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "升級 Spring Boot 到 3.x，跑過壓力測試後上正式環境"}
+{"id": "holdout-102", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "把 Next.js 升到最新的 patch 版本"}
+{"id": "holdout-103", "set": "holdout", "language": "mixed", "expected": "phased", "second_label": "phased", "objective": "把 API spec 寫成 OpenAPI，generate client SDK，再 publish 到 npm"}
+{"id": "holdout-104", "set": "holdout", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "線上課程平台要重做，預計好幾個月，每個里程碑交付一個模組，每次工作階段結束都要留下交接紀錄"}
+{"id": "holdout-105", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "幫我設計活動頁的版型、切版成 React 元件，再做一輪無障礙檢查"}
+{"id": "holdout-106", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "深色模式底下圖表的文字看不到，修一下顏色"}
+{"id": "holdout-107", "set": "holdout", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "這個重構會做好幾個月，請拆成有相依關係的工作項目，每次開新對話都能從上次的進度繼續"}
+{"id": "holdout-108", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "寫好團購功能的規格，照規格開發，另外補一套整合測試"}
+{"id": "holdout-109", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "寄信功能在附件檔名有中文時會變亂碼，請修正"}
+{"id": "holdout-110", "set": "holdout", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "把舊的 PHP 寄信程式改寫成 Node.js，寫完測試再切換線上流量"}
+{"id": "holdout-111", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "把 Redis 的 key 命名規則寫成文件"}
+{"id": "holdout-112", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "把 isActive 這個欄位名稱改成 isEnabled，所有引用一起改"}
+{"id": "holdout-113", "set": "holdout", "language": "mixed", "expected": "phased", "second_label": "phased", "objective": "Write the migration script for 訂單歷史資料，dry run 沒問題再做正式搬移，最後給我一份驗證報告"}
+{"id": "holdout-114", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "generate fixtures from last month's traffic, use them to benchmark the new parser against the old one, and write up the results"}
+{"id": "holdout-115", "set": "holdout", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Set up a long-running effort to get rid of all our class components. I want checkpoints I can resume from and a clear view of what depends on what."}
+{"id": "holdout-116", "set": "holdout", "language": "en", "expected": "phased", "second_label": "phased", "objective": "extract the design system into its own package, set up Storybook for it, and write usage docs"}
+{"id": "holdout-117", "set": "holdout", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "there are about 40 tickets for the checkout rewrite and lots of them block each other. Work through them over multiple sessions and don't lose track."}
+{"id": "holdout-118", "set": "holdout", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "把工作流程引擎的「相依任務」欄位改成可以複選"}
+{"id": "holdout-119", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "fix the typo in the README install section and make sure the link still resolves"}
+{"id": "holdout-120", "set": "holdout", "language": "en", "expected": "single", "second_label": "single", "objective": "the then() chain in upload.js swallows errors, switch it to async/await"}
+{"id": "holdout2-001", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "the Dockerfile copies node_modules from the host, stop it doing that"}
+{"id": "holdout2-002", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "add an index on orders.customer_id, the lookup is doing a full scan"}
+{"id": "holdout2-003", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "write unit tests for the discount calculator, especially the edge cases around zero and negative quantities"}
+{"id": "holdout2-004", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "add rate limiting to the public API and a proper load test suite to prove it holds up, plus a section in the developer docs"}
+{"id": "holdout2-005", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "購物車頁從 Vue 2 升到 Vue 3，升完用瀏覽器實際跑一輪驗收，有壞的列出來修掉，最後更新升級指南"}
+{"id": "holdout2-006", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "訂單明細的 DTO 少了發票號碼欄位，加上去"}
+{"id": "holdout2-007", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "後台要支援多語系，先寫一份導入方案，再把字串抽出來並做好切換介面，翻譯的部分不用你處理"}
+{"id": "holdout2-008", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "付款回呼的 API 有哪些地方會呼叫到，列給我就好"}
+{"id": "holdout2-009", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "接下來兩個月要把整個 ERP 從 WebForms 搬到新架構，會分好幾個里程碑，每次開新對話都要能接著上次的進度做"}
+{"id": "holdout2-010", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "The build-and-release workflow is red because of a YAML indentation thing around line 48, please sort it"}
+{"id": "holdout2-011", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "把 OrderService 裡面寫死的稅率抽到設定檔"}
+{"id": "holdout2-012", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "can you do a threat model for file sharing and after that implement the mitigations you come up with"}
+{"id": "holdout2-013", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Let's do localisation properly. Stage one is string extraction in all the client repos, stage two is the translation pipeline, stage three is RTL. I'll come back to it every Friday."}
+{"id": "holdout2-014", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "做一個能點的原型給業務看，之後再把它改寫成正式的程式碼並補上測試"}
+{"id": "holdout2-015", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "給我一支腳本，把 logs 資料夾裡超過三十天的檔案刪掉"}
+{"id": "holdout2-016", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "這是跨團隊的大工程，支付、訂單、物流各自有 repo，要一起換到新的訊息格式，請維護一張依賴圖跟完成狀態，我們會分很多次做"}
+{"id": "holdout2-017", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "從零開始做一套排課系統，大概會做一整季，先訂出里程碑，每個里程碑完成才往下走，換人接手也要看得懂目前做到哪"}
+{"id": "holdout2-018", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "big one: replace our in-house ORM. it'll span many days, and the data, core and reporting projects have to move in that order"}
+{"id": "holdout2-019", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "The search page is a mess. Write a short spec of how the filters should behave and implement it, don't bother with docs."}
+{"id": "holdout2-020", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "我們適不適合導入 GraphQL？給我優缺點跟建議就好"}
+{"id": "holdout2-021", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "bump eslint to v9 in the web package"}
+{"id": "holdout2-022", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "使用者一直莫名被登出，查一下根因並修正，之後把 token 更新機制寫成文件"}
+{"id": "holdout2-023", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "we keep getting paged for memory on the worker. Track down the leak, patch it, and put an alert in place so we catch it earlier next time"}
+{"id": "holdout2-024", "set": "holdout2", "language": "mixed", "expected": "managed-goal", "second_label": "managed-goal", "objective": "monorepo migration 還剩 M3 跟 M4，上次停在 shared utils，please continue from the checkpoint，做不完下次再接"}
+{"id": "holdout2-025", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "audit our npm dependencies for vulnerabilities, upgrade the risky ones, and then publish a patch version"}
+{"id": "holdout2-026", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "the date picker shows the wrong month when you open it on the 31st, can you fix that"}
+{"id": "holdout2-027", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "購物車數量輸入負數居然可以送出，擋掉它，順便確認原本的測試都還會過"}
+{"id": "holdout2-028", "set": "holdout2", "language": "mixed", "expected": "single", "second_label": "single", "objective": "這個 useEffect 的 dependency array 好像少了東西，一直 infinite re-render，幫我 fix"}
+{"id": "holdout2-029", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "資料庫先做正規化調整，再寫遷移腳本把舊資料搬過去，搬完驗證筆數並產出比對報告"}
+{"id": "holdout2-030", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Replace our homegrown form validation with zod, then write component tests for each form, and finally delete the old helper package"}
+{"id": "holdout2-031", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "why does our nightly export job take 40 minutes? just tell me what's slow, don't change any code yet"}
+{"id": "holdout2-032", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "這支 SQL 為什麼跑這麼慢？先不要改，跟我說原因就好"}
+{"id": "holdout2-033", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "make the table header sticky on the reports page"}
+{"id": "holdout2-034", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Set this up as a long-running effort: split the monolith into services, milestone by milestone, and record progress so anyone can resume it."}
+{"id": "holdout2-035", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "security review of the upload handler please, findings only"}
+{"id": "holdout2-036", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Consolidate 11 microfrontends into one shell app. Every team has its own repository and we'll need to do it in waves over a couple of months."}
+{"id": "holdout2-037", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "password reset end to end please: API, screen, integration tests, and the help-centre article. skip the deployment, ops will do that"}
+{"id": "holdout2-038", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "docs/testing-strategy.md has a bunch of dead links, clean those up please"}
+{"id": "holdout2-039", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "write the changelog entry for 3.4.0 from the merged PRs"}
+{"id": "holdout2-040", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Coordinate the design system rollout: web, mobile and marketing repos each have their own work items, and mobile can't start until the tokens package ships."}
+{"id": "holdout2-041", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "繼續上週的資料倉儲專案，第二階段已經驗收，接下來還有第三、第四階段，狀態記在 progress 檔裡"}
+{"id": "holdout2-042", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "開個長期任務：文件站、範例專案和 SDK 三邊同步升到 2.0，彼此會卡來卡去，我每週會進來看一次進度"}
+{"id": "holdout2-043", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "舊的簡訊服務要換掉，請先評估新廠商的 API，接著改寫發送模組，最後更新維運手冊"}
+{"id": "holdout2-044", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫折價券的計算邏輯補單元測試，滿額跟過期的情況都要有"}
+{"id": "holdout2-045", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "延續之前的無障礙改善計畫，剩下的三個里程碑請接著做，這次先處理表單那一塊，之後還會有好幾次"}
+{"id": "holdout2-046", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "This has been dragging on for weeks but all that's left is the one flaky checkout test, please stabilise it."}
+{"id": "holdout2-047", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "this is going to be a multi-week thing: test coverage from 20% to 80%, a target for each milestone, package by package, continue tomorrow wherever you stop today"}
+{"id": "holdout2-048", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "upgrade all six of our services from .NET 6 to .NET 10, some depend on shared libs that have to go first, this won't fit in one sitting"}
+{"id": "holdout2-049", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "這份重構計畫幫我挑毛病，越狠越好"}
+{"id": "holdout2-050", "set": "holdout2", "language": "mixed", "expected": "phased", "second_label": "phased", "objective": "先 investigate 一下 checkout 的 race condition，root cause 找到之後 fix，再補一份 postmortem"}
+{"id": "holdout2-051", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "這支 PR 先幫我審一輪，有問題直接改掉，改完合併然後打 tag 發版"}
+{"id": "holdout2-052", "set": "holdout2", "language": "mixed", "expected": "phased", "second_label": "phased", "objective": "幫我把 design token 定義好 then implement 到所有 button components，最後 update Storybook docs"}
+{"id": "holdout2-053", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "I'm away half the week so this has to survive gaps: unify logging across the backend, gateway and batch-jobs repos, with a checklist you update as you go"}
+{"id": "holdout2-054", "set": "holdout2", "language": "mixed", "expected": "single", "second_label": "single", "objective": "staging 的 feature flag 沒有吃到 default value，check 一下是哪裡 override 掉了"}
+{"id": "holdout2-055", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "不用寫文件也不用補測試，把那個 null reference 修掉就好，客戶在等"}
+{"id": "holdout2-056", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "can you look over docs/rollout.md and tell me what I'm missing"}
+{"id": "holdout2-057", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "第一步先盤點目前有哪些 API 沒做權限檢查，第二步把缺的補上，第三步寫一份權限對照表"}
+{"id": "holdout2-058", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "set up the CI pipeline for the new mobile app, and once it's green write the contributor guide"}
+{"id": "holdout2-059", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "定時任務的 cron 寫錯了，應該是每天凌晨兩點不是下午兩點"}
+{"id": "holdout2-060", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "手機 App 要從 Objective-C 全面改寫成 Swift，模組有上下游關係得照順序來，每次工作階段結束前留下交接紀錄"}
+{"id": "holdout2-061", "set": "holdout2", "language": "mixed", "expected": "phased", "second_label": "phased", "objective": "這個 endpoint 先 refactor 成 service layer，寫 integration tests，沒問題就 deploy 到 staging"}
+{"id": "holdout2-062", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "add a --dry-run flag to the cleanup script"}
+{"id": "holdout2-063", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "需求訪談的筆記在 notes.md，整理成使用者故事，然後依照故事把第一版頁面做出來"}
+{"id": "holdout2-064", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "one afternoon's work, no need to track it across sessions: convert the reports module to typescript, then design and add scheduled reports on top"}
+{"id": "holdout2-065", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "The Python 2 cleanup is huge. Make a dependency graph of the modules, convert the leaves first, and persist state so each new session carries on from the previous one."}
+{"id": "holdout2-066", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "Small thing, no need for a big multi-session plan: the favicon 404s in production, fix the path."}
+{"id": "holdout2-067", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "need a regex that pulls the order number out of these email subject lines"}
+{"id": "holdout2-068", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "the deploy script's error message is useless when the token is missing, make it say which env var it wants"}
+{"id": "holdout2-069", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "Convert src/components/Sidebar.jsx from a class to a function component"}
+{"id": "holdout2-070", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "弱點報告掃一遍，高風險的先修，修完重新打包 image 推到 registry"}
+{"id": "holdout2-071", "set": "holdout2", "language": "mixed", "expected": "single", "second_label": "single", "objective": "Please update the 退貨流程 section in the docs, 現在寫的 SLA 是舊的，應該是 7 天"}
+{"id": "holdout2-072", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "手機版選單點了沒反應，iPhone 才會，Android 正常"}
+{"id": "holdout2-073", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Migrate the users table to the new id format, backfill the old rows, and after that remove the compatibility code."}
+{"id": "holdout2-074", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "這次改版牽涉前端、後端、App 三個 repo，工作項目之間有先後相依，幫我管起來一路做到完，中間會斷斷續續"}
+{"id": "holdout2-075", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "figure out why webhooks are getting delivered twice, fix it, then write up what happened for the incident doc"}
+{"id": "holdout2-076", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "資安稽核的缺失總共二十六項，分散在不同專案的 repo，部分要等網路組先完成，請你持續追到全部結案為止"}
+{"id": "holdout2-077", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "會員列表要可以依註冊日期排序"}
+{"id": "holdout2-078", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "clean up unused imports in the notifications module. don't refactor anything else and leave the tests alone"}
+{"id": "holdout2-079", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "幫我寫一份資料庫備份還原的操作手冊，給值班的同事看"}
+{"id": "holdout2-080", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "先不要寫程式，把排班演算法的設計想清楚寫下來；我看過之後你再接著實作和補測試"}
+{"id": "holdout2-081", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "想把測試覆蓋率從一成拉到七成，模組很多，會做很多天，麻煩建一個進度追蹤，並且設幾個階段目標逐步驗收"}
+{"id": "holdout2-082", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "幫商品搜尋做壓力測試，看結果再調整索引，調好之後把監控告警也設起來"}
+{"id": "holdout2-083", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Need an internal CLI for rotating keys: sketch the command interface, implement it, package it so people can install it"}
+{"id": "holdout2-084", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "There are about 30 tickets for the accessibility overhaul and lots of them block each other. Work out the order, and we'll chip away at it over the next few weeks."}
+{"id": "holdout2-085", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "只要規劃搜尋功能要怎麼做就好，程式我自己寫"}
+{"id": "holdout2-086", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "I'm new to this service. Explain how the retry queue decides when to give up on a message?"}
+{"id": "holdout2-087", "set": "holdout2", "language": "mixed", "expected": "single", "second_label": "single", "objective": "幫我重寫這個 PR 的 description，reviewer 說現在的 too vague"}
+{"id": "holdout2-088", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "幫我主導會員系統重建，分成 M1 基本資料、M2 點數、M3 舊系統下線，過程中如果中斷要可以從中斷點恢復"}
+{"id": "holdout2-089", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "Is it safe to drop the legacy_tokens table? I need to know who still reads from it"}
+{"id": "holdout2-090", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "open-source our internal toolkit: licence clean-up, split into three repos, docs site, first public release. treat each as a milestone and don't lose the thread between conversations"}
+{"id": "holdout2-091", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "共用元件抽成獨立套件，寫好 Storybook 文件，再發布到內部的 npm"}
+{"id": "holdout2-092", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "想請你解釋一下這個 middleware 在幹嘛，我接手的時候沒人交接"}
+{"id": "holdout2-093", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "We're moving off the legacy auth service over the next quarter. It touches four repos and I'll be picking this up on and off, so keep track of where we are between sessions."}
+{"id": "holdout2-094", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "mock up the new onboarding flow, then code it in React"}
+{"id": "holdout2-095", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "會員匯入功能要做出來，另外寫一套端對端測試，還要附使用說明給客服"}
+{"id": "holdout2-096", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "資料中心搬遷的自動化腳本要分三波完成，每一波都依賴前一波的結果，時間會拉到明年初，請把狀態保存好"}
+{"id": "holdout2-097", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Compare Redis streams and RabbitMQ for our use case, pick one, and wire up the order events with it"}
+{"id": "holdout2-098", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "幫我設計優惠券模組的資料表，確認沒問題後把 API 也做出來"}
+{"id": "holdout2-099", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "Rename `getUsr` to `getUser` everywhere in the billing package and make sure it still compiles."}
+{"id": "holdout2-100", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "請依序處理：1. 修正發票金額四捨五入 2. 建立發票模組的測試套件 3. 更新 API 文件"}
+{"id": "holdout2-101", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "測試計畫那份文件的目錄連結壞掉了，麻煩修好"}
+{"id": "holdout2-102", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "「部署」按鈕的文字改成「發布」，三個語系檔都要改"}
+{"id": "holdout2-103", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "先幫我研究一下有哪些簽核流程的套件可以用，選一個裝進來，把請假單接上去"}
+{"id": "holdout2-104", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "pick up where we left off on the event sourcing project, milestone 2 is done, three more to go"}
+{"id": "holdout2-105", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "CI 一直卡在安裝套件那步，看一下是不是快取設定有問題"}
+{"id": "holdout2-106", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "這個 PR 幫我看一下，重點放在併發的部分"}
+{"id": "holdout2-107", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Take ownership of the Postgres to CockroachDB migration across the api, worker and analytics repos; expect it to take multiple sessions"}
+{"id": "holdout2-108", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "這段 callback 地獄可以幫我改寫成 async/await 嗎"}
+{"id": "holdout2-109", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "draft a design doc for moving session storage out of the app server. no code, I only want the doc"}
+{"id": "holdout2-110", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "結帳頁改版：規格你先擬，擬好就直接實作，測試案例也要一起補，上線不用管"}
+{"id": "holdout2-111", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Go through the open auth PR, apply whatever fixes you think it needs, and cut a release candidate"}
+{"id": "holdout2-112", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "把 moment 換成 dayjs，只有 utils/date.ts 在用而已"}
+{"id": "holdout2-113", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "break up the 900-line email sender into something readable, and when that's done push it out to staging"}
+{"id": "holdout2-114", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "先查出庫存數字對不起來的原因，修好之後再寫一份事後檢討給主管"}
+{"id": "holdout2-115", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Over the next several sessions I'd like us to port the game engine from JS to Rust, module by module. Keep a status file with what's finished and what's blocked on what."}
+{"id": "holdout2-116", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "全公司八個服務都要換成新的單一登入，有些服務要等共用套件先改完才能動，預計要花好幾個禮拜"}
+{"id": "holdout2-117", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "I want to rebuild the billing platform. Phase gates at M1 (read path), M2 (write path), M3 (cutover), and you should be able to pick up from the last checkpoint if we get interrupted"}
+{"id": "holdout2-118", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "1) pull the pricing logic out of the controller 2) cover it with unit tests 3) update the architecture docs"}
+{"id": "holdout2-119", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Design the schema for saved searches and then build the endpoints for it"}
+{"id": "holdout2-120", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "報表模組重構一下，重構完補齊整合測試，最後部署到測試環境"}
+{"id": "holdout2-121", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "目標是把所有批次作業搬上雲端。這不可能一次做完，請把工作拆成有相依關係的清單，每次做完幾項就存檔，下次我說繼續你就接下去"}
+{"id": "holdout2-122", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "pagination on /api/invoices returns the last page twice. Fix it and run the existing tests before you hand it back."}
+{"id": "holdout2-123", "set": "holdout2", "language": "mixed", "expected": "managed-goal", "second_label": "managed-goal", "objective": "我們要把 design system 推到 web、iOS、Android 三個 repo，會跨好幾個 session，請 keep a progress log 讓我隨時可以 resume"}
+{"id": "holdout2-124", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "Our README still says Node 16. Should be 20."}
+{"id": "holdout2-125", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "build a test suite that covers DST so we can reproduce the timezone bug, fix the scheduler, then roll it out to staging"}
+{"id": "holdout2-126", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "首頁變慢了，找出瓶頸、優化它，然後把前後的數據整理成報告"}
+{"id": "holdout2-127", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "通知信裡的「帳號己停用」是錯字，改成「已停用」"}
+{"id": "holdout2-128", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "匯出 Excel 的時候中文檔名會變亂碼，處理一下"}
+{"id": "holdout2-129", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "我想加站內通知功能，麻煩先出畫面設計稿，再把前端刻出來，後端串接也一起完成"}
+{"id": "holdout2-130", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "I'd like a CSV import for contacts. Propose the approach first, and once that looks sane go ahead and implement it, then add e2e coverage."}
+{"id": "holdout2-131", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "學校選課系統要趕在暑假結束前全部翻新，請規劃各階段的交付時間點，之後每天我會回來跟你推進一點，進度不要掉"}
+{"id": "holdout2-132", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "第一個里程碑的最後一件事：金流對帳程式寫完，獨立的回歸測試也要建起來，另外把部署流程自動化"}
+{"id": "holdout2-133", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Keep going on the kubernetes migration until every service is across. Checkpoint after each one because I'll be closing this window regularly, and respect the service dependency order."}
+{"id": "holdout2-134", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "we have a compliance deadline in March. build out the whole audit trail programme: list the work items, their dependencies, the milestones, and drive it to done even if my laptop restarts halfway"}
+{"id": "holdout2-135", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "On the project template page, merge the \"Design\" and \"Implementation\" tabs into one tab called \"Work\"."}
+{"id": "holdout2-136", "set": "holdout2", "language": "mixed", "expected": "managed-goal", "second_label": "managed-goal", "objective": "Kick off the 資料庫拆分 project：milestones 先訂出來，tables 之間的 dependency 也畫一下，之後每次開 session 就接著做"}
+{"id": "holdout2-137", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Look into why signups dropped after Tuesday's release. If it's the new captcha, pull it out and ship a hotfix."}
+{"id": "holdout2-138", "set": "holdout2", "language": "zh-TW", "expected": "phased", "second_label": "phased", "objective": "分析客訴資料裡最常見的三個錯誤，逐一修復，然後寫公告通知使用者"}
+{"id": "holdout2-139", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "The settings modal is the only screen that ignores the dark theme, make it respect it"}
+{"id": "holdout2-140", "set": "holdout2", "language": "en", "expected": "single", "second_label": "single", "objective": "roughly how much effort would it be to go from REST to gRPC for the inventory service? ballpark is fine"}
+{"id": "holdout2-141", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "微服務逐一從 REST 改成事件驅動，總共十二支，上游沒改好下游不能動，做到一半關掉視窗也沒關係，要能續做"}
+{"id": "holdout2-142", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "這個案子雖然做了快半年，但今天只要把頁尾的版權年份改掉就可以了"}
+{"id": "holdout2-143", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "登入頁的驗證碼圖片在 Safari 上出不來，幫我修一下"}
+{"id": "holdout2-144", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "後台首頁那個圖表的 Y 軸單位標錯，應該是萬元"}
+{"id": "holdout2-145", "set": "holdout2", "language": "en", "expected": "managed-goal", "second_label": "managed-goal", "objective": "I need you to run the v1 API sunset from start to finish: consumers in five repos, staged deadlines in Feb, April and June, and progress notes so I can hand it to a colleague midway"}
+{"id": "holdout2-146", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "我要做一個長期的技術債清理計畫，大概四十幾張票，彼此有相依關係，請排順序並且記錄進度，方便隔天繼續"}
+{"id": "holdout2-147", "set": "holdout2", "language": "zh-TW", "expected": "managed-goal", "second_label": "managed-goal", "objective": "跨五個儲存庫統一錯誤碼格式，要分批上，先核心再周邊，每一批都設里程碑，預計跑到下一季"}
+{"id": "holdout2-148", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "Split the giant settings page into tabs, then go through it in a real browser at mobile and desktop widths, list whatever's broken, and fix the list"}
+{"id": "holdout2-149", "set": "holdout2", "language": "en", "expected": "phased", "second_label": "phased", "objective": "First profile the dashboard page, then optimise whatever dominates, then a before/after summary for the team."}
+{"id": "holdout2-150", "set": "holdout2", "language": "zh-TW", "expected": "single", "second_label": "single", "objective": "README 的安裝步驟是錯的，更新成現在用 pnpm 的方式"}

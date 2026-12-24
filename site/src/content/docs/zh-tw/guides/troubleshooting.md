@@ -27,6 +27,16 @@ codex plugin list
 
 若錯誤改為指出 MCP 啟動失敗，應視為本機 state path、檔案系統權限或 Plugin 安裝問題，而不是 Python 診斷。請檢查設定的本機 state directory、其權限與 Plugin 安裝後再重試。
 
+開發版還會輸出原因代碼：
+
+| 原因代碼 | 處理方式 |
+| --- | --- |
+| `python-3.11-unavailable` | 安裝 Python 3.11 以上版本，或設定 `WORKFLOW_SKILL_ROUTER_PYTHON`。 |
+| `host-unsupported` | 將 `WORKFLOW_SKILL_ROUTER_HOST` 設為 `codex` 或 `claude-code`，或移除這個變數。 |
+| `spawn-eperm`、`spawn-eacces` | 作業系統或防護軟體持續阻擋 Python 約三秒。請重新啟動 session；若反覆發生，請查看防護軟體的紀錄。 |
+| `filesystem-…`、`state-path-inside-plugin` | 用 `WORKFLOW_SKILL_ROUTER_DATA_DIR` 指定 Plugin 以外、可寫入的 state directory。 |
+| `bridge-restarted`、`bridge-readiness-failed` | Python 已啟動，但 Router 沒有。請查看訊息上方的 Python 錯誤，再重新安裝 Plugin。 |
+
 Runtime 在啟動後當掉時，該 bridge generation 內的 request 會回傳錯誤，且可能需要重試；這不代表提供高可用性保證。
 
 ## 純 SKILL 沒有觸發

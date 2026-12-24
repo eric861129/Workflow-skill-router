@@ -90,6 +90,26 @@ codex plugin list
 
 開放原始碼讓使用者可以檢查路由規則、調整個人或團隊流程，並驗證它對自己的任務是否有幫助。
 
+## 開發版的改進
+
+以下變更已在 `main`，尚未包含在 `v2.1.2`。數字在同一台 Windows 11 電腦上，與 v2.1.2 的執行程式比較：
+
+| | v2.1.2 | 開發版 |
+| --- | ---: | ---: |
+| 新需求判斷出預期的工作型態（150 題未看過的例句） | 44.0% | **82.7%** |
+| 建立計畫 | 8.6 ms | 2.5 ms |
+| 重播計畫 | 21.6 ms | 1.4 ms |
+| 取得下一個工作項目 | 5.0 ms | 0.5 ms |
+| 啟動 MCP server | 638 ms | 508 ms |
+| AI agent 載入的工具定義 | 44.0 KB | 36.9 KB |
+| 設定 `WORKFLOW_SKILL_ROUTER_TOOLS=core` 之後 | – | 15.4 KB |
+
+- **更準確判斷工作型態。** Router 改為找出你真正要求的動作，不再只計算關鍵字；仍使用固定規則，不呼叫任何模型。[語料、方法與限制](evaluation/v2/classifier/README.md)都在 repo 內；標註由 AI 撰寫，尚未經過人工審查。
+- **可以選擇少用 Token。** 在 MCP server 的環境變數設定 `WORKFLOW_SKILL_ROUTER_TOOLS=core`，就只載入本機計畫會用到的七個工具；預設仍載入全部 20 個。以約 4 bytes 換 1 token 粗估，工具定義從約 11,000 tokens 降到 9,000，使用 `core` 時約 4,000；實際數量依模型而定。
+- **Profile 關鍵字以整個單字比對。** `ui` 不再命中 “build”，`api` 仍會命中 “APIs” 與 “OpenAPI”。
+
+執行 `python scripts/benchmark-runtime.py` 可以重現時間數據。
+
 ## 實測結果與限制
 
 2026-10-19 的探索性測試使用六個案例，比較模型自行路由與加入 Router 後的決策。測試模型包含 GPT-6.1 Sol、GPT-6 Astra、GPT-6 Luna，推理設定固定為 `medium`，每組每個案例只執行一次。測量範圍是路由決策，沒有執行完整軟體開發。

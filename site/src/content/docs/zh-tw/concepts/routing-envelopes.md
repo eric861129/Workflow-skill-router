@@ -21,9 +21,11 @@ Managed Goal 的 Work Item 可以用 `single` 或 `phased` 作為內層 envelope
 2. 原生 Goal progress 或 steer 決定外層 `managed-goal` envelope。
 3. 對獨立請求或目前 Work Item，依序由 `requested_work_mode`、deterministic analyzer、deterministic Profile route 與 builtin fallback 選擇內層 envelope。
 
-結構分析器會記錄 `classifier_revision: deterministic-objective-v2`、`classification_source` 與 `classification_reason_codes`。它只分析階段、依賴與可續作性等有界結構訊號，不宣稱能理解所有工作的語意；分類也絕不授權 Skill、工具或 side effect。Semantic adapter 可以提出供審查的候選結果，但不能直接改寫已持久化的路由。
+結構分析器會記錄 `classifier_revision: deterministic-objective-v3`、`classification_source` 與 `classification_reason_codes`。它只分析階段、依賴與可續作性等有界結構訊號，不宣稱能理解所有工作的語意；分類也絕不授權 Skill、工具或 side effect。Semantic adapter 可以提出供審查的候選結果，但不能直接改寫已持久化的路由。
 
-目前 `deterministic-objective-v2` 增加「修復／修正」「釐清需求」「跨專案」「保留進度」等結構訊號，並排除否定的長期工作訊號。既有紀錄保留建立時的分類版本，重播不重新分類。
+`deterministic-objective-v3` 會找出你要求的動作，並排除名詞、被否定的動作與補述子句。`managed-goal` 需要兩種互相獨立的長期工作訊號，例如涉及多個儲存庫，而且要分次續作。「修正兩個服務互相等待造成的死結」描述的系統很複雜，但工作本身仍是 `single`。已發布的 `v2.1.x` 使用 `deterministic-objective-v2`。既有紀錄保留建立時的分類版本，重播不重新分類。
+
+固定規則仍可能判斷錯誤。如果你已經知道工作型態，請直接說明或設定 `requested_work_mode`；明確指定永遠優先。
 
 <a id="example"></a>
 ## State、input 與 output 範例
@@ -34,7 +36,7 @@ Managed Goal 的 Work Item 可以用 `single` 或 `phased` 作為內層 envelope
   "decision": {
     "execution_kind": "routed-work",
     "envelope": "phased",
-    "classifier_revision": "deterministic-objective-v2",
+    "classifier_revision": "deterministic-objective-v3",
     "classification_source": "deterministic-analyzer",
     "classification_reason_codes": ["multiple-distinct-stages"]
   },
