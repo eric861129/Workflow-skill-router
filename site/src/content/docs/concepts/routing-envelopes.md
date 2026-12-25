@@ -60,9 +60,9 @@ Without either, `get_next_work` returns `decomposition-required`, and the agent 
 
 `v2.0.2` has 12 tools: **4 always local-ready + 3 Router-owned conditional-local**, 2 verified-Host-required, and 3 configured-adapter-required. The release includes the local work loop, but not the later Adaptive Workflow Memory implementation.
 
-### v2.1.x, v2.2.0, and development branch (`development-main`)
+### v2.1.x, v2.2.x, and development branch (`development-main`)
 
-`v2.1.0` adds 8 Memory tools, for 20 total; Memory is default-off. This table describes `v2.1.2`, `v2.2.0`, and the current checkout. Since `v2.2.0` the server lists only the tools an installation can use: the seven planning tools by default, the Memory tools once a personal Memory policy or Memory history exists, and all 20 with `WORKFLOW_SKILL_ROUTER_TOOLS=all`.
+`v2.1.0` adds 8 Memory tools, for 20 total; Memory is default-off. This table describes `v2.1.2`, `v2.2.x`, and the current checkout. Since `v2.2.0` the server lists only the tools an installation can use: the seven planning tools by default, the Memory tools once a personal Memory policy or Memory history exists, and all 20 with `WORKFLOW_SKILL_ROUTER_TOOLS=all`.
 
 | Availability | Tools | Conditions |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Without either, `get_next_work` returns `decomposition-required`, and the agent 
 - A large request forced into `single` loses phase-specific capability and evidence checks.
 - A copy edit forced into `managed-goal` creates needless state and consent overhead.
 - Reusing one route across phases keeps stale capabilities active after the work changes.
-- In `v2.0.2`, `v2.1.0`, `v2.1.1`, `v2.1.2`, `v2.2.0`, and development main, Native Goal work uses each tool's verified Host capability and does not mutate native Codex Goal.
+- In `v2.0.2`, `v2.1.0`, `v2.1.1`, `v2.1.2`, `v2.2.0`, `v2.2.1`, and development main, Native Goal work uses each tool's verified Host capability and does not mutate native Codex Goal.
 - A missing Router-owned graph requests local graph creation or replay; it does not switch to an invented Host path.
 - A corrupt graph returns a sanitized `internal-error`; corruption details stay in internal diagnostics.
 - A passing Router-local gate is only advisory. It does not activate a Skill, authorize a native Goal transition, or grant deployment or production permission.

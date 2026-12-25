@@ -12,6 +12,7 @@ const PUBLIC_REASONS = new Set([
   "bridge-readiness-failed",
   "bridge-restarted",
   "bridge-startup-timeout",
+  "python-launch-failed",
   "python-probe-failed",
   "python-probe-timeout",
   "python-version-probe-invalid",

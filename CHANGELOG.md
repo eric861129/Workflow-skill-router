@@ -4,6 +4,15 @@ All notable changes to Workflow Skill Router are documented here.
 
 ## Unreleased
 
+## 2.2.1
+
+### Fixed
+
+- On Windows, the MCP server no longer exits when the `py` launcher runs but the
+  operating system refuses to start Python itself. It keeps running, tries again
+  on the next tool call, and reports `python-launch-failed`. `v2.2.0` handled only
+  a refusal of the launcher.
+
 ### Security
 
 - Updated `cross-spawn`, `hono`, and `@hono/node-server` in the Plugin lockfile,
@@ -17,6 +26,9 @@ All notable changes to Workflow Skill Router are documented here.
 
 ### Changed
 
+- Promoted reviewed, source-bound `2.2.1` metadata for trusted workflow
+  publication. No model run was made on the frozen source; the maintainer
+  attestation records that exception and the two earlier runs it rests on.
 - Updated `@modelcontextprotocol/sdk` to 1.32.3 and `@cfworker/json-schema` to
   4.1.9 in the shipped MCP bundle. Malformed MCP messages now stop collecting
   validation issues after ten per array or record.

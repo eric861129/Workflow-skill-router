@@ -17,7 +17,7 @@ python plugins/workflow-skill-router/runtime/workflow_skill_router.pyz doctor
 codex plugin list
 ```
 
-一般安裝請確認 marketplace 固定在 `v2.2.0`，重新安裝 `workflow-skill-router@workflow-skill-router`，再重新啟動 Codex。使用 contributor checkout 時，請先確認 marketplace 指向 repository root。
+一般安裝請確認 marketplace 固定在 `v2.2.1`，重新安裝 `workflow-skill-router@workflow-skill-router`，再重新啟動 Codex。使用 contributor checkout 時，請先確認 marketplace 指向 repository root。
 
 ## Plugin 啟動失敗
 
@@ -34,6 +34,7 @@ codex plugin list
 | `python-3.11-unavailable` | 安裝 Python 3.11 以上版本，或設定 `WORKFLOW_SKILL_ROUTER_PYTHON`。 |
 | `host-unsupported` | 將 `WORKFLOW_SKILL_ROUTER_HOST` 設為 `codex` 或 `claude-code`，或移除這個變數。 |
 | `spawn-eperm`、`spawn-eacces` | 作業系統或防護軟體拒絕啟動 Python。Server 會繼續運作，並在下一次使用工具時再試；若反覆發生，請查看防護軟體的紀錄。 |
+| `python-launch-failed` | Windows 的 `py` 啟動器有執行，但無法啟動 Python，原因通常和 `spawn-eperm` 相同。Server 會繼續運作，並在下一次使用工具時再試；若反覆發生，請執行 `py -0p` 確認列出的 Python 仍然存在。`v2.2.1` 新增。 |
 | `bridge-startup-timeout` | Python 已啟動但沒有及時回應，通常是電腦忙碌。Server 會在下一次使用工具時再試。 |
 | `filesystem-…`、`state-path-inside-plugin` | 用 `WORKFLOW_SKILL_ROUTER_DATA_DIR` 指定 Plugin 以外、可寫入的 state directory。 |
 | `bridge-restarted`、`bridge-readiness-failed` | Python 已啟動，但 Router 沒有。請查看訊息上方的 Python 錯誤，再重新安裝 Plugin。 |
@@ -58,7 +59,7 @@ Get-Content -Encoding UTF8 (Join-Path $Router "SKILL.md") | Select-Object -First
 
 這是有型別、可預期的結果。閱讀 `runtime_requirement`、`required_capabilities` 與 `fallback_action`。不要虛構 Host authority，也不要把 tool 改標成 local-ready。
 
-在 `v2.0.2`、`v2.1.0`、`v2.1.1`、`v2.1.2`、`v2.2.0` 與開發中主分支中，只有已驗證的 Router-owned graph 存在、且沒有 Native Goal authority 時，`get_next_work`、`record_work_event` 與 `evaluate_gate` 才可走 `conditional-local`。它們分別回傳 Router-local 排程、回報式本機進度或 advisory local gate；不會驗證 Skill activation，也不會授權 Host transition。Graph 缺少時回傳 `router-owned-work-graph`，呼叫端應建立或 replay 本機 graph；graph 損毀時則只回傳已清理的 `internal-error`，絕不捏造 Host fallback。Native Goal 工作改用各工具所需的 verified-host capabilities。
+在 `v2.0.2`、`v2.1.0`、`v2.1.1`、`v2.1.2`、`v2.2.0`、`v2.2.1` 與開發中主分支中，只有已驗證的 Router-owned graph 存在、且沒有 Native Goal authority 時，`get_next_work`、`record_work_event` 與 `evaluate_gate` 才可走 `conditional-local`。它們分別回傳 Router-local 排程、回報式本機進度或 advisory local gate；不會驗證 Skill activation，也不會授權 Host transition。Graph 缺少時回傳 `router-owned-work-graph`，呼叫端應建立或 replay 本機 graph；graph 損毀時則只回傳已清理的 `internal-error`，絕不捏造 Host fallback。Native Goal 工作改用各工具所需的 verified-host capabilities。
 
 `validate_route` 在所有分支都維持 `verified-host-required`。`sync_runtime_context` 也需要 verified Host authority；evaluation tools 則需要 configured adapter。
 

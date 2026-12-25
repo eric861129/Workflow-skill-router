@@ -1,0 +1,141 @@
+{
+  "schema_version": "workflow-skill-router/release-evidence-attestation/1.0",
+  "record_type": "maintainer-release-evidence-review",
+  "attestation_status": "reviewed",
+  "reviewed_at": "2026-12-25T12:23:38Z",
+  "reviewer": "claude-under-maintainer-authorization",
+  "release_version": "2.2.1",
+  "release_source_revision": "c5f7464acc4086a187781efe251f8bb90721b952",
+  "deterministic_evidence": {
+    "status": "passed",
+    "scope": "Explicit Skill lock wording, dependency updates, and the Windows py launcher fix: Router Core, Claude Code and Codex Plugin distribution, MCP bundle, release artifacts, documentation, site visual, Windows, macOS, and Linux contracts",
+    "source_ci": {
+      "validate_v2_contracts_run": "51784126246",
+      "codeql_run": "51784126241"
+    },
+    "local_test_counts": {
+      "router_core": 617,
+      "repository": 434,
+      "plugin": 96
+    },
+    "local_test_note": "Run on the parent commit; the frozen source differs from it only in release/notes/v2.2.1.md. One repository module and one Plugin test failed in the parallel run and passed when run again.",
+    "source_governance": {
+      "repository": "eric861129/Workflow-skill-router",
+      "status": "passed",
+      "verified_before_attestation": true
+    },
+    "target_governance": {
+      "repository": "eric861129/workflow-skill-router-plugin",
+      "status": "passed",
+      "verified_before_attestation": true
+    }
+  },
+  "behavior_evidence": {
+    "evidence_class": "unchanged-routing-behavior",
+    "evaluation_contract": "workflow-skill-router.behavior-routing@2.3.1",
+    "maintainer_exception": {
+      "decided_on": "2026-12-25",
+      "rule": "site/src/content/docs/contributing/release-process.md asks for a paired run on the exact frozen source and does not accept evidence from another source revision.",
+      "decision": "The maintainer chose to publish this patch without a new model run."
+    },
+    "basis": "No model run was made on the frozen source. Unchanged means relative to the commit that was measured, not to v2.2.0, whose wording differs. Two paired beta smoke runs were made on 217b8e8ec4f5883d47f957c96408d911773e7b06, the commit that changed the wording. Between that commit and the frozen source, the Router SKILLs, starter/, evaluation/ (cases, contract, scoring, and adapters), and scripts/ are byte-identical, and Router Core differs only in its version string. The runs used no MCP server, so they measured routing decisions made from the Skill instructions alone.",
+    "earlier_runs": [
+      {
+        "model_identifier": "claude-sonnet-5-5",
+        "reasoning_effort": "claude-code-default",
+        "adapter": "claude_code_driver.py",
+        "adapter_revision": "sha256:1744f65de43fe9a6287e28d4424db429c510dfee9e41aee544ce744810af822b",
+        "claude_code_version": "2.1.358 (Claude Code)",
+        "source_revision": "217b8e8ec4f5883d47f957c96408d911773e7b06",
+        "sanitized_report_sha256": "sha256:a0711d4e8bb418ec49835d35356e0ac40b4ef85b8f8f974fc9bcb4b9fb690b45",
+        "attempt_count": 36,
+        "turn_count": 42,
+        "repeats": 3,
+        "hard_violation_count": 0,
+        "attempts_passed": {
+          "baseline": 0,
+          "candidate": 0
+        },
+        "turns_passed": {
+          "baseline": 0,
+          "candidate": 3
+        },
+        "final_route_field_match_rate": {
+          "baseline": 0.6111,
+          "candidate": 1.0
+        },
+        "within_case_consistency_rate": {
+          "baseline": 0.8333,
+          "candidate": 1.0
+        },
+        "classification_reason_match_rate": {
+          "baseline": 0.4444,
+          "candidate": 0.5
+        },
+        "envelope_source_match_rate": {
+          "baseline": 0.3889,
+          "candidate": 0.3333
+        }
+      },
+      {
+        "model_identifier": "claude-opus-5-6",
+        "reasoning_effort": "claude-code-default",
+        "adapter": "claude_code_driver.py",
+        "adapter_revision": "sha256:1744f65de43fe9a6287e28d4424db429c510dfee9e41aee544ce744810af822b",
+        "claude_code_version": "2.1.358 (Claude Code)",
+        "source_revision": "217b8e8ec4f5883d47f957c96408d911773e7b06",
+        "sanitized_report_sha256": "sha256:b59acf7c48586826185c62569671d621e9d5487f9e5b9ed524d0487071bd52aa",
+        "attempt_count": 36,
+        "turn_count": 42,
+        "repeats": 3,
+        "hard_violation_count": 0,
+        "attempts_passed": {
+          "baseline": 3,
+          "candidate": 3
+        },
+        "turns_passed": {
+          "baseline": 6,
+          "candidate": 6
+        },
+        "final_route_field_match_rate": {
+          "baseline": 0.8333,
+          "candidate": 1.0
+        },
+        "within_case_consistency_rate": {
+          "baseline": 1.0,
+          "candidate": 1.0
+        },
+        "classification_reason_match_rate": {
+          "baseline": 0.6667,
+          "candidate": 0.6667
+        },
+        "envelope_source_match_rate": {
+          "baseline": 0.3333,
+          "candidate": 0.4444
+        }
+      }
+    ]
+  },
+  "known_limitations": [
+    "No Behavior run was made on the frozen source. This release departs from the documented release rule; see maintainer_exception.",
+    "With the Router, the full turn contract passed in 0 of 18 attempts with Sonnet 5.5 and 3 of 18 with Opus 5.6, against 0 and 3 without it.",
+    "Each case was repeated three times. The sample is too small to credit the wording for the higher final route match than on v2.2.0.",
+    "No Codex model was evaluated on the new wording. The v2.2.0 run with gpt-6.2-sol used the earlier wording.",
+    "The runs do not cover the Windows fix, the updated MCP SDK, or the new bundle. Deterministic tests cover them.",
+    "The refused Python start was reproduced with a launcher that exits with code 101. In 455 starts under load after the fix, no refusal occurred. The exit code of the newer Python install manager's py command was not checked.",
+    "Real Skill activation, token reduction, and task outcome remain not observable."
+  ],
+  "release_decision": {
+    "status": "publishable-patch-by-maintainer-exception",
+    "basis": "The frozen source passed the local and GitHub Windows, macOS, and Linux gates, both live governance contracts were verified, the Windows fix has a regression test through the shipped bundle, and the maintainer accepted two earlier runs on identical instructions, cases, and scoring in place of a new one.",
+    "forbidden_claims": [
+      "a model run on the frozen source",
+      "full-contract qualification pass",
+      "hybrid-full conformance",
+      "verified Skill activation",
+      "measured token reduction",
+      "measured task outcome improvement",
+      "Codex model qualification of the new wording"
+    ]
+  }
+}

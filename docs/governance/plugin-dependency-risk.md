@@ -52,6 +52,10 @@ bundle is byte-identical after a rebuild with the new versions.
 rerun for that candidate, so it did not meet the release gate below. Its shipped
 bundle does not contain the affected code.
 
+`v2.2.1` carries the fixed lockfile. A full `npm audit` of the Plugin
+and of the site reported zero findings on 2026-12-25, before the candidate was
+frozen.
+
 ## Current audit and exposure boundary
 
 `npm audit --omit=dev` reported **zero findings** on 2026-10-19 for this

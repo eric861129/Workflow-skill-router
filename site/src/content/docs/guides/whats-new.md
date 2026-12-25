@@ -1,9 +1,17 @@
 ---
-title: What is new in v2.2.0
+title: What is new in v2.2
 description: Faster planning with fewer tokens, better work-shape detection, staged work without a Profile, and how to upgrade.
 ---
 
 Workflow Skill Router v2.2.0 is faster, uses fewer tokens when it plans, and is better at judging how large a request is. You also fill in less: a plan needs only an objective.
+
+## Patch v2.2.1
+
+- **Only a Skill you name locks the route.** What the task needs, a list of capabilities, a Profile match, or a capability that is unavailable does not count as naming one. A locked route asks before it adds support, so a wrong lock costs you a question you did not need.
+- **A refused Python start on Windows no longer ends the session in one more case.** The `py` launcher could start and then be refused when it opened Python. The server now stays up and tries again on the next tool call.
+- **The bundled MCP SDK is updated.** A malformed message no longer builds up a long list of validation errors.
+
+Tools, stored plans, Profiles, and Memory are unchanged from v2.2.0. The rest of this page describes v2.2.0.
 
 ## Before and after
 

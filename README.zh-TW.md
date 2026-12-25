@@ -38,19 +38,19 @@ Claude Code 會先讀 `.claude/workflow-skill-router.json`，沒有時才讀 `.c
 
 ### Codex Plugin + MCP
 
-已發布版本為 **v2.2.0**，[大幅改善效能與易用性](#v220-的新功能)。一般的 Codex 安裝請固定使用這個版本；`v2.1.0` 新增 Claude Code Plugin 與需自行啟用的 Workflow Memory，除了路由指引，也會在本機保存計畫與同意紀錄。
+已發布版本為 **v2.2.1**，是[大幅改善效能與易用性](#v220-的新功能)之後的修補版。它更清楚說明何時才算由你指定 Skill，更新內附的 MCP SDK，並補上一種 Windows 拒絕啟動 Python 時[仍讓 MCP server 繼續運作](site/src/content/docs/zh-tw/guides/whats-new.md)的情況。一般的 Codex 安裝請固定使用這個版本；`v2.1.0` 新增 Claude Code Plugin 與需自行啟用的 Workflow Memory，除了路由指引，也會在本機保存計畫與同意紀錄。
 
 ```sh
-codex plugin marketplace add eric861129/Workflow-skill-router --ref v2.2.0
+codex plugin marketplace add eric861129/Workflow-skill-router --ref v2.2.1
 codex plugin add workflow-skill-router@workflow-skill-router
 codex plugin list
 ```
 
-開發中主分支可能另有 `v2.2.0` 之後、尚未發布的內容。[Plugin 安裝指南](site/src/content/docs/zh-tw/guides/install-plugin.md)說明如何確認安裝結果。
+開發中主分支可能另有 `v2.2.1` 之後、尚未發布的內容。[Plugin 安裝指南](site/src/content/docs/zh-tw/guides/install-plugin.md)說明如何確認安裝結果。
 
 ### 獨立 Skill
 
-只需要路由指引、不使用本機 MCP 執行程式時，可以選擇這個模式。下載 [v2.2.0 Skill 套件](https://github.com/eric861129/Workflow-skill-router/releases/download/v2.2.0/workflow-skill-router-skill-v2.2.0.zip)，將內層 `workflow-skill-router/` 資料夾解壓縮到 Codex Skills 目錄。
+只需要路由指引、不使用本機 MCP 執行程式時，可以選擇這個模式。下載 [v2.2.1 Skill 套件](https://github.com/eric861129/Workflow-skill-router/releases/download/v2.2.1/workflow-skill-router-skill-v2.2.1.zip)，將內層 `workflow-skill-router/` 資料夾解壓縮到 Codex Skills 目錄。
 
 [Skill-only 安裝指南](site/src/content/docs/zh-tw/guides/install-skill.md) 提供路徑與設定說明。這個模式引導模型行為，無法保存或強制執行 Plugin 的同意狀態機。任何安裝方式都不會附帶工作流程可能引用的所有專業 Skills。
 
@@ -224,9 +224,9 @@ Tool schema、risk、required capabilities 與 fallback actions 都從 Server �
 
 `v2.0.2` 有 12 個工具：**4 always local-ready + 3 Router-owned conditional-local**、2 個 verified-Host-required，以及 3 個 configured-adapter-required。發布版已包含本機工作迴圈，但不包含後續的 Adaptive Workflow Memory。
 
-### v2.1.x、v2.2.0 與開發中主分支（`development-main`）
+### v2.1.x、v2.2.x 與開發中主分支（`development-main`）
 
-`v2.1.0` 增加 8 個 Memory 工具，合計 20 個；Memory 預設關閉。下表描述 `v2.1.2`、`v2.2.0` 與目前原始碼；`v2.2.0` 預設只列出七個工具。
+`v2.1.0` 增加 8 個 Memory 工具，合計 20 個；Memory 預設關閉。下表描述 `v2.1.2`、`v2.2.x` 與目前原始碼；`v2.2.x` 預設只列出七個工具。
 
 | Availability | Tools | 條件 |
 | --- | --- | --- |
