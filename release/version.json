@@ -1,10 +1,10 @@
 {
   "public_surface": "v2-first",
   "stable_channel": "latest",
-  "release_lifecycle": "reviewed-attested-publishable",
-  "release_source_revision": "758bdc477967d7b16f84265feb3a8d8000eeccde",
+  "release_lifecycle": "prepared-local-candidate",
+  "release_source_revision": "59e01318e9e36486f2b730b2a3cbba9fbf71edba",
   "published_v2_version": "2.2.0",
   "v1_pinned_version": "1.3.1",
-  "v2_version": "2.2.0",
+  "v2_version": "2.2.1",
   "v2_channel": "latest-v2"
 }

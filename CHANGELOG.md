@@ -4,6 +4,8 @@ All notable changes to Workflow Skill Router are documented here.
 
 ## Unreleased
 
+## 2.2.1 (prepared candidate)
+
 ### Fixed
 
 - On Windows, the MCP server no longer exits when the `py` launcher runs but the
