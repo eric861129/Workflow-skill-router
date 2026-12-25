@@ -6,12 +6,14 @@ from pathlib import Path
 import stat
 import subprocess
 import time
+from typing import Callable, TypeVar
 
 
+_T = TypeVar("_T")
 _RUN_PROCESS = subprocess.run
 _SLEEP = time.sleep
-# Windows 忙碌時偶爾會拒絕建立行程；此時指令完全沒有執行，可以安全重試。
-_START_RETRY_DELAYS = (0.1, 0.4, 1.0)
+# 作業系統或安全軟體可能連續幾分鐘拒絕建立行程；合計最多等約五分鐘。
+_START_RETRY_DELAYS = (0.1, 0.4, 1.0, 2.0, 5.0, 10.0, *(20.0,) * 14)
 _POWERSHELL_ENV_ALLOWLIST = (
     "ComSpec",
     "LOCALAPPDATA",
@@ -27,6 +29,17 @@ _POWERSHELL_ENV_ALLOWLIST = (
 
 class EvidenceProtectionError(RuntimeError):
     """表示本機評測證據無法建立或驗證為私有。"""
+
+
+def retry_refused_start(start: Callable[[], _T]) -> _T:
+    """行程被拒絕建立時等待後重試；此時指令完全沒有執行，不會重複任何工作。"""
+
+    for delay in _START_RETRY_DELAYS:
+        try:
+            return start()
+        except PermissionError:
+            _SLEEP(delay)
+    return start()
 
 
 class LocalEvidenceProtector:
@@ -119,24 +132,20 @@ class LocalEvidenceProtector:
             "-Command",
             "-",
         ]
-        for delay in (*_START_RETRY_DELAYS, None):
-            try:
-                completed = _RUN_PROCESS(
-                    command,
-                    shell=False,
-                    input=script,
-                    text=True,
-                    encoding="utf-8",
-                    capture_output=True,
-                    timeout=15,
-                    check=False,
-                    env=environment,
-                )
-                break
-            except (OSError, subprocess.TimeoutExpired) as error:
-                if delay is None or not isinstance(error, PermissionError):
-                    raise EvidenceProtectionError("windows_acl_command_failed") from error
-                _SLEEP(delay)
+        try:
+            completed = retry_refused_start(lambda: _RUN_PROCESS(
+                command,
+                shell=False,
+                input=script,
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                timeout=15,
+                check=False,
+                env=environment,
+            ))
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise EvidenceProtectionError("windows_acl_command_failed") from error
         if completed.returncode != 0 or completed.stderr.strip():
             raise EvidenceProtectionError("windows_acl_command_rejected")
         return completed.stdout.strip()

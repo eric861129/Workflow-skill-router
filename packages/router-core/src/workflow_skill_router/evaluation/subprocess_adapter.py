@@ -8,6 +8,7 @@ from typing import Any, Mapping
 from workflow_skill_router.schemas.artifacts import canonical_json_bytes
 
 from .contracts import EvaluationIntegrityError, ModelExecutionPayload, ModelTurnRequest
+from .local_evidence import retry_refused_start
 
 
 class SubprocessExecutionAdapter:
@@ -94,7 +95,7 @@ class SubprocessExecutionAdapter:
 
     def _invoke(self, message: Mapping[str, object]) -> Mapping[str, Any]:
         try:
-            completed = subprocess.run(
+            completed = retry_refused_start(lambda: subprocess.run(
                 self._command,
                 shell=False,
                 input=canonical_json_bytes(message),
@@ -102,7 +103,7 @@ class SubprocessExecutionAdapter:
                 timeout=self._timeout_seconds,
                 check=False,
                 env=self._environment,
-            )
+            ))
         except subprocess.TimeoutExpired as error:
             raise EvaluationIntegrityError("subprocess_timeout") from error
         except OSError as error:

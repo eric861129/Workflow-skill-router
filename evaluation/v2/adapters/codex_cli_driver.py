@@ -29,6 +29,7 @@ from workflow_skill_router.evaluation.hybrid_consent import (
 from workflow_skill_router.evaluation.local_evidence import (
     EvidenceProtectionError,
     LocalEvidenceProtector,
+    retry_refused_start,
 )
 
 
@@ -330,24 +331,31 @@ class CodexCliDriver:
             "TMP": str(directory / "runtime-tmp"),
             "TMPDIR": str(directory / "runtime-tmp"),
         })
+        started = 0.0
+
+        def launch() -> subprocess.CompletedProcess[str]:
+            # 只計模型行程本身的時間，不含等待系統允許啟動的時間。
+            nonlocal started
+            started = time.perf_counter()
+            return subprocess.run(
+                command,
+                shell=False,
+                cwd=directory / "workspace",
+                input=prompt,
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                timeout=self._timeout_seconds,
+                check=False,
+                env=environment,
+            )
+
         isolated_auth = directory / "codex-home" / "auth.json"
         try:
             try:
                 shutil.copyfile(self._auth_source, isolated_auth)
                 self._evidence_protector.protect_file(isolated_auth)
-                started = time.perf_counter()
-                completed = subprocess.run(
-                    command,
-                    shell=False,
-                    cwd=directory / "workspace",
-                    input=prompt,
-                    text=True,
-                    encoding="utf-8",
-                    capture_output=True,
-                    timeout=self._timeout_seconds,
-                    check=False,
-                    env=environment,
-                )
+                completed = retry_refused_start(launch)
                 elapsed_ms = (time.perf_counter() - started) * 1000
             finally:
                 isolated_auth.unlink(missing_ok=True)

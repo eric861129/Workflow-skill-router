@@ -115,13 +115,18 @@ class LocalEvidenceProtectionTests(unittest.TestCase):
                 self.assertEqual("{}", LocalEvidenceProtector._run_powershell("script", path))
             self.assertEqual(2, sleep.call_count)
 
-            for error, starts in ((refused, 4), (FileNotFoundError(), 1), (subprocess.TimeoutExpired("x", 15), 1)):
+            limit = len(local_evidence._START_RETRY_DELAYS) + 1
+            for error, starts in ((refused, limit), (FileNotFoundError(), 1), (subprocess.TimeoutExpired("x", 15), 1)):
                 with self.subTest(error=type(error).__name__), patch.object(
                     local_evidence, "_RUN_PROCESS", side_effect=error
                 ) as run:
                     with self.assertRaisesRegex(EvidenceProtectionError, "windows_acl_command_failed"):
                         LocalEvidenceProtector._run_powershell("script", path)
                     self.assertEqual(starts, run.call_count)
+
+    def test_refused_start_waits_minutes_but_not_forever(self) -> None:
+        self.assertGreaterEqual(sum(local_evidence._START_RETRY_DELAYS), 240)
+        self.assertLessEqual(sum(local_evidence._START_RETRY_DELAYS), 360)
 
     def test_protector_rejects_symbolic_links(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

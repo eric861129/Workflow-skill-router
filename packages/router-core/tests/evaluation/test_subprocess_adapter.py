@@ -188,6 +188,20 @@ class SubprocessAdapterTests(unittest.TestCase):
                 "attempt-001",
             )
 
+    def test_refused_driver_start_waits_and_a_missing_driver_fails_at_once(self) -> None:
+        adapter = SubprocessExecutionAdapter((sys.executable, "-c", "pass"))
+        refused = PermissionError(13, "refused")
+        started = subprocess.CompletedProcess([], 0, b'{"text": "ok"}', b"")
+        run = "workflow_skill_router.evaluation.subprocess_adapter.subprocess.run"
+        with patch("workflow_skill_router.evaluation.local_evidence._SLEEP") as sleep:
+            with patch(run, side_effect=[refused, refused, started]) as calls:
+                self.assertEqual({"text": "ok"}, adapter._invoke({"type": "probe"}))
+            self.assertEqual((3, 2), (calls.call_count, sleep.call_count))
+            with patch(run, side_effect=FileNotFoundError()) as calls:
+                with self.assertRaisesRegex(EvaluationIntegrityError, "subprocess_start_failed"):
+                    adapter._invoke({"type": "probe"})
+            self.assertEqual(1, calls.call_count)
+
 
 if __name__ == "__main__":
     unittest.main()

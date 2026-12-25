@@ -75,8 +75,9 @@ All notable changes to Workflow Skill Router are documented here.
 - The MCP server ends by itself as soon as the Host disconnects, after answering
   the calls in progress. It used to keep running, with its database open, until
   the Host stopped the process.
-- Protecting evaluation evidence on Windows retries a refused PowerShell start
-  before it fails closed, so one refusal no longer aborts an evaluation.
+- When the computer refuses to start a program, the evaluation waits up to about
+  five minutes before it fails closed. This covers PowerShell, the driver, and the
+  model CLI. A refused start has run nothing, so no model turn is repeated.
 - `sync-skill.py` failed before copying anything; it works again.
 - The Plugin test builder used a fixed list of test files and silently skipped
   new ones. It now reads the test directory.
