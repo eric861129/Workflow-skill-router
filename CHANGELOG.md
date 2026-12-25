@@ -21,6 +21,11 @@ All notable changes to Workflow Skill Router are documented here.
   4.1.9 in the shipped MCP bundle. Malformed MCP messages now stop collecting
   validation issues after ten per array or record.
 - Updated Astro, Starlight, Lighthouse, and the pinned GitHub Actions.
+- Clarified in the Skill instructions that only a Skill the user names locks the
+  route. Task requirements, capability lists, Profile matches, and unavailable
+  capabilities keep `auto`. With the Router, Sonnet 5.5 and Opus 5.6 then matched
+  every final route field in 18 of 18 attempts each, up from 16. The sample is too
+  small to credit the wording, and full contract passes did not improve.
 - Published Claude results for the `v2.2.0` source. The Router raised the final
   route match of Sonnet 5.5 from 50.0% to 88.9% and left Opus 5.6 at 88.9%.
 

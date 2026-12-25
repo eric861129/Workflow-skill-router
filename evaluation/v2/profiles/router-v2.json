@@ -69,7 +69,7 @@
     "sampling_settings": null
   },
   "instruction_package": {
-      "digest": "sha256:7fce63727263cdff048d90fe6d6c572ccb604457f65137a63cd8edac4c9df986",
+      "digest": "sha256:509d141dd87176c4f539476b3d87d213d1d76f8239464bafd61a35a05df67396",
     "files": [
       "evaluation/v2/reason-code-vocabulary.json",
       "starter/v2/workflow-skill-router/references/evaluation-boundary.md",

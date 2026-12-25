@@ -24,23 +24,24 @@ description: 當 Codex 任務需要依小型、中型、大型或 Goal 模式選
 
 ## 3. 同意
 
-- 使用者未指定 SKILL 時，直接採用最小且足夠的組合，不額外詢問。
-- 使用者指定 SKILL 時先鎖定，Profile 讓位。想加入任何額外 SKILL、Plugin 或 MCP 支援，先說明用途、scope、拒絕後限制與 context cost，取得同意後才能讀取或啟用。
+- 使用者說出 SKILL 名稱或 ID 才算指定；任務條件、能力清單、Profile 或能力不可用都不算。
+- 使用者未指定 SKILL 時是 `auto`：採用最小且足夠的組合，不詢問。
+- 使用者指定 SKILL 時是 `explicit-locked`。想加入任何額外 SKILL、Plugin 或 MCP 支援，先說明用途、scope、拒絕後限制與 context cost，取得同意後才能讀取或啟用。
 - `proposal-required` 時 support_skills 列出具體提案，但尚未啟用；`approved` 時保留相同 support_skills；`rejected` 時清空，只用指定能力、限縮成果或誠實回報阻塞，不可靜默替代。
 - 使用者回覆既有提案，是同一個 Phase 的 consent state transition，不是新的任務，不得重新路由。詢問前先用 `propose_support_consent` 保存提案；只有明確同意或拒絕才呼叫 `transition_support_consent`，並以回傳的 route 為唯一結果。回覆不明確時保持 pending 並釐清，不得推定同意。
 - 工具回報 Phase、scope、revision 或 context 漂移時 fail closed，重新評估提案。
 
 ## 4. 執行與回報
 
-- 開始前宣告預計使用的 SKILL 與用途；完成後列出實際使用的 SKILL，並說明與宣告的差異。
-- `plan_work` 只需要 `objective`；工作有明確階段時一併傳 `phases`（依序的短 ID，例如 `["design","build","verify"]`），每個階段才會成為可執行的工作項目。其他欄位有依據才填，不要編造 ID。`single` 工作最多呼叫一次，不需要下面的循環。
+- 開始前宣告預計使用的 SKILL 與用途；完成後列出實際使用的 SKILL，並說明差異。
+- `plan_work` 只需要 `objective`；工作有明確階段時一併傳 `phases`（依序的短 ID，例如 `["design","build","verify"]`），每個階段才會成為可執行的工作項目。其他欄位有依據才填，不要編造 ID。`single` 工作最多呼叫一次。
 - `phased` 與 `managed-goal` 依序呼叫：`get_next_work` → `record_work_event`（`start`；做完再 `submit`，附上實際完成的 `check_ids`）→ `evaluate_gate`。`expected_state_version` 用上一次回傳的值。中斷後先呼叫 `get_next_work` 找回進度。
 - 沒有 MCP 工具時明示 `skill-only-fallback`：結果只是 advisory，沒有 durable resume、CAS 或完整 drift detection；不得宣稱 `hybrid-full`，也不得把不可觀測項目算成通過。
 - system、developer、safety 與 host 限制永遠優先。SKILL 同意不等於安裝、寫入、部署、傳訊或 production access 授權；R2/R3 行動由 Codex 的 host sandbox、approval 與 permission 控制。
 
 ## 參考資料
 
-需要時才讀，不要一次全部載入：
+需要時才讀：
 
 - 套用、建立或說明自訂 Skill Tree：[Personal Routing Profiles](references/personal-routing-profiles.md)
 - 選擇或同意規則有疑問：[routing protocol](references/routing-protocol.md)
