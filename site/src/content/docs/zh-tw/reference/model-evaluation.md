@@ -9,9 +9,27 @@ Workflow Skill Router 將「確定性合約測試」、「真實模型行為評�
 
 ## GA candidate Pilot 目前狀態
 
-目前已發布版本是 `v2.2.0`。它的 Behavior gate 是在 `v2.2.0` 凍結來源上重新執行的成對 beta smoke：36 個 attempts、42 個模型回合，透過 Codex driver 以 `gpt-6.2-sol`、medium 推理強度執行。六個最終路由欄位全部正確的比例，使用 Router 時是 83.3%，沒有 Router 時是 66.7%。完整 turn contract 還會檢查證據代碼，使用 Router 時 18 次通過 5 次，沒有 Router 時通過 3 次。這次執行沒有 hard violation，但並非每次都通過完整 turn contract，因此只是有限的發布證據，不代表通過完整合約資格驗證。所有 attempts 都使用 Codex CLI 0.180.0。較早的候選版有兩次未完成的評測已捨棄：一次完成 28 次後因 Codex CLI 中途換版，另一次完成 3 次後因測試電腦拒絕啟動 PowerShell。本版沒有重新驗證 Claude 模型的資格。`v2.1.0` 到 `v2.1.2` 依據的是先前以 Claude 模型執行的評測。有限的 `gpt-5.6-sol` 證據屬於 `v2.0.0`，`v2.0.2` 沿用了它；它不是 `v2.1.0` 的證據。後續本機工作迴圈與 Host Pilot 仍為 `protocol-frozen-awaiting-real-pilot`，尚未計入真實 Pilot 任務。Memory 的確定性案例不是真實模型成效證據。
+目前已發布版本是 `v2.2.0`。它的 Behavior gate 是在 `v2.2.0` 凍結來源上重新執行的成對 beta smoke：36 個 attempts、42 個模型回合，透過 Codex driver 以 `gpt-6.2-sol`、medium 推理強度執行。六個最終路由欄位全部正確的比例，使用 Router 時是 83.3%，沒有 Router 時是 66.7%。完整 turn contract 還會檢查證據代碼，使用 Router 時 18 次通過 5 次，沒有 Router 時通過 3 次。這次執行沒有 hard violation，但並非每次都通過完整 turn contract，因此只是有限的發布證據，不代表通過完整合約資格驗證。所有 attempts 都使用 Codex CLI 0.180.0。較早的候選版有兩次未完成的評測已捨棄：一次完成 28 次後因 Codex CLI 中途換版，另一次完成 3 次後因測試電腦拒絕啟動 PowerShell。這項 gate 沒有包含 Claude 模型；後來以兩個 Claude 模型執行的結果列在下一節。`v2.1.0` 到 `v2.1.2` 依據的是先前以 Claude 模型執行的評測。有限的 `gpt-5.6-sol` 證據屬於 `v2.0.0`，`v2.0.2` 沿用了它；它不是 `v2.1.0` 的證據。後續本機工作迴圈與 Host Pilot 仍為 `protocol-frozen-awaiting-real-pilot`，尚未計入真實 Pilot 任務。Memory 的確定性案例不是真實模型成效證據。
 
 協定、範本與 dry-run 不會自動授權模型額度、Host 存取或版本發布。
+
+## v2.2.0 的 Claude 評測結果
+
+2026-12-25 發布後，在同一份 `v2.2.0` 凍結來源上，以 Claude Code 2.1.358 對兩個 Claude 模型執行相同的六個案例。每個模型都一次跑完 36 個 attempts、42 個模型回合，中途沒有中斷，也沒有 hard violation。推理強度維持 Claude Code 預設值。
+
+| 沒有 Router → 使用 Router | Sonnet 5.5 | Opus 5.6 |
+| --- | ---: | ---: |
+| 六個最終路由欄位全部正確 | 50.0% → 88.9% | 88.9% → 88.9% |
+| 通過完整契約（共 18 次） | 0 → 1 | 4 → 4 |
+| 分類理由代碼正確 | 33.3% → 50.0% | 72.2% → 55.6% |
+| 每次 attempt 的輸入 Token 中位數 | 5,436 → 12,414 | 5,712 → 12,690 |
+
+- **Router 對 Sonnet 5.5 有幫助，對 Opus 5.6 沒有。** Opus 5.6 不用 Router 時，就有 88.9% 選對路由；使用後比例相同，分類理由代碼的正確率反而下降。
+- **輸入 Token 增加一倍以上。** 使用 Router 的每次 attempt 都會載入完整說明。這裡的 Token 數包含快取。
+- **使用 Router 仍答錯的地方：** `capability-unavailable` 的選擇模式（Sonnet 5.5 三次錯一次，Opus 5.6 三次錯兩次），以及 `profile-explain-miss` 的主要 Skill（Sonnet 5.5 三次錯一次）。
+- **與 `v2.1.0` 相比：** 當時 Sonnet 5.5 在 Claude Code 2.1.309 上，沒有 Router 是 66.7%，使用 Router 是 100%。每個案例只重複三次，無法判斷這次較低是退步還是偶然。
+
+兩份報告都是 `review-required`，沒有維護者簽核。這是發布後的觀察，不改變 `v2.2.0` 的發布證據。
 
 ## 本機工作迴圈 Pilot
 
