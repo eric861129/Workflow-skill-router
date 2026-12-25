@@ -30604,7 +30604,13 @@ function candidates(platform) {
 }
 var TRANSIENT_SPAWN_CODES = /* @__PURE__ */ new Set(["EACCES", "EAGAIN", "EBUSY", "EPERM"]);
 var SPAWN_RETRY_DELAYS_MS = [60, 180, 400, 800];
+var PYTHON_LAUNCH_FAILED = "python-launch-failed";
+var LAUNCHER_CREATE_PROCESS_FAILED = 101;
+function pythonExitError(exitCode, otherwise, platform = process.platform) {
+  return new Error(platform === "win32" && exitCode === LAUNCHER_CREATE_PROCESS_FAILED ? PYTHON_LAUNCH_FAILED : otherwise);
+}
 function isTransientSpawnError(error62) {
+  if (error62 instanceof Error && error62.message === PYTHON_LAUNCH_FAILED) return true;
   const { code, syscall } = error62 ?? {};
   return TRANSIENT_SPAWN_CODES.has(code ?? "") && Boolean(syscall?.startsWith("spawn"));
 }
@@ -30649,7 +30655,7 @@ async function probeVersion(candidate2) {
     child.once("error", rejectProbe);
     child.once("close", (code) => {
       if (timer) clearTimeout(timer);
-      code === 0 ? resolve(output2.trim()) : reject(new Error("python-probe-failed"));
+      code === 0 ? resolve(output2.trim()) : reject(pythonExitError(code, "python-probe-failed"));
     });
   });
 }
@@ -30815,8 +30821,8 @@ var CoreClient = class {
         if (this.isActiveBridge(child, generation)) this.failGeneration(error62, true);
       });
     }
-    child.once("exit", () => {
-      const error62 = new Error("bridge-restarted");
+    child.once("exit", (code) => {
+      const error62 = ready ? new Error("bridge-restarted") : pythonExitError(code, "bridge-restarted");
       if (this.isActiveBridge(child, generation)) this.failGeneration(error62, false);
     });
     try {
@@ -31099,6 +31105,7 @@ var PUBLIC_REASONS = /* @__PURE__ */ new Set([
   "bridge-readiness-failed",
   "bridge-restarted",
   "bridge-startup-timeout",
+  "python-launch-failed",
   "python-probe-failed",
   "python-probe-timeout",
   "python-version-probe-invalid",

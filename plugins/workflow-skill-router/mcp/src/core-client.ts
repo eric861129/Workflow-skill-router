@@ -1,6 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import path from "node:path";
-import { retryTransientSpawn, startWithPython, type PythonCommand } from "./python-discovery.js";
+import { pythonExitError, retryTransientSpawn, startWithPython, type PythonCommand } from "./python-discovery.js";
 import { resolveState } from "./state-path.js";
 
 type Pending = {
@@ -137,8 +137,8 @@ export class CoreClient {
         if (this.isActiveBridge(child, generation)) this.failGeneration(error, true);
       });
     }
-    child.once("exit", () => {
-      const error = new Error("bridge-restarted");
+    child.once("exit", (code) => {
+      const error = ready ? new Error("bridge-restarted") : pythonExitError(code, "bridge-restarted");
       if (this.isActiveBridge(child, generation)) this.failGeneration(error, false);
     });
     try {

@@ -100,7 +100,7 @@ Router state resolves outside the Plugin installation/cache boundary. The automa
 ## Troubleshooting
 
 - `python-3.11-unavailable`: install Python 3.11+ or set `WORKFLOW_SKILL_ROUTER_PYTHON` to one executable path.
-- `spawn-eperm`: security software kept blocking Python for about three seconds. Restart the session, then check its log if this repeats.
+- `spawn-eperm` or `python-launch-failed`: security software kept blocking Python for about three seconds. Restart the session, then check its log if this repeats.
 - MCP server does not start: confirm `node --version` reports Node.js 24+ and rerun the extracted-package smoke.
 - `capability-unavailable`: read the returned requirement and fallback; the tool needs a verified host or configured adapter.
 - State path is rejected: choose a directory outside the Plugin installation/cache path.

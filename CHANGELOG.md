@@ -4,6 +4,13 @@ All notable changes to Workflow Skill Router are documented here.
 
 ## Unreleased
 
+### Fixed
+
+- On Windows, the MCP server no longer exits when the `py` launcher runs but the
+  operating system refuses to start Python itself. It keeps running, tries again
+  on the next tool call, and reports `python-launch-failed`. `v2.2.0` handled only
+  a refusal of the launcher.
+
 ### Security
 
 - Updated `cross-spawn`, `hono`, and `@hono/node-server` in the Plugin lockfile,

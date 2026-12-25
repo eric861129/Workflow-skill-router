@@ -34,6 +34,7 @@ codex plugin list
 | `python-3.11-unavailable` | 安裝 Python 3.11 以上版本，或設定 `WORKFLOW_SKILL_ROUTER_PYTHON`。 |
 | `host-unsupported` | 將 `WORKFLOW_SKILL_ROUTER_HOST` 設為 `codex` 或 `claude-code`，或移除這個變數。 |
 | `spawn-eperm`、`spawn-eacces` | 作業系統或防護軟體拒絕啟動 Python。Server 會繼續運作，並在下一次使用工具時再試；若反覆發生，請查看防護軟體的紀錄。 |
+| `python-launch-failed` | Windows 的 `py` 啟動器有執行，但無法啟動 Python，原因通常和 `spawn-eperm` 相同。Server 會繼續運作，並在下一次使用工具時再試；若反覆發生，請執行 `py -0p` 確認列出的 Python 仍然存在。`v2.2.1` 新增。 |
 | `bridge-startup-timeout` | Python 已啟動但沒有及時回應，通常是電腦忙碌。Server 會在下一次使用工具時再試。 |
 | `filesystem-…`、`state-path-inside-plugin` | 用 `WORKFLOW_SKILL_ROUTER_DATA_DIR` 指定 Plugin 以外、可寫入的 state directory。 |
 | `bridge-restarted`、`bridge-readiness-failed` | Python 已啟動，但 Router 沒有。請查看訊息上方的 Python 錯誤，再重新安裝 Plugin。 |

@@ -25,7 +25,21 @@ export function candidates(platform: NodeJS.Platform): readonly PythonCommand[] 
 const TRANSIENT_SPAWN_CODES = new Set(["EACCES", "EAGAIN", "EBUSY", "EPERM"]);
 const SPAWN_RETRY_DELAYS_MS = [60, 180, 400, 800] as const;
 
+const PYTHON_LAUNCH_FAILED = "python-launch-failed";
+// Windows 的 `py` 與虛擬環境的 python.exe 只是啟動器；它們開不了真正的 Python 時，自己仍正常執行並以 101 結束。
+const LAUNCHER_CREATE_PROCESS_FAILED = 101;
+
+/** Names an exit that means Python itself never started; any other exit keeps the caller's message. */
+export function pythonExitError(
+  exitCode: number | null,
+  otherwise: string,
+  platform: NodeJS.Platform = process.platform,
+) {
+  return new Error(platform === "win32" && exitCode === LAUNCHER_CREATE_PROCESS_FAILED ? PYTHON_LAUNCH_FAILED : otherwise);
+}
+
 export function isTransientSpawnError(error: unknown) {
+  if (error instanceof Error && error.message === PYTHON_LAUNCH_FAILED) return true;
   const { code, syscall } = (error ?? {}) as NodeJS.ErrnoException;
   return TRANSIENT_SPAWN_CODES.has(code ?? "") && Boolean(syscall?.startsWith("spawn"));
 }
@@ -69,7 +83,7 @@ async function probeVersion(candidate: PythonCommand): Promise<string> {
     timer = setTimeout(() => { child.kill(); reject(new Error("python-probe-timeout")); }, 3000);
     child.stdout.setEncoding("utf8"); child.stdout.on("data", (chunk) => { output += chunk; });
     child.once("error", rejectProbe);
-    child.once("close", (code) => { if (timer) clearTimeout(timer); code === 0 ? resolve(output.trim()) : reject(new Error("python-probe-failed")); });
+    child.once("close", (code) => { if (timer) clearTimeout(timer); code === 0 ? resolve(output.trim()) : reject(pythonExitError(code, "python-probe-failed")); });
   });
 }
 
