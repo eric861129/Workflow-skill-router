@@ -72,6 +72,14 @@ and release gates, and rerun `npm audit --omit=dev`. A new release candidate
 must have zero High or Critical findings; any lower-severity exception requires
 a new explicit, dated exposure assessment and exit criterion.
 
+Since 2026-12-25 the release workflow enforces this. It audits the frozen Plugin
+lockfile before it creates a new tag and stops on a High or Critical finding.
+Completing a release whose tag already exists skips the audit, so a later
+advisory cannot leave that release half-published. Every pull request also
+audits the Plugin and site lockfiles. That check is not required for merging,
+because a new advisory can appear at any time and block unrelated changes, so a
+maintainer must read it before freezing a candidate.
+
 Maintainers must re-check this decision whenever the Plugin
 lockfile changes or a GitHub dependency alert changes its affected range.
 
@@ -131,6 +139,13 @@ a 72-page production build, and **38 passing browser smoke and visual tests**.
 The visible text and every inline SVG on all 72 pages are the same as before. A
 full `npm audit` reported **zero findings**. Remove the override when SVGO
 accepts the fixed versions itself.
+
+A routine refresh on the same day moved Astro to **7.5.2**, Starlight to
+**0.43.3**, and Lighthouse to **13.9.0**. Lighthouse no longer needs Sentry, so
+its override and every locked Sentry and OpenTelemetry package are gone.
+Starlight 0.43 changes how component styles are scoped. The visible text of all
+72 pages is unchanged, and full-page screenshots of 71 pages, at desktop and
+mobile width, match the previous build pixel for pixel.
 
 Recheck on every site dependency change. Keep the override until the upstream
 dependency chain accepts a fixed parser without it; remove it only after a

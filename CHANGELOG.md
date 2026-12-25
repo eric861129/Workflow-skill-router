@@ -10,7 +10,17 @@ All notable changes to Workflow Skill Router are documented here.
   and Astro, Vite, `css-what`, `domutils`, `postcss-selector-parser`, `semver`,
   and `ws` in the documentation site. This closes all 25 open dependency alerts,
   two of them critical. None of the affected Plugin packages is in the shipped
-  MCP bundle, which is byte-identical after a rebuild.
+  MCP bundle.
+- The release workflow now stops a new release when `npm audit` reports a High or
+  Critical finding for the Plugin. Pull requests show the same check for the
+  Plugin and the site.
+
+### Changed
+
+- Updated `@modelcontextprotocol/sdk` to 1.32.3 and `@cfworker/json-schema` to
+  4.1.9 in the shipped MCP bundle. Malformed MCP messages now stop collecting
+  validation issues after ten per array or record.
+- Updated Astro, Starlight, Lighthouse, and the pinned GitHub Actions.
 
 ## 2.2.0
 

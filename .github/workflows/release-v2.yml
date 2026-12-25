@@ -24,6 +24,7 @@ jobs:
     outputs:
       source_revision: ${{ steps.source.outputs.source_revision }}
       release_tag: ${{ steps.source.outputs.release_tag }}
+      release_tag_exists: ${{ steps.frozen.outputs.release_tag_exists }}
     steps:
       - name: Verify trusted release dispatch
         shell: python
@@ -59,6 +60,7 @@ jobs:
           --trusted-revision "$TRUSTED_METADATA_REVISION"
           --github-output "$GITHUB_OUTPUT"
       - name: Verify declared frozen release source
+        id: frozen
         shell: python
         env:
           DECLARED_REVISION: ${{ steps.source.outputs.source_revision }}
@@ -104,6 +106,9 @@ jobs:
                   raise SystemExit(
                       "Existing release tag does not match declared release source revision."
                   )
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"release_tag_exists={'true' if remote_refs else 'false'}\n")
 
   preflight:
     name: V2 preflight (${{ matrix.os }})
@@ -210,6 +215,11 @@ jobs:
                   f"checked out revision {actual_revision!r} does not match "
                   f"declared release source revision {expected_revision!r}"
               )
+      - name: Reject a new release with High or Critical Plugin advisories
+        # 標籤已存在代表正在補完同一次發布；此時才出現的新公告不應讓發布卡在一半。
+        if: ${{ needs.resolve-source.outputs.release_tag_exists != 'true' }}
+        working-directory: plugins/workflow-skill-router
+        run: npm audit --package-lock-only --omit=dev --audit-level=high
       - name: Install Plugin/MCP dependencies
         working-directory: plugins/workflow-skill-router
         run: npm ci
