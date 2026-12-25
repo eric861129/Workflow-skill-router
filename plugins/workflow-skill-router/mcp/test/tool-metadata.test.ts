@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TOOL_DEFINITIONS } from "../src/tool-definitions.js";
+import { TOOL_DEFINITIONS, selectToolDefinitions } from "../src/tool-definitions.js";
 
 
 test("all public tools expose actionable MCP metadata", () => {
@@ -47,4 +47,27 @@ test("Memory metadata separates read-only previews from conditional writes and p
   }
   assert.equal(byName.purge_workflow_memory.annotations.destructiveHint, true);
   assert.equal(byName.remember_workflow.annotations.readOnlyHint, false);
+});
+
+test("default tools follow what the installation can use, and all stays available", () => {
+  assert.equal(selectToolDefinitions("all").length, 20);
+  assert.equal(selectToolDefinitions(" ALL ", { memoryInUse: true }).length, 20);
+  const core = selectToolDefinitions(undefined);
+  assert.deepEqual(core.map((item) => item.name), [
+    "plan_work", "propose_support_consent", "transition_support_consent", "get_next_work",
+    "record_work_event", "evaluate_gate", "get_router_status",
+  ]);
+  for (const toolset of [" Core ", "", "unknown"]) assert.deepEqual(selectToolDefinitions(toolset), core);
+  assert.deepEqual(selectToolDefinitions("core", { memoryInUse: true }), core);
+  const names = selectToolDefinitions(undefined, { memoryInUse: true }).map((item) => item.name);
+  assert.equal(names.length, 15);
+  assert.ok(names.includes("purge_workflow_memory"));
+  assert.ok(core.every((item) => ["local-r0", "conditional-local"].includes(item.runtimeRequirement)));
+});
+
+test("tool definitions stay within the model-facing size budget", () => {
+  // Every client loads these before the first request, so growth is a cost for all users.
+  const text = TOOL_DEFINITIONS.map((item) => item.description).join("");
+  assert.ok(text.length < 6_500, `descriptions use ${text.length} characters`);
+  assert.ok(TOOL_DEFINITIONS.every((item) => item.description.length < 700));
 });

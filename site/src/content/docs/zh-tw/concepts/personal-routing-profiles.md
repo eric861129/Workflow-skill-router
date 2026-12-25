@@ -87,7 +87,7 @@ MCP 模式下，`workspace_root` 必須位於 Client 公告的 root，或維護�
 
 安裝前請執行 `profile lint <path>`。它會回報重複或永遠被遮蔽的 rules、相同 priority 與 specificity 的衝突，以及 Primary SKILL 同時出現在 support 的問題。若是 phased route，可加上 `--current-phase <phase-id>`，確認目前 Phase 存在於適用的 phased tree。Error 固定使用 exit code `2`；只有 advisory 時仍回 `0`。
 
-Matcher 維持 schema `1.0.0` 的 deterministic lexical matching，不使用 embedding、executable matcher、semantic retrieval，也不會隱含展開同義詞。若要同時匹配 `API` 與 `應用程式介面`，必須把兩個字串都明確列入 `objective_keywords`。Linter 可以提醒常見 lexical alias 遺漏，但不會修改或展開 rule。
+Matcher 維持 schema `1.0.0` 的 deterministic lexical matching。從 `v2.2.0` 起，英數字關鍵字以整個單字比對，並接受常見詞形變化：`ui` 不會命中 “build”，`api` 會命中 “APIs”、“ApiCenter” 與 “OpenAPI”；中文關鍵字出現在文字任何位置都算命中。`v2.1.2` 與更早版本一律採用子字串比對。比對不使用 embedding、executable matcher、semantic retrieval，也不會隱含展開同義詞。若要同時匹配 `API` 與 `應用程式介面`，必須把兩個字串都明確列入 `objective_keywords`。Linter 可以提醒常見 lexical alias 遺漏，但不會修改或展開 rule。
 
 ## Runtime Capability Discovery 仍決定是否可啟用
 

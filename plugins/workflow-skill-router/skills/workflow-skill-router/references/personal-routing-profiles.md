@@ -32,7 +32,7 @@ python plugins/workflow-skill-router/runtime/workflow_skill_router.pyz profile l
 
 安裝包含本功能的 prerelease 後，可在 Plugin 目錄改用 `python runtime/workflow_skill_router.pyz profile ...`。只有另外安裝 Router Core 的 Python console script 時，才會有 `workflow-skill-router profile ...` 簡寫。
 
-呼叫 `plan_work` 時，若要啟用 workspace Profile 或 matcher，提供 optional `routing_context`：`workspace_root`、`domains`、`tags`、`current_phase_id`。舊版呼叫可省略此欄位，仍保持相容。
+呼叫 `plan_work` 時，若要啟用 workspace Profile 或 matcher，提供 optional `routing_context`：`workspace_root`、`domains`、`tags`、`current_phase_id`，只填有依據的欄位。舊版呼叫可省略此欄位，仍保持相容。
 
 MCP 的 `workspace_root` 只能位於 Client 公告 root，或維護者設定的 `WORKFLOW_SKILL_ROUTER_WORKSPACE_ROOTS` 之內。模型任意提供的其他本機路徑必須回 `workspace-root-untrusted`，不得讀取。只有一個 trusted root 且 caller 省略 `routing_context` 時，Plugin 可以自動綁定；多個 roots 必須明確選擇。
 

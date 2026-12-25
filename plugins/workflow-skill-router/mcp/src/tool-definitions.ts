@@ -43,27 +43,27 @@ const TITLES: Record<PublicToolName, string> = {
 };
 
 const DESCRIPTIONS: Record<PublicToolName, string> = {
-  get_memory_status: "Read the effective default-off Memory policy and a path-free global history summary without creating or migrating optional Memory state. A policy is not Skill activation, Host write permission, or background learning.",
-  remember_workflow: "Record one eligible completed local Workflow under the current opt-in Memory policy using only retained routing context. This explicit local operation may rebuild Candidates but does not promote Profiles, infer raw matchers, activate Skills, or grant Side-effect authority.",
-  record_route_feedback: "Record bounded typed feedback against an existing Observation and matching Workflow session. The operation rejects unbound corrections and accepts no free-text feedback, raw objective, or caller-provided Profile content.",
-  list_workflow_candidates: "Read sanitized Candidate evidence summaries with a bounded result limit, Workspace isolation, and an explicit truncation marker. This read-only operation never rebuilds Candidates, creates a Memory store, or grants runtime authority.",
-  preview_profile_update: "Build a read-only, deterministic Profile preview with semantic Diff, canonical Profile JSON, Backtest, and full Proposal Digest. No Proposal or Profile is persisted; approval must reproduce and bind the same preview before a local write.",
-  transition_profile_update: "Apply an explicit approve or reject decision to the exact bound Profile preview under the current Memory policy. This conditional-local operation uses CAS, Backtest, Revision and atomic writes; workspace-file targets require verified Host write authority and fail closed in the bundled runtime.",
-  rollback_profile_revision: "Create a new reviewable rollback Proposal from a validated Revision and current Profile Digest. This conditional-local mutation does not silently write a Profile; the new Proposal requires transition approval. Workspace file writes still require verified Host authority.",
-  purge_workflow_memory: "Purge an explicitly confirmed local Memory scope bound to the current global summary Digest, including after capture is disabled. This destructive R1 operation never deletes User-owned Profiles; unsupported scopes return scope-not-available without claiming deletion.",
+  get_memory_status: "Read the effective Workflow Memory policy (off by default) and a path-free history summary. Never creates or migrates Memory state.",
+  remember_workflow: "Record one completed local Workflow under the current opt-in Memory policy, using only its retained routing context. May rebuild Candidates; never promotes Profiles or activates Skills.",
+  record_route_feedback: "Record typed feedback on an existing Observation from the same Workflow session. Accepts no free text, raw objective, or Profile content.",
+  list_workflow_candidates: "Read sanitized, Workspace-isolated Candidate evidence summaries with a result limit and truncation marker. Never rebuilds Candidates.",
+  preview_profile_update: "Build a read-only Profile preview with semantic Diff, canonical JSON, Backtest, and Proposal Digest. Persists nothing; approval must bind this exact preview.",
+  transition_profile_update: "Approve or reject the exact bound Profile preview. Local writes are versioned and atomic; workspace-file targets require verified Host write authority and otherwise fail closed.",
+  rollback_profile_revision: "Create a reviewable rollback Proposal from a stored Revision. Writes no Profile: approve it with transition_profile_update; workspace files still require verified Host authority.",
+  purge_workflow_memory: "Permanently delete an explicitly confirmed local Memory scope bound to the current summary Digest. Works after capture is disabled and never deletes user-owned Profiles; unsupported scopes return scope-not-available.",
 
-  sync_runtime_context: "Synchronize a verified host capability snapshot before routing or resuming work. This mutation requires verified-host authority and fails closed in the bundled local R0 runtime.",
-  plan_work: "Create or replay a durable Single, Phased, or Managed Goal plan using deterministic automatic classification plus an optional deterministic Profile from user-owned configuration. The result exposes both sources and planned Skill intent; activation remains unverified until Runtime Discovery supplies evidence. Explicit Skill Lock and scoped consent still apply. This local planner is not a semantic model, does not activate Skills or mutate a native host Goal such as a Codex Goal, and grants no deployment or production authority.",
-  propose_support_consent: "Persist one concrete Phase-scoped support SKILL set for an explicit-locked plan before asking the user. The bundled local R0 runtime binds the route, scope, revisions, and material context.",
-  transition_support_consent: "Apply an approve or reject intent to a persisted support proposal. The bundled local R0 runtime preserves the bound route, rejects stale scope or revisions, and fails closed on conflicting replays.",
-  get_next_work: "For a validated Router-owned work graph with no Native Goal authority, return the next local item with authority_mode=router-local and host_goal_mutated=false. If status is decomposition-required and work_item is null, no executable item exists: do not invent work_item_id or phase_id, or call record_work_event/evaluate_gate for that boundary. Phased or Managed Goal local execution needs a matched user-owned Profile Skill Tree; load it with plan_work.routing_context and a trusted workspace root. Otherwise report the durable-work limitation and continue only advisory work within Host permissions. Native Goal scheduling requires verified-host-scheduler; unsafe branches fail closed.",
-  validate_route: "Validate a concrete route and any proposed support capability against current policy, consent, risk, and runtime evidence. This mutation requires verified-host snapshots and activation authority.",
-  record_work_event: "For a validated Router-owned work graph with no Native Goal authority, append only user-or-agent-reported-local progress and return host_transition_authorized=false. Native Goal work requires verified-event-store and activation-receipt-verifier. A missing graph requests local graph creation or replay; a corrupt graph returns a sanitized internal-error. All unavailable or unsafe branches fail closed.",
-  evaluate_gate: "For a validated Router-owned work graph with no Native Goal authority, evaluate only persisted local check IDs as a router-local advisory gate with host_transition_authorized=false. A local pass is not Skill activation, Native Goal completion, deployment, or production approval. Native Goal gates require verified-evidence-store and gate-authority; missing graphs request local creation or replay, while corrupt graphs return a sanitized internal-error. All unavailable or unsafe branches fail closed.",
-  get_router_status: "Read durable Router plan counts and native Goal status candidates without mutating the host Goal. This read is available from the bundled local R0 control plane.",
-  run_model_evaluation: "Run fresh attempts from a sealed case through a server-configured evaluation adapter. This quota-consuming operation requires configured-adapter authority and never accepts executable paths from model input.",
-  compare_evaluations: "Compare authorized baseline and candidate evaluation runs without fabricating unavailable metrics. This read requires configured evaluation evidence and remains review-required until attested.",
-  export_router_artifact: "Export a sanitized evaluation artifact from a validated comparison and optional trusted attestation. This operation requires configured-adapter evidence and cannot self-approve publication.",
+  sync_runtime_context: "Synchronize a verified Host capability snapshot before routing or resuming. Requires verified-host authority; fails closed in the bundled local runtime.",
+  plan_work: "Create or replay a durable Single, Phased, or Managed Goal plan by deterministic automatic classification, plus an optional deterministic Profile from user-owned configuration. Only objective is required; add phases when the work has distinct stages, so each stage can be executed and resumed. Returns the envelope, its sources, and planned Skill intent; activation remains unverified until Runtime Discovery supplies evidence. Explicit Skill Lock and consent still apply. Does not activate Skills, change a native Host Goal, or grant deployment or production authority.",
+  propose_support_consent: "Persist one concrete Phase-scoped support Skill set for an explicit-locked plan before asking the user. Binds route, scope, revisions, and context.",
+  transition_support_consent: "Apply the user's approve or reject decision to a persisted support proposal. Rejects stale scope, stale revisions, and conflicting replays.",
+  get_next_work: "Return the ready or in-progress item of a Router-owned work graph with the state_version and required_check_ids for the next call (authority_mode=router-local, host_goal_mutated=false). Call it first when resuming. On decomposition-required the plan has no phases yet: call plan_work again with phases, and do not invent a work_item_id. Native Goal scheduling requires verified-host-scheduler; unsafe branches fail closed.",
+  validate_route: "Validate a concrete route and proposed support against current policy, consent, risk, and runtime evidence. Requires verified-host snapshots and activation authority.",
+  record_work_event: "Append user-or-agent-reported-local progress to a Router-owned work graph (host_transition_authorized=false). Native Goal work requires verified-event-store and activation-receipt-verifier. A missing graph asks for local creation or replay; unsafe branches fail closed.",
+  evaluate_gate: "Evaluate a Phase gate of a Router-owned work graph from persisted local check IDs only (host_transition_authorized=false). A local pass is not Skill activation, Native Goal completion, deployment, or production approval. Native Goal gates require verified-evidence-store and gate-authority; unsafe branches fail closed.",
+  get_router_status: "Read durable Router plan counts and native Goal status candidates from the bundled local control plane. Never changes the Host Goal.",
+  run_model_evaluation: "Run fresh attempts of a sealed case through a server-configured adapter. Consumes quota, requires configured-adapter authority, and never accepts executable paths.",
+  compare_evaluations: "Compare authorized baseline and candidate runs without fabricating missing metrics. Requires configured evidence; stays review-required until attested.",
+  export_router_artifact: "Export a sanitized artifact from a validated comparison and optional trusted attestation. Requires configured-adapter evidence; cannot self-approve publication.",
 };
 
 const RUNTIME_REQUIREMENTS: Record<PublicToolName, RuntimeRequirement> = {
@@ -96,6 +96,29 @@ const READ_ONLY = new Set<PublicToolName>([
   "get_router_status",
   "compare_evaluations",
 ]);
+
+// The local planning loop. The other tools need opt-in Workflow Memory, a verified Host,
+// or a configured evaluation adapter, so a default local install cannot use them.
+const CORE_TOOL_NAMES = new Set<PublicToolName>([
+  "plan_work", "get_next_work", "record_work_event", "evaluate_gate", "get_router_status",
+  "propose_support_consent", "transition_support_consent",
+]);
+
+export const TOOLSET_ENVIRONMENT_VARIABLE = "WORKFLOW_SKILL_ROUTER_TOOLS";
+
+/**
+ * Advertises only tools this installation can use, because every definition costs context in
+ * every session. `all` advertises every public tool and `core` only the local planning loop.
+ */
+export function selectToolDefinitions(
+  toolset: string | undefined,
+  { memoryInUse = false }: { memoryInUse?: boolean } = {},
+) {
+  const mode = toolset?.trim().toLowerCase();
+  if (mode === "all") return TOOL_DEFINITIONS;
+  const memory = new Set<string>(memoryInUse && mode !== "core" ? MEMORY_TOOL_NAMES : []);
+  return TOOL_DEFINITIONS.filter(({ name }) => CORE_TOOL_NAMES.has(name) || memory.has(name));
+}
 
 export const TOOL_DEFINITIONS = PUBLIC_TOOL_NAMES.map((name) => ({
   name,

@@ -48,9 +48,13 @@ class McpSession:
     def close(self) -> None:
         if not self.process.stdin.closed:
             self.process.stdin.close()
-        if self.process.poll() is None:
+        try:
+            # A Host closes stdin to end the session; the server must then end by itself.
+            self.process.wait(timeout=20)
+        except subprocess.TimeoutExpired:
             self.process.kill()
-        self.process.wait(timeout=10)
+            self.process.wait(timeout=10)
+            raise
         for stream in (self.process.stdout, self.process.stderr):
             stream.close()
 

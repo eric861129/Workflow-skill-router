@@ -4,6 +4,93 @@ All notable changes to Workflow Skill Router are documented here.
 
 ## Unreleased
 
+## 2.2.0
+
+### Changed
+
+- Promoted reviewed, source-bound `2.2.0` metadata for trusted workflow
+  publication. The maintainer attestation records a fresh paired Behavior run on
+  the frozen source, two discarded earlier runs, and its limits.
+
+- The objective classifier is now `deterministic-objective-v3`. It extracts the
+  requested actions (English and Traditional Chinese), ignores nouns, negated
+  actions, and subordinate clauses, and separates long-running work from
+  requests that only describe a system with stages or dependencies. On 150
+  unseen AI-labelled objectives it matches the expected envelope in 82.7%,
+  against 44.0% for v2. Existing plans keep their recorded revision and
+  envelope on replay. Because automatic classification can now return a
+  different envelope for the same text, set `requested_work_mode` when you need
+  a fixed one. See `evaluation/v2/classifier/README.md`.
+- Routing Profile `objective_keywords` in Latin script now match whole words,
+  with common inflections, camelCase parts, and `open`/`web`/`micro` compounds.
+  `ui` no longer matches "build" and `api` no longer matches "rapid". Keywords
+  in Chinese and other scripts keep substring matching. A Profile that relied
+  on a fragment inside a longer word must now list that word.
+- **The MCP server lists seven tools by default instead of 20.** The eight
+  Memory tools appear once a personal Memory policy or Memory history exists.
+  The two verified-Host tools and three evaluation-adapter tools, which always
+  fail closed in the bundled runtime, need `WORKFLOW_SKILL_ROUTER_TOOLS=all`.
+  Default tool definitions shrink from 44.0 KB to 13.7 KB. Set `all` if a
+  client expects the complete list.
+- `context`, `idempotency_key`, `correlation_id`, null filters, and the plan
+  revision and evidence digest of `evaluate_gate` are optional. An omitted
+  session is derived from the workspace, and an exact retry of a command bound
+  to a state version replays. Values a caller sends are never changed, so
+  existing calls keep working. A `submit` must still state its `check_ids`.
+- `get_next_work` returns `state_version` and `required_check_ids`, and reports
+  `in-progress` for an item that was started and not finished. It used to
+  return `no-ready-work`, so interrupted work could not be found again.
+- The Codex and Claude Code `SKILL.md` files are about 40% smaller. They keep
+  the decisions a host needs every time and leave the complete rules to the
+  routing protocol reference. The `v2.1.x` model evidence does not cover the new
+  text; it must be collected again before a release.
+- On Windows the Plugin tries `py -3` before `python`, so a computer without
+  exactly Python 3.11 no longer spends a failed start and a version probe on
+  every session.
+- The bundled runtime loads only the modules a command needs, starts the bridge
+  without a separate Python version probe, and reuses one database connection.
+- `local_control.py` is split into planning, plan records, progress, consent,
+  and database modules.
+
+### Added
+
+- `plan_work` accepts `phases`, an ordered list of 2 to 12 phase IDs. Each one
+  becomes a work item, so staged work can be executed and resumed without a
+  Profile. It used to stop at `decomposition-required`. A matching Profile
+  takes precedence. These phases name no Skill unless the user named exactly
+  one, so `planned_skill_tree[].primary_skill_id` can be null. See ADR 0007.
+- `WORKFLOW_SKILL_ROUTER_TOOLS` chooses the listed tools: `core` for the seven
+  planning tools only, `all` for all 20.
+- `scripts/benchmark-runtime.py` measures start time, failed starts, tool
+  latency, and tool-definition size, optionally against a second runtime.
+- `scripts/score-classifier.py` and a 630-objective corpus score the classifier.
+- `scripts/measure-host-tokens.py` compares the tokens real Codex sessions use
+  with two Plugin versions. In five sessions per version that planned one
+  staged task, median input fell from 111,544 to 87,365 tokens and output from
+  587 to 500. See `evaluation/v2/host-tokens.md`.
+
+### Fixed
+
+- A temporary Windows process-start denial (`spawn EPERM`) no longer ends the
+  MCP server for the whole session, and neither does a bridge that answers too
+  late. The server keeps running, starts Python again on the next tool call, and
+  returns `bridge-unavailable` with a reason code if that fails. A bridge that
+  exits before its handshake is started once more.
+- The MCP server ends by itself as soon as the Host disconnects, after answering
+  the calls in progress. It used to keep running, with its database open, until
+  the Host stopped the process.
+- On Windows, the evaluation sets and checks evidence permissions through the
+  Windows API instead of starting PowerShell for every file. The rule is the same:
+  only the current user and SYSTEM have access. It is much faster and no longer
+  stops when the computer refuses to start PowerShell.
+- When the computer refuses to start the driver or the model CLI, the evaluation
+  waits up to about five minutes before it fails closed. A refused start has run
+  nothing, so no model turn is repeated.
+- `sync-skill.py` failed before copying anything; it works again.
+- The Plugin test builder used a fixed list of test files and silently skipped
+  new ones. It now reads the test directory.
+- Startup failures now print a public-safe reason code.
+
 ## 2.1.2
 
 ### Fixed

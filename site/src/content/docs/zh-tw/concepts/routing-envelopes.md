@@ -21,9 +21,20 @@ Managed Goal 的 Work Item 可以用 `single` 或 `phased` 作為內層 envelope
 2. 原生 Goal progress 或 steer 決定外層 `managed-goal` envelope。
 3. 對獨立請求或目前 Work Item，依序由 `requested_work_mode`、deterministic analyzer、deterministic Profile route 與 builtin fallback 選擇內層 envelope。
 
-結構分析器會記錄 `classifier_revision: deterministic-objective-v2`、`classification_source` 與 `classification_reason_codes`。它只分析階段、依賴與可續作性等有界結構訊號，不宣稱能理解所有工作的語意；分類也絕不授權 Skill、工具或 side effect。Semantic adapter 可以提出供審查的候選結果，但不能直接改寫已持久化的路由。
+結構分析器會記錄 `classifier_revision: deterministic-objective-v3`、`classification_source` 與 `classification_reason_codes`。它只分析階段、依賴與可續作性等有界結構訊號，不宣稱能理解所有工作的語意；分類也絕不授權 Skill、工具或 side effect。Semantic adapter 可以提出供審查的候選結果，但不能直接改寫已持久化的路由。
 
-目前 `deterministic-objective-v2` 增加「修復／修正」「釐清需求」「跨專案」「保留進度」等結構訊號，並排除否定的長期工作訊號。既有紀錄保留建立時的分類版本，重播不重新分類。
+`deterministic-objective-v3` 會找出你要求的動作，並排除名詞、被否定的動作與補述子句。`managed-goal` 需要兩種互相獨立的長期工作訊號，例如涉及多個儲存庫，而且要分次續作。「修正兩個服務互相等待造成的死結」描述的系統很複雜，但工作本身仍是 `single`。已發布的 `v2.1.x` 使用 `deterministic-objective-v2`。既有紀錄保留建立時的分類版本，重播不重新分類。
+
+固定規則仍可能判斷錯誤。如果你已經知道工作型態，請直接說明或設定 `requested_work_mode`；明確指定永遠優先。
+
+### 分階段計畫的階段從哪裡來
+
+Router 不會自己編造階段。從 v2.2.0 起，階段有兩個來源：
+
+- 符合條件的 [Profile](/Workflow-skill-router/zh-tw/concepts/personal-routing-profiles/)：它也會指定每個階段的 Skill，而且優先採用。
+- `plan_work` 的 `phases`，例如 `["design", "build", "verify"]`，由你的 agent 填寫。每個階段會成為一個工作項目，前一個通過 gate 後才開放下一個。
+
+兩者都沒有時，`get_next_work` 會回傳 `decomposition-required`，agent 再帶著 `phases` 重新規劃。
 
 <a id="example"></a>
 ## State、input 與 output 範例
@@ -34,7 +45,7 @@ Managed Goal 的 Work Item 可以用 `single` 或 `phased` 作為內層 envelope
   "decision": {
     "execution_kind": "routed-work",
     "envelope": "phased",
-    "classifier_revision": "deterministic-objective-v2",
+    "classifier_revision": "deterministic-objective-v3",
     "classification_source": "deterministic-analyzer",
     "classification_reason_codes": ["multiple-distinct-stages"]
   },
@@ -49,9 +60,9 @@ Managed Goal 的 Work Item 可以用 `single` 或 `phased` 作為內層 envelope
 
 `v2.0.2` 有 12 個工具：**4 always local-ready + 3 Router-owned conditional-local**、2 個 verified-Host-required，以及 3 個 configured-adapter-required。發布版已包含本機工作迴圈，但不包含後續的 Adaptive Workflow Memory。
 
-### v2.1.x 與開發中主分支（`development-main`）
+### v2.1.x、v2.2.0 與開發中主分支（`development-main`）
 
-`v2.1.0` 增加 8 個 Memory 工具，合計 20 個；Memory 預設關閉。下表描述 `v2.1.2` 與目前原始碼。
+`v2.1.0` 增加 8 個 Memory 工具，合計 20 個；Memory 預設關閉。下表描述 `v2.1.2`、`v2.2.0` 與目前原始碼。從 `v2.2.0` 起，server 只列出用得到的工具：預設為七個規劃工具；有個人 Memory policy 或 Memory 歷史時加上 Memory 工具；設定 `WORKFLOW_SKILL_ROUTER_TOOLS=all` 則列出全部 20 個。
 
 | Availability | Tools | 條件 |
 | --- | --- | --- |
@@ -73,7 +84,7 @@ Managed Goal 的 Work Item 可以用 `single` 或 `phased` 作為內層 envelope
 - 大型需求被迫塞進 `single` 時，會遺失 phase-specific capability 與 evidence checks。
 - 小型 copy edit 被塞進 `managed-goal` 時，會產生不必要的 state 與 consent overhead。
 - 跨 Phase 重用單一路由，會在工作改變後保留 stale capabilities。
-- 在 `v2.0.2`、`v2.1.0`、`v2.1.1`、`v2.1.2` 與開發中主分支中，Native Goal work 依各工具的 verified Host capability fail closed，且不修改原生 Codex Goal。
+- 在 `v2.0.2`、`v2.1.0`、`v2.1.1`、`v2.1.2`、`v2.2.0` 與開發中主分支中，Native Goal work 依各工具的 verified Host capability fail closed，且不修改原生 Codex Goal。
 - 缺少 Router-owned graph 時要求在本機建立或 replay，不會捏造 Host 路徑。
 - Graph 損毀時只回傳已清理的 `internal-error`，損毀細節留在內部 diagnostics。
 - Router-local gate 通過只代表 advisory gate，不會啟用 Skill、不會授權原生 Goal transition，也不會授予部署或正式環境權限。

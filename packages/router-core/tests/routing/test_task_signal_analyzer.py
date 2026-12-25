@@ -62,7 +62,7 @@ class TaskSignalAnalyzerTests(unittest.TestCase):
 
         self.assertEqual(1, analysis.signals.distinct_stages)
         self.assertEqual("low", analysis.confidence)
-        self.assertEqual("deterministic-objective-v2", analysis.classifier_revision)
+        self.assertEqual("deterministic-objective-v3", analysis.classifier_revision)
         self.assertEqual(("single-default",), analysis.reason_codes)
         self.assert_envelope(analysis, RoutingEnvelope.SINGLE)
 

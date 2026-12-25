@@ -7,8 +7,8 @@ from typing import Callable
 
 from workflow_skill_router.schemas.errors import SchemaRegistryError
 
-from .codecs import SCHEMA_VERSION
 from .models import (
+    SCHEMA_VERSION,
     AuthState,
     CapabilityKind,
     Compatibility,

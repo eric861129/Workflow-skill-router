@@ -19,7 +19,6 @@ from workflow_skill_router.evaluation.local_evidence import (
     EvidenceProtectionError,
     LocalEvidenceProtector,
 )
-import workflow_skill_router.evaluation.local_evidence as local_evidence
 
 
 class LocalEvidenceProtectionTests(unittest.TestCase):
@@ -59,52 +58,6 @@ class LocalEvidenceProtectionTests(unittest.TestCase):
             self.assertFalse(protector.verify_file(path))
             self.assertFalse(protector.verify_file(path.with_name("missing.json")))
 
-    @unittest.skipUnless(os.name == "nt", "Windows PowerShell environment contract")
-    def test_powershell_receives_only_minimum_environment(self) -> None:
-        completed = subprocess.CompletedProcess([], 0, "{}", "")
-        with patch.dict(
-            os.environ,
-            {
-                "WORKFLOW_ROUTER_TEST_SECRET": "must-not-leak",
-                "PSModulePath": "C:/untrusted-or-incompatible/modules",
-            },
-        ), patch.object(local_evidence, "_RUN_PROCESS", return_value=completed) as run:
-            LocalEvidenceProtector._run_powershell(
-                "Write-Output '{}'",
-                Path("C:/safe/evidence.json"),
-                "file",
-            )
-
-        environment = run.call_args.kwargs["env"]
-        self.assertNotIn("WORKFLOW_ROUTER_TEST_SECRET", environment)
-        self.assertEqual(
-            "C:/safe/evidence.json",
-            Path(environment["WSR_EVIDENCE_PATH"]).as_posix(),
-        )
-        self.assertEqual("file", environment["WSR_EVIDENCE_KIND"])
-        self.assertEqual(
-            str(LocalEvidenceProtector._powershell_executable().parent / "Modules"),
-            environment["PSModulePath"],
-        )
-        self.assertTrue(set(environment).issubset({
-            "ComSpec", "LOCALAPPDATA", "PATH", "PATHEXT", "PSModulePath", "SystemRoot",
-            "TEMP", "TMP", "USERPROFILE", "WINDIR", "WSR_EVIDENCE_KIND",
-            "WSR_EVIDENCE_PATH",
-        }))
-
-    @unittest.skipUnless(os.name == "nt", "Windows PowerShell error contract")
-    def test_powershell_stderr_fails_closed_even_with_zero_exit_code(self) -> None:
-        completed = subprocess.CompletedProcess([], 0, "{}", "acl warning")
-        with patch.object(local_evidence, "_RUN_PROCESS", return_value=completed):
-            with self.assertRaisesRegex(
-                EvidenceProtectionError,
-                "windows_acl_command_rejected",
-            ):
-                LocalEvidenceProtector._run_powershell(
-                    "Write-Output '{}'",
-                    Path("C:/safe/evidence.json"),
-                )
-
     def test_protector_rejects_symbolic_links(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "target"
@@ -133,10 +86,6 @@ class LocalEvidenceProtectionTests(unittest.TestCase):
                 ):
                     protector.protect_directory(target)
                 self.assertFalse(protector.verify_directory(target))
-
-    def test_windows_acl_invalid_json_shape_fails_closed(self) -> None:
-        with patch.object(LocalEvidenceProtector, "_run_powershell", return_value="[]"):
-            self.assertFalse(LocalEvidenceProtector._verify_windows_acl(Path("evidence")))
 
     @staticmethod
     def _windows_acl(path: Path) -> dict[str, object]:

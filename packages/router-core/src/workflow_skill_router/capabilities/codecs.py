@@ -9,6 +9,7 @@ from workflow_skill_router.schemas.artifacts import ArtifactEnvelope
 from workflow_skill_router.schemas.errors import SchemaRegistryError
 
 from .models import (
+    SCHEMA_VERSION,
     AuthState,
     Availability,
     AvailabilityResult,
@@ -30,7 +31,6 @@ from .models import (
 )
 
 
-SCHEMA_VERSION = "2.0.0-alpha.1"
 CAPABILITY_SCHEMA_ID = "workflow-skill-router/capability"
 CAPABILITY_SNAPSHOT_SCHEMA_ID = "workflow-skill-router/capability-snapshot"
 

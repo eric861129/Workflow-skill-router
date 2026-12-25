@@ -6,6 +6,9 @@ from enum import StrEnum
 from typing import Generic, TypeVar
 
 
+SCHEMA_VERSION = "2.0.0-alpha.1"
+
+
 class CapabilityKind(StrEnum):
     SKILL = "skill"
     MCP_TOOL = "mcp-tool"

@@ -3,7 +3,7 @@ title: Adaptive Workflow Memory
 description: 以選擇加入、本機優先的方式，將重複成功的路由經驗轉成可審查的知識。
 ---
 
-Adaptive Workflow Memory 會把重複且成功的路由結果整理成可審查的規則，但它始終是 **default-off**。安裝 Plugin 或看到二十個 MCP 工具，不代表系統已開始蒐集資料、建立 Optional Memory DB、修改 Profile 或傳送遙測。
+Adaptive Workflow Memory 會把重複且成功的路由結果整理成可審查的規則，但它始終是 **default-off**。安裝 Plugin 或看到 Memory 工具，不代表系統已開始蒐集資料、建立 Optional Memory DB、修改 Profile 或傳送遙測。`v2.2.0` 要在你加入個人 Memory policy 並重新啟動 session 後，才會列出八個 Memory 工具。
 
 ## 四種自主程度
 

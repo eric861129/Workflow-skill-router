@@ -5,8 +5,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GA_VERSION = "2.1.2"
-PREVIOUS_PUBLISHED_VERSION = "2.1.1"
+GA_VERSION = "2.2.0"
+PREVIOUS_PUBLISHED_VERSION = "2.1.2"
 
 
 class V2ReleaseCandidateTests(unittest.TestCase):
@@ -104,7 +104,7 @@ class V2ReleaseCandidateTests(unittest.TestCase):
             / "src"
             / "workflow_skill_router"
             / "capabilities"
-            / "codecs.py"
+            / "models.py"
         ).read_text(encoding="utf-8")
         self.assertIn('SCHEMA_VERSION = "2.0.0-alpha.1"', codecs)
 

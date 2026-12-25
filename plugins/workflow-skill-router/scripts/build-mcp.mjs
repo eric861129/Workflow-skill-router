@@ -19,24 +19,13 @@ const sdkServerIndex = path.join(
 const cfWorkerProvider = path.join(root, "mcp", "src", "cfworker-json-schema-provider.ts");
 if (outputIndex !== -1 && !explicitOutput) throw new Error("--output requires a path");
 if (tests && explicitOutput) throw new Error("--output cannot be combined with --tests");
-const testSources = [
-  ["bundled-runtime", "ts"],
-  ["memory-runtime", "ts"],
-  ["core-client", "ts"],
-  ["host", "ts"],
-  ["python-discovery", "ts"],
-  ["runtime-readiness", "ts"],
-  ["runtime-output-validation", "ts"],
-  ["startup-diagnostics", "ts"],
-  ["state-path", "ts"],
-  ["tool-metadata", "ts"],
-  ["tool-output", "ts"],
-  ["tool-surface", "ts"],
-  ["workspace-roots", "ts"],
-  ["workspace-roots.property", "js"],
-];
+// Read from disk so a new test file can never be skipped silently.
+const testDirectory = path.join(root, "mcp", "test");
+const testSources = tests
+  ? fs.readdirSync(testDirectory).filter((name) => /\.test\.(ts|js)$/.test(name)).sort()
+  : [];
 const entries = tests
-  ? testSources.map(([name, extension]) => ({ in: path.join(root, "mcp", "test", `${name}.test.${extension}`), out: path.join(root, ".test-build", `${name}.test.mjs`) }))
+  ? testSources.map((name) => ({ in: path.join(testDirectory, name), out: path.join(root, ".test-build", name.replace(/\.(ts|js)$/, ".mjs")) }))
   : [{ in: path.join(root, "mcp", "src", "server.ts"), out: explicitOutput ? path.resolve(explicitOutput) : path.join(root, "mcp", "server.bundle.mjs") }];
 for (const entry of entries) {
   fs.mkdirSync(path.dirname(entry.out), { recursive: true });
@@ -49,7 +38,7 @@ for (const entry of entries) {
     bundle: true,
     // SDK Client transport uses cross-spawn; keep that test-only dependency
     // in its native Node module format instead of bundling CommonJS into ESM.
-    external: entry.in.endsWith("memory-runtime.test.ts") ? ["@modelcontextprotocol/sdk/*"] : [],
+    external: tests && fs.readFileSync(entry.in, "utf8").includes("@modelcontextprotocol/sdk/client/") ? ["@modelcontextprotocol/sdk/*"] : [],
     sourcemap: false,
     logLevel: "warning",
     plugins: [{

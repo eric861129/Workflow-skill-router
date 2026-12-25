@@ -378,6 +378,29 @@ class CodexCliDriverTests(unittest.TestCase):
             next((self.root / "attempts").rglob("failure.json"))
         ))
 
+    def test_refused_cli_start_waits_and_runs_the_turn_once(self):
+        context = self.start()
+        request = {
+            "type": "execute_turn", "context_id": context["context_id"],
+            "attempt_nonce": "nonce-1", "turn_index": 0,
+            "prompt": "Route", "allowed_tools": [],
+        }
+        codex_starts = []
+
+        def run(command, *args, **kwargs):
+            codex_starts.append(command)
+            if len(codex_starts) < 3:
+                raise PermissionError(13, "refused")
+            return completed()
+
+        adapter = sys.modules["workflow_skill_router.evaluation.subprocess_adapter"]
+        with patch.object(adapter, "_SLEEP") as sleep, patch.object(DRIVER_MODULE.subprocess, "run", side_effect=run):
+            response = self.driver.handle(request)
+        self.assertIn("route", response)
+        self.assertEqual((3, 2), (len(codex_starts), sleep.call_count))
+        transcript = self.root / "attempts" / context["context_id"] / "transcript.json"
+        self.assertEqual(1, len(json.loads(transcript.read_text(encoding="utf-8"))["turns"]))
+
     def test_auth_copy_failure_fails_closed_without_leaving_a_partial_secret(self):
         context = self.start()
         request = {

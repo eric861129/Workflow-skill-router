@@ -22,7 +22,7 @@ const supportConsent = z.object({
 }).strict();
 const plannedSkillPhase = z.object({
   phase_id: z.string(),
-  primary_skill_id: z.string(),
+  primary_skill_id: z.string().nullable(),
   support_skill_ids: z.array(z.string()).max(3),
   exit_gate: z.string(),
 }).strict();
@@ -209,6 +209,10 @@ export const TOOL_OUTPUT_SCHEMAS = {
   transition_support_consent: supportConsent,
   get_next_work: z.object({
     ...nextWorkFields,
+    state_version: z.number().int().nonnegative().nullable().optional().describe(
+      "Pass as expected_state_version in the next call for this item.",
+    ),
+    required_check_ids: z.array(z.string()).optional().describe("Checks this item's exit gate needs."),
     authority_mode: z.enum(["router-local", "verified-host"]),
     host_goal_mutated: z.boolean(),
   }).strict().superRefine((value, context) => {

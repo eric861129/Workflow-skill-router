@@ -26948,14 +26948,14 @@ var Protocol = class {
     const handler = this._requestHandlers.get(request.method) ?? this.fallbackRequestHandler;
     const capturedTransport = this._transport;
     const relatedTaskId = request.params?._meta?.[RELATED_TASK_META_KEY]?.taskId;
-    const sessionId = capturedTransport?.sessionId;
+    const sessionId2 = capturedTransport?.sessionId;
     const store = this._taskStore;
     let relatedTaskFound = true;
     let relatedTaskLookup;
-    if (relatedTaskId && store && this._taskMessageQueue && sessionId !== void 0) {
+    if (relatedTaskId && store && this._taskMessageQueue && sessionId2 !== void 0) {
       relatedTaskFound = false;
       relatedTaskLookup = (async () => {
-        if (!await store.getTask(relatedTaskId, sessionId)) {
+        if (!await store.getTask(relatedTaskId, sessionId2)) {
           throw new McpError(ErrorCode.InvalidParams, `Task not found: ${relatedTaskId}`);
         }
         relatedTaskFound = true;
@@ -26972,7 +26972,7 @@ var Protocol = class {
       };
       if (relatedTaskId && relatedTaskLookup) {
         const queuedError = { type: "error", message: errorResponse, timestamp: Date.now() };
-        relatedTaskLookup.then(() => this._enqueueTaskMessage(relatedTaskId, queuedError, sessionId), () => capturedTransport?.send(errorResponse)).catch((error62) => this._onerror(new Error(`Failed to send an error response: ${error62}`)));
+        relatedTaskLookup.then(() => this._enqueueTaskMessage(relatedTaskId, queuedError, sessionId2), () => capturedTransport?.send(errorResponse)).catch((error62) => this._onerror(new Error(`Failed to send an error response: ${error62}`)));
       } else if (relatedTaskId && this._taskMessageQueue) {
         this._enqueueTaskMessage(relatedTaskId, {
           type: "error",
@@ -27537,21 +27537,21 @@ var Protocol = class {
    * the error appropriately (e.g., by failing the task, logging, etc.). The Protocol layer
    * simply propagates the error.
    */
-  async _enqueueTaskMessage(taskId, message, sessionId) {
+  async _enqueueTaskMessage(taskId, message, sessionId2) {
     if (!this._taskStore || !this._taskMessageQueue) {
       throw new Error("Cannot enqueue task message: taskStore and taskMessageQueue are not configured");
     }
     const maxQueueSize = this._options?.maxTaskQueueSize;
-    await this._taskMessageQueue.enqueue(taskId, message, sessionId ?? this._transport?.sessionId, maxQueueSize);
+    await this._taskMessageQueue.enqueue(taskId, message, sessionId2 ?? this._transport?.sessionId, maxQueueSize);
   }
   /**
    * Clears the message queue for a task and rejects any pending request resolvers.
    * @param taskId The task ID whose queue should be cleared
    * @param sessionId Optional session ID for binding the operation to a specific session
    */
-  async _clearTaskQueue(taskId, sessionId) {
+  async _clearTaskQueue(taskId, sessionId2) {
     if (this._taskMessageQueue) {
-      const messages = await this._taskMessageQueue.dequeueAll(taskId, sessionId);
+      const messages = await this._taskMessageQueue.dequeueAll(taskId, sessionId2);
       for (const message of messages) {
         if (message.type === "request" && isJSONRPCRequest(message.message)) {
           const requestId = message.message.id;
@@ -27574,10 +27574,10 @@ var Protocol = class {
    * @param sessionId Session of the request that waits, passed to the task store
    * @returns Promise that resolves when an update occurs or rejects if aborted
    */
-  async _waitForTaskUpdate(taskId, signal, sessionId) {
+  async _waitForTaskUpdate(taskId, signal, sessionId2) {
     let interval = this._options?.defaultTaskPollInterval ?? 1e3;
     try {
-      const task = await this._taskStore?.getTask(taskId, sessionId);
+      const task = await this._taskStore?.getTask(taskId, sessionId2);
       if (task?.pollInterval) {
         interval = task.pollInterval;
       }
@@ -27595,7 +27595,7 @@ var Protocol = class {
       }, { once: true });
     });
   }
-  requestTaskStore(request, sessionId) {
+  requestTaskStore(request, sessionId2) {
     const taskStore = this._taskStore;
     if (!taskStore) {
       throw new Error("No task store configured");
@@ -27608,18 +27608,18 @@ var Protocol = class {
         return await taskStore.createTask(taskParams, request.id, {
           method: request.method,
           params: request.params
-        }, sessionId);
+        }, sessionId2);
       },
       getTask: async (taskId) => {
-        const task = await taskStore.getTask(taskId, sessionId);
+        const task = await taskStore.getTask(taskId, sessionId2);
         if (!task) {
           throw new McpError(ErrorCode.InvalidParams, "Failed to retrieve task: Task not found");
         }
         return task;
       },
       storeTaskResult: async (taskId, status, result) => {
-        await taskStore.storeTaskResult(taskId, status, result, sessionId);
-        const task = await taskStore.getTask(taskId, sessionId);
+        await taskStore.storeTaskResult(taskId, status, result, sessionId2);
+        const task = await taskStore.getTask(taskId, sessionId2);
         if (task) {
           const notification = TaskStatusNotificationSchema.parse({
             method: "notifications/tasks/status",
@@ -27632,18 +27632,18 @@ var Protocol = class {
         }
       },
       getTaskResult: (taskId) => {
-        return taskStore.getTaskResult(taskId, sessionId);
+        return taskStore.getTaskResult(taskId, sessionId2);
       },
       updateTaskStatus: async (taskId, status, statusMessage) => {
-        const task = await taskStore.getTask(taskId, sessionId);
+        const task = await taskStore.getTask(taskId, sessionId2);
         if (!task) {
           throw new McpError(ErrorCode.InvalidParams, `Task "${taskId}" not found - it may have been cleaned up`);
         }
         if (isTerminal(task.status)) {
           throw new McpError(ErrorCode.InvalidParams, `Cannot update task "${taskId}" from terminal status "${task.status}" to "${status}". Terminal states (completed, failed, cancelled) cannot transition to other states.`);
         }
-        await taskStore.updateTaskStatus(taskId, status, statusMessage, sessionId);
-        const updatedTask = await taskStore.getTask(taskId, sessionId);
+        await taskStore.updateTaskStatus(taskId, status, statusMessage, sessionId2);
+        const updatedTask = await taskStore.getTask(taskId, sessionId2);
         if (updatedTask) {
           const notification = TaskStatusNotificationSchema.parse({
             method: "notifications/tasks/status",
@@ -27656,7 +27656,7 @@ var Protocol = class {
         }
       },
       listTasks: (cursor) => {
-        return taskStore.listTasks(cursor, sessionId);
+        return taskStore.listTasks(cursor, sessionId2);
       }
     };
   }
@@ -29052,8 +29052,8 @@ var Server = class extends Protocol {
     this._serverInfo = _serverInfo;
     this._loggingLevels = /* @__PURE__ */ new Map();
     this.LOG_LEVEL_SEVERITY = new Map(LoggingLevelSchema.options.map((level, index) => [level, index]));
-    this.isMessageIgnored = (level, sessionId) => {
-      const currentLevel = this._loggingLevels.get(sessionId);
+    this.isMessageIgnored = (level, sessionId2) => {
+      const currentLevel = this._loggingLevels.get(sessionId2);
       return currentLevel ? this.LOG_LEVEL_SEVERITY.get(level) < this.LOG_LEVEL_SEVERITY.get(currentLevel) : false;
     };
     this._capabilities = options?.capabilities ?? {};
@@ -29387,9 +29387,9 @@ var Server = class extends Protocol {
    * @param params
    * @param sessionId optional for stateless and backward compatibility
    */
-  async sendLoggingMessage(params, sessionId) {
+  async sendLoggingMessage(params, sessionId2) {
     if (this._capabilities.logging) {
-      if (!this.isMessageIgnored(params.level, sessionId)) {
+      if (!this.isMessageIgnored(params.level, sessionId2)) {
         return this.notification({ method: "notifications/message", params });
       }
     }
@@ -30237,8 +30237,8 @@ var McpServer = class {
    * @param params
    * @param sessionId optional for stateless and backward compatibility
    */
-  async sendLoggingMessage(params, sessionId) {
-    return this.server.sendLoggingMessage(params, sessionId);
+  async sendLoggingMessage(params, sessionId2) {
+    return this.server.sendLoggingMessage(params, sessionId2);
   }
   /**
    * Sends a resource list changed event to the client, if connected.
@@ -30449,6 +30449,7 @@ var StdioServerTransport = class {
 };
 
 // mcp/src/server.ts
+import os2 from "node:os";
 import path4 from "node:path";
 
 // mcp/src/core-client.ts
@@ -30464,9 +30465,36 @@ var PythonDiscoveryError = class extends Error {
   }
 };
 function candidates(platform) {
-  return platform === "win32" ? [{ command: "py", prefixArgs: ["-3.11"] }, { command: "python", prefixArgs: [] }] : [{ command: "python3", prefixArgs: [] }, { command: "python", prefixArgs: [] }];
+  return platform === "win32" ? [
+    { command: "py", prefixArgs: ["-3"] },
+    { command: "python", prefixArgs: [] },
+    { command: "py", prefixArgs: ["-3.11"] }
+  ] : [{ command: "python3", prefixArgs: [] }, { command: "python", prefixArgs: [] }];
+}
+var TRANSIENT_SPAWN_CODES = /* @__PURE__ */ new Set(["EACCES", "EAGAIN", "EBUSY", "EPERM"]);
+var SPAWN_RETRY_DELAYS_MS = [60, 180, 400, 800];
+function isTransientSpawnError(error62) {
+  const { code, syscall } = error62 ?? {};
+  return TRANSIENT_SPAWN_CODES.has(code ?? "") && Boolean(syscall?.startsWith("spawn"));
+}
+function isRecoverableStartError(error62) {
+  return isTransientSpawnError(error62) || error62 instanceof Error && error62.message === "bridge-startup-timeout";
+}
+async function retryTransientSpawn(operation, delays = SPAWN_RETRY_DELAYS_MS) {
+  for (const delay of delays) {
+    try {
+      return await operation();
+    } catch (error62) {
+      if (!isTransientSpawnError(error62)) throw error62;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+  return await operation();
 }
 async function defaultProbe(candidate2) {
+  return await retryTransientSpawn(() => probeVersion(candidate2));
+}
+async function probeVersion(candidate2) {
   return await new Promise((resolve, reject) => {
     const child = spawn(
       candidate2.command,
@@ -30494,28 +30522,44 @@ async function defaultProbe(candidate2) {
     });
   });
 }
-async function discoverPython(platform, probe = defaultProbe, override = process.env.WORKFLOW_SKILL_ROUTER_PYTHON) {
+async function startWithPython(platform, start, { probe = defaultProbe, override = process.env.WORKFLOW_SKILL_ROUTER_PYTHON } = {}) {
   const choices = override ? [{ command: override, prefixArgs: [] }] : candidates(platform);
   let confirmedUnsupported = false;
   let lastFailure;
+  let denied;
   for (const choice of choices) {
     try {
-      const [major, minor] = (await probe(choice)).split(".").map(Number);
-      if (!Number.isInteger(major) || !Number.isInteger(minor)) {
-        lastFailure = new Error("python-version-probe-invalid");
+      return await start(choice);
+    } catch (startFailure) {
+      if (isTransientSpawnError(startFailure)) {
+        denied = startFailure;
         continue;
       }
-      if (major > 3 || major === 3 && minor >= 11) return choice;
-      confirmedUnsupported = true;
-    } catch (error62) {
-      lastFailure = error62 instanceof Error ? error62 : new Error("python-probe-failed");
+      let version3;
+      try {
+        version3 = await probe(choice);
+      } catch (error62) {
+        lastFailure = error62 instanceof Error ? error62 : new Error("python-probe-failed");
+        continue;
+      }
+      const [major, minor] = version3.split(".").map(Number);
+      if (!Number.isInteger(major) || !Number.isInteger(minor)) {
+        lastFailure = new Error("python-version-probe-invalid");
+      } else if (major > 3 || major === 3 && minor >= 11) {
+        if (startFailure instanceof Error && startFailure.message === "bridge-startup-timeout") throw startFailure;
+        return await start(choice);
+      } else {
+        confirmedUnsupported = true;
+      }
     }
   }
+  if (denied) throw denied;
   if (confirmedUnsupported) throw new PythonDiscoveryError();
   throw lastFailure ?? new Error("python-probe-failed");
 }
 
 // mcp/src/state-path.ts
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -30525,6 +30569,9 @@ function defaultDataDir(platform, env, home) {
   if (platform === "win32") return paths.join(env.LOCALAPPDATA ?? paths.join(home, "AppData", "Local"), "Codex", "workflow-skill-router");
   if (platform === "darwin") return paths.join(home, "Library", "Application Support", "Codex", "workflow-skill-router");
   return paths.join(env.XDG_STATE_HOME ?? paths.join(home, ".local", "state"), "codex", "workflow-skill-router");
+}
+function isMemoryInUse(dataDirectory) {
+  return ["json", "yaml", "yml"].some((extension) => existsSync(path.join(dataDirectory, "config", `workflow-memory.${extension}`))) || existsSync(path.join(dataDirectory, "memory", "workflow-memory.sqlite3"));
 }
 async function resolveState(platform, pluginRoot, env = process.env, home = os.homedir()) {
   const directory = defaultDataDir(platform, env, home);
@@ -30537,6 +30584,7 @@ async function resolveState(platform, pluginRoot, env = process.env, home = os.h
 // mcp/src/core-client.ts
 var DEFAULT_MAX_QUEUED_WRITES = 64;
 var STARTUP_HANDSHAKE_TIMEOUT_MS = 5e3;
+var LATER_HANDSHAKE_TIMEOUT_MS = 15e3;
 var STARTUP_HANDSHAKE_TOOL = "__workflow_skill_router_bridge_ready__";
 var CoreBridgeError = class extends Error {
   constructor(code, details) {
@@ -30559,6 +30607,9 @@ var CoreClient = class {
   options;
   child;
   startPromise;
+  closeRequested = false;
+  handshakeTimeout = STARTUP_HANDSHAKE_TIMEOUT_MS;
+  failedStart;
   generation = 0;
   sequence = 0;
   pending = /* @__PURE__ */ new Map();
@@ -30566,17 +30617,36 @@ var CoreClient = class {
   startupHandshake;
   buffer = "";
   async start() {
-    if (this.child) return;
     if (this.startPromise) return await this.startPromise;
+    if (this.child) return;
+    this.closeRequested = false;
     this.startPromise = this.startBridge();
     try {
       await this.startPromise;
     } finally {
       this.startPromise = void 0;
+      this.handshakeTimeout = LATER_HANDSHAKE_TIMEOUT_MS;
     }
   }
   async startBridge() {
-    const child = this.bridgeSpawner ? await this.bridgeSpawner() : await this.spawnBridge();
+    if (this.bridgeSpawner) return await this.launchBridge(this.bridgeSpawner);
+    const state = await resolveState(process.platform, this.pluginRoot);
+    try {
+      await startWithPython(process.platform, (python) => retryTransientSpawn(async () => {
+        if (this.closeRequested) throw new Error("bridge-closed");
+        await this.launchBridge(() => this.spawnBridge(python, state.database));
+      }));
+    } catch (error62) {
+      if (this.failedStart?.error === error62) {
+        for (const chunk of this.failedStart.output) process.stderr.write(chunk);
+      }
+      throw error62;
+    } finally {
+      this.failedStart = void 0;
+    }
+  }
+  async launchBridge(spawner) {
+    const child = await spawner();
     this.generation += 1;
     const generation = this.generation;
     this.child = child;
@@ -30590,8 +30660,11 @@ var CoreClient = class {
     };
     child.stdout.setEncoding("utf8");
     child.stdout.on("data", (chunk) => this.onData(child, generation, chunk));
+    let ready = false;
+    const output2 = [];
     child.stderr.on("data", (chunk) => {
-      if (this.isActiveBridge(child, generation)) process.stderr.write(chunk);
+      if (!ready) output2.push(chunk);
+      else if (this.isActiveBridge(child, generation)) process.stderr.write(chunk);
     });
     let resolveStartup;
     let rejectStartup;
@@ -30615,7 +30688,14 @@ var CoreClient = class {
       const error62 = new Error("bridge-restarted");
       if (this.isActiveBridge(child, generation)) this.failGeneration(error62, false);
     });
-    await startup;
+    try {
+      await startup;
+    } catch (error62) {
+      this.failedStart = { error: error62, output: output2 };
+      throw error62;
+    }
+    ready = true;
+    for (const chunk of output2) process.stderr.write(chunk);
   }
   beginStartupHandshake(child, generation) {
     const handshake = this.startupHandshake;
@@ -30626,7 +30706,7 @@ var CoreClient = class {
       if (this.isActiveBridge(child, generation)) {
         this.failGeneration(new Error("bridge-startup-timeout"), true);
       }
-    }, STARTUP_HANDSHAKE_TIMEOUT_MS);
+    }, this.handshakeTimeout);
     try {
       child.stdin.write(JSON.stringify({
         request_id: requestId,
@@ -30637,13 +30717,11 @@ var CoreClient = class {
       this.failGeneration(error62 instanceof Error ? error62 : new Error("bridge-write-failed"), true);
     }
   }
-  async spawnBridge() {
-    const python = await discoverPython(process.platform);
-    const state = await resolveState(process.platform, this.pluginRoot);
+  spawnBridge(python, database) {
     const pyz = path2.join(this.pluginRoot, "runtime", "workflow_skill_router.pyz");
     return spawn2(
       python.command,
-      [...python.prefixArgs, pyz, "serve-jsonl", "--database", state.database],
+      [...python.prefixArgs, pyz, "serve-jsonl", "--database", database],
       {
         cwd: this.pluginRoot,
         env: {
@@ -30817,6 +30895,7 @@ var CoreClient = class {
     });
   }
   async close() {
+    this.closeRequested = true;
     this.failGeneration(new Error("bridge-closed"), true);
   }
 };
@@ -30839,13 +30918,87 @@ function resolveHost(env = process.env) {
   throw new HostConfigurationError(raw);
 }
 
+// mcp/src/request-defaults.ts
+import { createHash, randomUUID } from "node:crypto";
+var sha256 = (value) => createHash("sha256").update(value, "utf8").digest("hex");
+var canonical = (value) => {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const entries = Object.entries(value).filter(([, item]) => item !== void 0);
+    return `{${entries.sort(([left], [right]) => left < right ? -1 : 1).map(([key2, item]) => `${JSON.stringify(key2)}:${canonical(item)}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+};
+function workspaceSessionId(trustedRoots, cwd = process.cwd()) {
+  return `workspace-${sha256(trustedRoots.length > 0 ? trustedRoots.join("\n") : cwd).slice(0, 16)}`;
+}
+function applyRequestDefaults(name, arguments_, accepts, sessionId2, newId = randomUUID) {
+  const result = { ...arguments_ };
+  result.context = {
+    session_id: sessionId2,
+    actor: "local-user",
+    runtime_policy_snapshot_id: "host-default",
+    ...arguments_.context
+  };
+  if (name === "propose_support_consent" || name === "transition_support_consent") {
+    const prefix = name === "propose_support_consent" ? "" : "current_";
+    result[`${prefix}scope_anchor_id`] ??= result[`${prefix}phase_id`];
+    result[`${prefix}context_fingerprint`] ??= `sha256:${sha256(
+      `${result[`${prefix}phase_id`]}\0${result[`${prefix}scope_anchor_id`]}`
+    )}`;
+  }
+  const observation = arguments_.observation;
+  if (name === "record_work_event" && observation !== null && typeof observation === "object" && "transition" in observation) {
+    result.observation = { check_ids: [], ...observation };
+  }
+  if (accepts.has("idempotency_key") && result.idempotency_key === void 0) {
+    result.idempotency_key = accepts.has("expected_state_version") && name !== "plan_work" ? `auto-${sha256(canonical({ name, ...result, correlation_id: void 0 })).slice(0, 40)}` : `auto-${newId()}`;
+  }
+  if (accepts.has("correlation_id")) result.correlation_id ??= result.idempotency_key;
+  return result;
+}
+
 // mcp/src/startup-diagnostics.ts
 var PYTHON_STARTUP_FAILURE = "Workflow Skill Router\uFF1APython runtime \u4E0D\u53EF\u7528\uFF1BMCP server \u7121\u6CD5\u555F\u52D5\u3002\u8ACB\u6539\u7528\u7368\u7ACB\u5B89\u88DD\u7684 Skill-only \u6A21\u5F0F\u3002\n";
 var HOST_STARTUP_FAILURE = "Workflow Skill Router\uFF1AWORKFLOW_SKILL_ROUTER_HOST \u4E0D\u53D7\u652F\u63F4\uFF1BMCP server \u7121\u6CD5\u555F\u52D5\u3002\u8ACB\u8A2D\u5B9A\u70BA codex \u6216 claude-code\uFF0C\u6216\u79FB\u9664\u9019\u500B\u8B8A\u6578\u3002\n";
 var GENERIC_STARTUP_FAILURE = "Workflow Skill Router\uFF1AMCP \u555F\u52D5\u5931\u6557\u3002\u8ACB\u78BA\u8A8D\u672C\u6A5F\u72C0\u614B\u76EE\u9304\u3001\u6A94\u6848\u7CFB\u7D71\u6B0A\u9650\u8207 Plugin \u5B89\u88DD\u8A2D\u5B9A\u5F8C\u518D\u8A66\u3002\n";
+var PUBLIC_REASONS = /* @__PURE__ */ new Set([
+  "bridge-closed",
+  "bridge-protocol-error",
+  "bridge-readiness-failed",
+  "bridge-restarted",
+  "bridge-startup-timeout",
+  "python-probe-failed",
+  "python-probe-timeout",
+  "python-version-probe-invalid",
+  "state-path-inside-plugin"
+]);
+function startupReasonCode(error62) {
+  if (error62 instanceof HostConfigurationError) return "host-unsupported";
+  if (error62 instanceof PythonDiscoveryError) return "python-3.11-unavailable";
+  if (!(error62 instanceof Error)) return "unclassified";
+  const { code, syscall } = error62;
+  if (code && /^E[A-Z]{2,15}$/.test(code)) {
+    return `${syscall?.startsWith("spawn") ? "spawn" : "filesystem"}-${code.toLowerCase()}`;
+  }
+  return PUBLIC_REASONS.has(error62.message) ? error62.message : "unclassified";
+}
+var BRIDGE_UNAVAILABLE = "bridge-unavailable";
+function startupPostponedMessage(error62) {
+  return `Workflow Skill Router: Python was refused by the operating system or did not answer in time. The next tool call tries again. Reason code: ${startupReasonCode(error62)}
+`;
+}
+function bridgeUnavailableDetails(error62) {
+  return {
+    code: BRIDGE_UNAVAILABLE,
+    reason_code: startupReasonCode(error62),
+    fallback_action: "Retry once. If it fails again, report skill-only-fallback and continue without durable state."
+  };
+}
 function startupFailureMessage(error62) {
-  if (error62 instanceof HostConfigurationError) return HOST_STARTUP_FAILURE;
-  return error62 instanceof PythonDiscoveryError ? PYTHON_STARTUP_FAILURE : GENERIC_STARTUP_FAILURE;
+  const message = error62 instanceof HostConfigurationError ? HOST_STARTUP_FAILURE : error62 instanceof PythonDiscoveryError ? PYTHON_STARTUP_FAILURE : GENERIC_STARTUP_FAILURE;
+  return `${message}Workflow Skill Router: MCP server could not start. Reason code: ${startupReasonCode(error62)}
+`;
 }
 
 // mcp/src/routing-profile-contract.json
@@ -30989,17 +31142,17 @@ var feedbackReason = external_exports.enum(["user-accepted", "user-rejected", "u
 var dimension = external_exports.enum(["work-mode", "phase-order", "primary-skill", "support-skill", "exit-gate", "matcher", "target"]);
 var purgeScope = external_exports.enum(["history-only", "analytics-only", "candidates-only", "revisions-only", "managed-profiles-only", "all-memory-data"]);
 var context = external_exports.object({
-  session_id: key.max(128),
-  actor: key.max(128),
-  runtime_policy_snapshot_id: key.max(128)
-}).strict().describe("Session/actor correlation context; these identifiers do not grant Host write authority.");
+  session_id: key.max(128).optional(),
+  actor: key.max(128).optional(),
+  runtime_policy_snapshot_id: key.max(128).optional()
+}).strict().optional().describe("Omit to use this workspace's session. Grants no Host write authority.");
 var control = {
   context,
-  workspace_root: external_exports.string().min(1).max(4096).refine((value) => !value.includes("\0")).nullable().describe("Optional Workspace root bound to MCP Client or operator-advertised roots before Core access; never a target filename.")
+  workspace_root: external_exports.string().min(1).max(4096).refine((value) => !value.includes("\0")).nullable().default(null).describe("Authorized Workspace root, or null; never a target filename.")
 };
 var mutation = {
-  idempotency_key: key.describe("Stable key for replaying the identical bounded intent."),
-  correlation_id: key.describe("Public-safe correlation identity. A changed identity is not the same replay.")
+  idempotency_key: key.optional().describe("Optional replay key."),
+  correlation_id: key.optional()
 };
 var version2 = external_exports.number().int().min(1).max(2147483647);
 var correctionDimensions = external_exports.array(dimension).max(7).refine((values) => new Set(values).size === values.length, "Correction dimensions must be unique.");
@@ -31057,7 +31210,7 @@ var MEMORY_INPUT_SCHEMAS = {
     scope: purgeScope,
     expected_summary_digest: digest,
     include_managed_profiles: external_exports.boolean(),
-    confirmed: external_exports.literal(true).describe("Explicit confirmation of the destructive scope. Never inferred from Memory mode.")
+    confirmed: external_exports.literal(true).describe("The user's explicit confirmation of this deletion; never inferred.")
   }).strict()
 };
 var MEMORY_INPUT_SHAPES = {
@@ -31324,15 +31477,15 @@ var MEMORY_OUTPUT_SCHEMAS = {
 
 // mcp/src/tool-schemas.ts
 var context2 = external_exports.object({
-  session_id: external_exports.string().min(1).describe("Stable session identifier used to isolate Router state and idempotency."),
-  actor: external_exports.string().min(1).describe("Verified user or host actor responsible for this request."),
-  runtime_policy_snapshot_id: external_exports.string().min(1).describe("Host policy snapshot governing authority and runtime behavior.")
-}).strict().describe("Authority context supplied by the host runtime, such as Codex or Claude Code.");
+  session_id: external_exports.string().min(1).optional(),
+  actor: external_exports.string().min(1).optional(),
+  runtime_policy_snapshot_id: external_exports.string().min(1).optional()
+}).strict().optional().describe("Omit to use this workspace's session; if set, reuse it in every call for the plan.");
 var mutation2 = {
   context: context2,
-  expected_state_version: external_exports.number().int().nonnegative().describe("Expected aggregate state version for compare-and-swap protection."),
-  idempotency_key: external_exports.string().min(1).describe("Caller-stable key that safely replays the same semantic command."),
-  correlation_id: external_exports.string().min(1).describe("Public-safe correlation identifier for tracing one command flow.")
+  expected_state_version: external_exports.number().int().nonnegative().describe("state_version from the last result."),
+  idempotency_key: external_exports.string().min(1).optional().describe("Optional replay key."),
+  correlation_id: external_exports.string().min(1).optional()
 };
 var sha256Fingerprint = external_exports.string().regex(
   /^sha256:[0-9a-f]{64}$/,
@@ -31343,49 +31496,54 @@ var workObservation = external_exports.union([
   external_exports.object({
     work_item_id: external_exports.string(),
     transition: external_exports.enum(["start", "submit", "pause", "resume", "fail"]),
-    check_ids: external_exports.array(external_exports.string()),
-    reported_outcome: external_exports.string().nullable()
-  }).strict().describe("Router-local progress only; check IDs report actual completed checks, never verified Host authority."),
+    check_ids: external_exports.array(external_exports.string()).optional().describe("Required on submit: only checks actually completed."),
+    reported_outcome: external_exports.string().nullable().default(null)
+  }).strict().refine(
+    (value) => value.transition !== "submit" || value.check_ids !== void 0,
+    "submit must state check_ids; use [] when no check was completed."
+  ).describe("Router-local progress."),
   external_exports.object({ capability_id: external_exports.string(), activation_receipt_ref: external_exports.string() }).strict(),
   external_exports.object({ gate_id: external_exports.string(), evidence_kind: external_exports.string(), evidence_receipt_ref: external_exports.string() }).strict(),
   external_exports.object({ action_digest: external_exports.string(), intent_receipt_ref: external_exports.string() }).strict(),
   external_exports.object({ intent_id: external_exports.string(), action_digest: external_exports.string(), outcome_receipt_ref: external_exports.string() }).strict(),
   external_exports.object({ reason_code: external_exports.string(), blocker_ref: external_exports.string() }).strict()
-]).describe("Exactly one Core observation shape. Native receipt-bearing shapes still require verified Host authority; a valid payload does not grant it.");
+]).describe("Exactly one shape. Receipt-bearing shapes still require verified Host authority.");
 var agentSnapshot = external_exports.object({
-  schema_id: external_exports.string().describe("Registered schema identifier for the agent runtime snapshot."),
-  schema_version: external_exports.string().describe("Version of the registered runtime snapshot schema."),
-  artifact_kind: external_exports.string().describe("Artifact discriminator for the runtime snapshot."),
-  runtime_revision: external_exports.string().describe("Host-observed revision of the available runtime surface."),
+  schema_id: external_exports.string().describe("Snapshot schema ID."),
+  schema_version: external_exports.string().describe("Snapshot schema version."),
+  artifact_kind: external_exports.string().describe("Artifact discriminator."),
+  runtime_revision: external_exports.string().describe("Host-observed runtime revision."),
   capabilities: external_exports.array(external_exports.object({
-    canonical_id: external_exports.string().describe("Canonical capability identifier."),
-    kind: external_exports.string().describe("Capability kind such as Skill, Plugin, MCP tool, or app."),
-    display_name: external_exports.string().describe("Human-readable capability name."),
-    exposure: external_exports.string().describe("How the capability is exposed to the current agent runtime."),
-    aliases: external_exports.array(external_exports.string()).describe("Alternative identifiers observed for this capability.")
-  }).strict()).describe("Capabilities directly observable from the current agent runtime.")
+    canonical_id: external_exports.string().describe("Canonical capability ID."),
+    kind: external_exports.string().describe("Skill, Plugin, MCP tool, or app."),
+    display_name: external_exports.string().describe("Display name."),
+    exposure: external_exports.string().describe("How the runtime exposes it."),
+    aliases: external_exports.array(external_exports.string()).describe("Other observed IDs.")
+  }).strict()).describe("Directly observed capabilities.")
 }).strict();
 var routingIdentifier = external_exports.string().regex(/^[a-z0-9][a-z0-9._-]{0,63}$/);
 var routingIdentifiers = external_exports.array(routingIdentifier).max(32).refine((values) => new Set(values).size === values.length, "Routing identifiers must be unique.");
 var routingContext = external_exports.object({
-  workspace_root: external_exports.string().min(1).nullable().describe(
-    "Workspace root whose fixed host profile may be loaded after MCP Client-root or operator-root authorization: .codex/workflow-skill-router.json for Codex, or .claude/ before .codex/ for Claude Code."
+  workspace_root: external_exports.string().min(1).nullable().default(null).describe(
+    "Authorized workspace root whose Profile may load: .codex/workflow-skill-router.json for Codex, or .claude/ before .codex/ for Claude Code."
   ),
-  domains: routingIdentifiers.describe("Deterministic domain identifiers used by profile matchers."),
-  tags: routingIdentifiers.describe("Deterministic task tags used by profile matchers."),
-  current_phase_id: routingIdentifier.nullable().describe(
-    "Current Phase identifier; only that Phase's Primary and immediate support become current intent."
+  domains: routingIdentifiers.default([]).describe("Domain IDs for Profile matching."),
+  tags: routingIdentifiers.default([]).describe("Task tags for Profile matching."),
+  current_phase_id: routingIdentifier.nullable().default(null).describe(
+    "Current Phase; only its Primary and support Skills become current intent."
   )
 }).strict();
 var PLAN_WORK_INPUT_SCHEMA = external_exports.object({
   ...mutation2,
-  objective: external_exports.string().min(1).describe("The user-visible outcome inspected by the structural deterministic classifier; it is not a semantic-model or authority input."),
-  goal_binding_id: external_exports.string().nullable().describe("Native Goal identifier when this request progresses or steers an existing Goal."),
-  requested_work_mode: external_exports.enum(["single", "phased", "managed-goal"]).nullable().describe("Explicit envelope hint; null allows deterministic automatic classification."),
-  explicit_skill_ids: external_exports.array(external_exports.string()).describe("Skill IDs explicitly selected by the user and protected by Explicit Skill Lock; an empty array allows automatic planning without proving activation. Canonical form is skill:<name>; a bare Skill name is canonicalized, and any other form is rejected as invalid-arguments."),
-  explicit_semantics: external_exports.enum(["use", "only", "all"]).nullable().describe("How explicit Skill IDs constrain routing; null when no explicit lock exists."),
+  expected_state_version: external_exports.number().int().nonnegative().default(0),
+  objective: external_exports.string().min(1).describe("The outcome the user asked for, in their own words."),
+  goal_binding_id: external_exports.string().nullable().default(null).describe("Native Goal this request progresses or steers, else null."),
+  requested_work_mode: external_exports.enum(["single", "phased", "managed-goal"]).nullable().default(null).describe("Envelope requested by the user; null uses deterministic automatic classification."),
+  explicit_skill_ids: external_exports.array(external_exports.string()).default([]).describe("Skills the user named, protected by Explicit Skill Lock; [] plans automatically. Use skill:<name> or a bare Skill name; other forms are rejected."),
+  explicit_semantics: external_exports.enum(["use", "only", "all"]).nullable().default(null).describe("How named Skills constrain routing; null without a lock."),
+  phases: external_exports.array(routingIdentifier).min(2).max(12).refine((values) => new Set(values).size === values.length, "Phase IDs must be unique.").optional().describe('Ordered phase IDs when the work has distinct stages, e.g. ["design","build","verify"]; each becomes one work item. A matching Profile takes precedence.'),
   routing_context: routingContext.optional().describe(
-    "Context for an optional deterministic Profile match. Omission preserves the V2 beta.1 request contract; these values grant no runtime or deployment authority."
+    "Context for matching an optional deterministic Profile; grants no authority."
   )
 }).strict().superRefine((value, context3) => {
   if (value.explicit_skill_ids.length === 0 && value.explicit_semantics !== null) {
@@ -31395,93 +31553,100 @@ var PLAN_WORK_INPUT_SCHEMA = external_exports.object({
       message: "explicit_semantics requires at least one explicit_skill_id."
     });
   }
+  if (value.phases !== void 0 && (value.goal_binding_id !== null || value.requested_work_mode === "single")) {
+    context3.addIssue({
+      code: "custom",
+      path: ["phases"],
+      message: "phases cannot be combined with goal_binding_id or requested_work_mode single."
+    });
+  }
 });
 var TOOL_INPUT_SHAPES = {
   ...MEMORY_INPUT_SHAPES,
   sync_runtime_context: external_exports.object({
     ...mutation2,
     intent: external_exports.object({
-      host_snapshot_ref: external_exports.string().nullable().describe("Verified host snapshot reference, or null when unavailable."),
-      plugin_handshake_ref: external_exports.string().nullable().describe("Verified Plugin handshake reference, or null when unavailable."),
-      agent_runtime_snapshot: agentSnapshot.describe("Runtime capabilities directly observed by the active agent.")
-    }).strict().describe("Inputs to verified runtime capability discovery.")
+      host_snapshot_ref: external_exports.string().nullable().describe("Verified Host snapshot, or null."),
+      plugin_handshake_ref: external_exports.string().nullable().describe("Verified Plugin handshake, or null."),
+      agent_runtime_snapshot: agentSnapshot.describe("Agent-observed runtime capabilities.")
+    }).strict().describe("Runtime Discovery inputs.")
   }).strict().shape,
   plan_work: PLAN_WORK_INPUT_SCHEMA.shape,
   propose_support_consent: external_exports.object({
     ...mutation2,
-    workflow_run_id: external_exports.string().min(1).describe("Existing explicit-locked workflow plan receiving the concrete support proposal."),
-    phase_id: external_exports.string().min(1).describe("Current Phase to which the proposal is strictly scoped."),
-    scope_anchor_id: external_exports.string().min(1).describe("Stable scope anchor for the current Phase."),
-    goal_revision: external_exports.number().int().nonnegative().nullable().describe("Current native Goal revision, or null outside Goal mode."),
-    plan_revision: external_exports.number().int().positive().describe("Current Router plan revision bound to the proposal."),
-    primary_skill_id: external_exports.string().min(1).describe("User-locked primary SKILL from the persisted plan."),
-    support_skill_ids: external_exports.array(external_exports.string().min(1)).min(1).max(3).describe("Concrete distinct supporting SKILLs proposed for this Phase."),
-    context_fingerprint: sha256Fingerprint.describe("Material context fingerprint that invalidates stale consent.")
+    workflow_run_id: external_exports.string().min(1).describe("Explicit-locked workflow plan."),
+    phase_id: external_exports.string().min(1).describe("Current Phase the proposal is scoped to."),
+    scope_anchor_id: external_exports.string().min(1).optional().describe("Defaults to the Phase."),
+    goal_revision: external_exports.number().int().nonnegative().nullable().default(null).describe("Native Goal revision, or null."),
+    plan_revision: external_exports.number().int().positive().default(1).describe("Current plan revision."),
+    primary_skill_id: external_exports.string().min(1).describe("User-locked primary Skill."),
+    support_skill_ids: external_exports.array(external_exports.string().min(1)).min(1).max(3).describe("Distinct supporting Skills for this Phase."),
+    context_fingerprint: sha256Fingerprint.optional().describe("Optional context fingerprint; a change invalidates consent.")
   }).strict().shape,
   transition_support_consent: external_exports.object({
     ...mutation2,
-    proposal_id: external_exports.string().min(1).describe("Persisted support proposal receiving the user decision."),
-    action: external_exports.enum(["approve", "reject"]).describe("User consent intent; route fields cannot be supplied here."),
-    current_phase_id: external_exports.string().min(1).describe("Host-observed current Phase used for fail-closed scope validation."),
-    current_scope_anchor_id: external_exports.string().min(1).describe("Host-observed current Phase scope anchor."),
-    current_goal_revision: external_exports.number().int().nonnegative().nullable().describe("Current native Goal revision, or null outside Goal mode."),
-    current_plan_revision: external_exports.number().int().positive().describe("Current Router plan revision."),
-    current_context_fingerprint: sha256Fingerprint.describe("Current material context fingerprint.")
+    proposal_id: external_exports.string().min(1).describe("Support proposal being decided."),
+    action: external_exports.enum(["approve", "reject"]).describe("The user's decision."),
+    current_phase_id: external_exports.string().min(1).describe("Current Phase."),
+    current_scope_anchor_id: external_exports.string().min(1).optional().describe("Defaults to the Phase."),
+    current_goal_revision: external_exports.number().int().nonnegative().nullable().default(null).describe("Native Goal revision, or null."),
+    current_plan_revision: external_exports.number().int().positive().default(1).describe("Current plan revision."),
+    current_context_fingerprint: sha256Fingerprint.optional().describe("Required only if the proposal set one.")
   }).strict().shape,
   get_next_work: external_exports.object({
     ...control2,
-    workflow_run_id: external_exports.string().min(1).describe("Workflow run whose next host-scheduled work item is requested.")
+    workflow_run_id: external_exports.string().min(1).describe("Workflow run ID.")
   }).strict().shape,
   validate_route: external_exports.object({
     ...mutation2,
-    route_proposal: external_exports.record(external_exports.string(), external_exports.unknown()).describe("Complete route proposal evaluated against current policy and capability state."),
-    capability_snapshot_id: external_exports.string().min(1).describe("Verified capability snapshot used for route validation."),
-    policy_revision: external_exports.number().int().nonnegative().describe("Immutable routing policy revision expected by the caller.")
+    route_proposal: external_exports.record(external_exports.string(), external_exports.unknown()).describe("Complete route proposal."),
+    capability_snapshot_id: external_exports.string().min(1).describe("Verified capability snapshot."),
+    policy_revision: external_exports.number().int().nonnegative().describe("Expected routing policy revision.")
   }).strict().shape,
   record_work_event: external_exports.object({
     ...mutation2,
-    workflow_run_id: external_exports.string().min(1).describe("Workflow run receiving the semantic observation."),
-    phase_id: external_exports.string().min(1).describe("Phase receiving the semantic observation."),
+    workflow_run_id: external_exports.string().min(1).describe("Workflow run ID."),
+    phase_id: external_exports.string().min(1).describe("Phase ID."),
     observation: workObservation,
-    activation_receipt_ref: external_exports.string().nullable().describe("Single-use activation receipt when the observation reports execution.")
+    activation_receipt_ref: external_exports.string().nullable().default(null).describe("Single-use activation receipt; null for router-local progress.")
   }).strict().shape,
   evaluate_gate: external_exports.object({
     ...mutation2,
-    workflow_run_id: external_exports.string().min(1).describe("Workflow run whose phase gate is evaluated."),
-    phase_id: external_exports.string().min(1).describe("Phase whose exit gate is evaluated."),
-    expected_plan_revision: external_exports.number().int().nonnegative().describe("Plan revision bound to this gate decision."),
-    expected_evidence_digest: external_exports.string().min(1).describe('Evidence digest expected before evaluating mandatory checks. For router-local work, use sha256: plus the SHA-256 of compact UTF-8 JSON with sorted keys: {"evidence_class":"user-or-agent-reported-local","persisted_check_ids":[...sorted persisted check IDs...]}. Check IDs come from the matched Profile phase exit_gate, or router-local-single-completed for profile-less Single work. Do not invent evidence or substitute a command-output hash.'),
-    evidence_refs: external_exports.array(external_exports.string()).describe("Content-addressed evidence references considered by the gate.")
+    workflow_run_id: external_exports.string().min(1).describe("Workflow run ID."),
+    phase_id: external_exports.string().min(1).describe("Phase ID."),
+    expected_plan_revision: external_exports.number().int().nonnegative().nullable().default(null).describe("Optional plan revision check."),
+    expected_evidence_digest: external_exports.string().min(1).nullable().default(null).describe("Optional evidence_digest check. Never invent one."),
+    evidence_refs: external_exports.array(external_exports.string()).default([]).describe("Evidence references; [] for router-local gates.")
   }).strict().shape,
   get_router_status: external_exports.object({
     ...control2,
-    goal_binding_id: external_exports.string().nullable().describe("Native Goal binding to filter, or null for session scope."),
-    workflow_run_id: external_exports.string().nullable().describe("Workflow run to filter, or null for session scope.")
+    goal_binding_id: external_exports.string().nullable().default(null).describe("Native Goal filter, or null."),
+    workflow_run_id: external_exports.string().nullable().default(null).describe("Workflow run filter, or null.")
   }).strict().shape,
   run_model_evaluation: external_exports.object({
     ...control2,
-    authorization_ref: external_exports.string().min(1).describe("Trusted server-side authorization selecting a configured evaluation adapter."),
-    sealed_case_ref: external_exports.string().min(1).describe("Reference to a sealed evaluation package with isolated scoring data."),
-    repeats: external_exports.number().int().min(1).describe("Fresh attempt count requested for each selected evaluation case."),
-    idempotency_key: external_exports.string().min(1).describe("Caller-stable key for this authorized evaluation request."),
-    correlation_id: external_exports.string().min(1).describe("Public-safe evaluation correlation identifier.")
+    authorization_ref: external_exports.string().min(1).describe("Authorization selecting a configured adapter."),
+    sealed_case_ref: external_exports.string().min(1).describe("Sealed evaluation package."),
+    repeats: external_exports.number().int().min(1).describe("Fresh attempts per case."),
+    idempotency_key: external_exports.string().min(1).optional().describe("Optional replay key."),
+    correlation_id: external_exports.string().min(1).optional()
   }).strict().shape,
   compare_evaluations: external_exports.object({
     ...control2,
-    authorization_ref: external_exports.string().min(1).describe("Trusted authorization permitting comparison of the selected runs."),
-    baseline_run_id: external_exports.string().min(1).describe("Completed baseline evaluation run identifier."),
-    candidate_run_id: external_exports.string().min(1).describe("Completed candidate evaluation run identifier."),
-    idempotency_key: external_exports.string().min(1).describe("Caller-stable key for the comparison request."),
-    correlation_id: external_exports.string().min(1).describe("Public-safe comparison correlation identifier.")
+    authorization_ref: external_exports.string().min(1).describe("Authorization for this comparison."),
+    baseline_run_id: external_exports.string().min(1).describe("Completed baseline run."),
+    candidate_run_id: external_exports.string().min(1).describe("Completed candidate run."),
+    idempotency_key: external_exports.string().min(1).optional().describe("Optional replay key."),
+    correlation_id: external_exports.string().min(1).optional()
   }).strict().shape,
   export_router_artifact: external_exports.object({
     ...control2,
-    authorization_ref: external_exports.string().min(1).describe("Trusted authorization permitting sanitized artifact export."),
-    comparison_ref: external_exports.string().min(1).describe("Validated evaluation comparison used to build the artifact."),
-    export_kind: external_exports.string().min(1).describe("Supported sanitized export format requested by the caller."),
-    attestation_ref: external_exports.string().nullable().describe("Human or trusted verifier attestation, or null for review-required output."),
-    idempotency_key: external_exports.string().min(1).describe("Caller-stable key for the export request."),
-    correlation_id: external_exports.string().min(1).describe("Public-safe export correlation identifier.")
+    authorization_ref: external_exports.string().min(1).describe("Authorization for this export."),
+    comparison_ref: external_exports.string().min(1).describe("Validated comparison."),
+    export_kind: external_exports.string().min(1).describe("Sanitized export format."),
+    attestation_ref: external_exports.string().nullable().describe("Trusted attestation, or null for review-required output."),
+    idempotency_key: external_exports.string().min(1).optional().describe("Optional replay key."),
+    correlation_id: external_exports.string().min(1).optional()
   }).strict().shape
 };
 
@@ -31506,7 +31671,7 @@ var supportConsent = external_exports.object({
 }).strict();
 var plannedSkillPhase = external_exports.object({
   phase_id: external_exports.string(),
-  primary_skill_id: external_exports.string(),
+  primary_skill_id: external_exports.string().nullable(),
   support_skill_ids: external_exports.array(external_exports.string()).max(3),
   exit_gate: external_exports.string()
 }).strict();
@@ -31684,6 +31849,10 @@ var TOOL_OUTPUT_SCHEMAS = {
   transition_support_consent: supportConsent,
   get_next_work: external_exports.object({
     ...nextWorkFields,
+    state_version: external_exports.number().int().nonnegative().nullable().optional().describe(
+      "Pass as expected_state_version in the next call for this item."
+    ),
+    required_check_ids: external_exports.array(external_exports.string()).optional().describe("Checks this item's exit gate needs."),
     authority_mode: external_exports.enum(["router-local", "verified-host"]),
     host_goal_mutated: external_exports.boolean()
   }).strict().superRefine((value, context3) => {
@@ -31794,26 +31963,26 @@ var TITLES = {
   export_router_artifact: "Export Reviewed Router Artifact"
 };
 var DESCRIPTIONS = {
-  get_memory_status: "Read the effective default-off Memory policy and a path-free global history summary without creating or migrating optional Memory state. A policy is not Skill activation, Host write permission, or background learning.",
-  remember_workflow: "Record one eligible completed local Workflow under the current opt-in Memory policy using only retained routing context. This explicit local operation may rebuild Candidates but does not promote Profiles, infer raw matchers, activate Skills, or grant Side-effect authority.",
-  record_route_feedback: "Record bounded typed feedback against an existing Observation and matching Workflow session. The operation rejects unbound corrections and accepts no free-text feedback, raw objective, or caller-provided Profile content.",
-  list_workflow_candidates: "Read sanitized Candidate evidence summaries with a bounded result limit, Workspace isolation, and an explicit truncation marker. This read-only operation never rebuilds Candidates, creates a Memory store, or grants runtime authority.",
-  preview_profile_update: "Build a read-only, deterministic Profile preview with semantic Diff, canonical Profile JSON, Backtest, and full Proposal Digest. No Proposal or Profile is persisted; approval must reproduce and bind the same preview before a local write.",
-  transition_profile_update: "Apply an explicit approve or reject decision to the exact bound Profile preview under the current Memory policy. This conditional-local operation uses CAS, Backtest, Revision and atomic writes; workspace-file targets require verified Host write authority and fail closed in the bundled runtime.",
-  rollback_profile_revision: "Create a new reviewable rollback Proposal from a validated Revision and current Profile Digest. This conditional-local mutation does not silently write a Profile; the new Proposal requires transition approval. Workspace file writes still require verified Host authority.",
-  purge_workflow_memory: "Purge an explicitly confirmed local Memory scope bound to the current global summary Digest, including after capture is disabled. This destructive R1 operation never deletes User-owned Profiles; unsupported scopes return scope-not-available without claiming deletion.",
-  sync_runtime_context: "Synchronize a verified host capability snapshot before routing or resuming work. This mutation requires verified-host authority and fails closed in the bundled local R0 runtime.",
-  plan_work: "Create or replay a durable Single, Phased, or Managed Goal plan using deterministic automatic classification plus an optional deterministic Profile from user-owned configuration. The result exposes both sources and planned Skill intent; activation remains unverified until Runtime Discovery supplies evidence. Explicit Skill Lock and scoped consent still apply. This local planner is not a semantic model, does not activate Skills or mutate a native host Goal such as a Codex Goal, and grants no deployment or production authority.",
-  propose_support_consent: "Persist one concrete Phase-scoped support SKILL set for an explicit-locked plan before asking the user. The bundled local R0 runtime binds the route, scope, revisions, and material context.",
-  transition_support_consent: "Apply an approve or reject intent to a persisted support proposal. The bundled local R0 runtime preserves the bound route, rejects stale scope or revisions, and fails closed on conflicting replays.",
-  get_next_work: "For a validated Router-owned work graph with no Native Goal authority, return the next local item with authority_mode=router-local and host_goal_mutated=false. If status is decomposition-required and work_item is null, no executable item exists: do not invent work_item_id or phase_id, or call record_work_event/evaluate_gate for that boundary. Phased or Managed Goal local execution needs a matched user-owned Profile Skill Tree; load it with plan_work.routing_context and a trusted workspace root. Otherwise report the durable-work limitation and continue only advisory work within Host permissions. Native Goal scheduling requires verified-host-scheduler; unsafe branches fail closed.",
-  validate_route: "Validate a concrete route and any proposed support capability against current policy, consent, risk, and runtime evidence. This mutation requires verified-host snapshots and activation authority.",
-  record_work_event: "For a validated Router-owned work graph with no Native Goal authority, append only user-or-agent-reported-local progress and return host_transition_authorized=false. Native Goal work requires verified-event-store and activation-receipt-verifier. A missing graph requests local graph creation or replay; a corrupt graph returns a sanitized internal-error. All unavailable or unsafe branches fail closed.",
-  evaluate_gate: "For a validated Router-owned work graph with no Native Goal authority, evaluate only persisted local check IDs as a router-local advisory gate with host_transition_authorized=false. A local pass is not Skill activation, Native Goal completion, deployment, or production approval. Native Goal gates require verified-evidence-store and gate-authority; missing graphs request local creation or replay, while corrupt graphs return a sanitized internal-error. All unavailable or unsafe branches fail closed.",
-  get_router_status: "Read durable Router plan counts and native Goal status candidates without mutating the host Goal. This read is available from the bundled local R0 control plane.",
-  run_model_evaluation: "Run fresh attempts from a sealed case through a server-configured evaluation adapter. This quota-consuming operation requires configured-adapter authority and never accepts executable paths from model input.",
-  compare_evaluations: "Compare authorized baseline and candidate evaluation runs without fabricating unavailable metrics. This read requires configured evaluation evidence and remains review-required until attested.",
-  export_router_artifact: "Export a sanitized evaluation artifact from a validated comparison and optional trusted attestation. This operation requires configured-adapter evidence and cannot self-approve publication."
+  get_memory_status: "Read the effective Workflow Memory policy (off by default) and a path-free history summary. Never creates or migrates Memory state.",
+  remember_workflow: "Record one completed local Workflow under the current opt-in Memory policy, using only its retained routing context. May rebuild Candidates; never promotes Profiles or activates Skills.",
+  record_route_feedback: "Record typed feedback on an existing Observation from the same Workflow session. Accepts no free text, raw objective, or Profile content.",
+  list_workflow_candidates: "Read sanitized, Workspace-isolated Candidate evidence summaries with a result limit and truncation marker. Never rebuilds Candidates.",
+  preview_profile_update: "Build a read-only Profile preview with semantic Diff, canonical JSON, Backtest, and Proposal Digest. Persists nothing; approval must bind this exact preview.",
+  transition_profile_update: "Approve or reject the exact bound Profile preview. Local writes are versioned and atomic; workspace-file targets require verified Host write authority and otherwise fail closed.",
+  rollback_profile_revision: "Create a reviewable rollback Proposal from a stored Revision. Writes no Profile: approve it with transition_profile_update; workspace files still require verified Host authority.",
+  purge_workflow_memory: "Permanently delete an explicitly confirmed local Memory scope bound to the current summary Digest. Works after capture is disabled and never deletes user-owned Profiles; unsupported scopes return scope-not-available.",
+  sync_runtime_context: "Synchronize a verified Host capability snapshot before routing or resuming. Requires verified-host authority; fails closed in the bundled local runtime.",
+  plan_work: "Create or replay a durable Single, Phased, or Managed Goal plan by deterministic automatic classification, plus an optional deterministic Profile from user-owned configuration. Only objective is required; add phases when the work has distinct stages, so each stage can be executed and resumed. Returns the envelope, its sources, and planned Skill intent; activation remains unverified until Runtime Discovery supplies evidence. Explicit Skill Lock and consent still apply. Does not activate Skills, change a native Host Goal, or grant deployment or production authority.",
+  propose_support_consent: "Persist one concrete Phase-scoped support Skill set for an explicit-locked plan before asking the user. Binds route, scope, revisions, and context.",
+  transition_support_consent: "Apply the user's approve or reject decision to a persisted support proposal. Rejects stale scope, stale revisions, and conflicting replays.",
+  get_next_work: "Return the ready or in-progress item of a Router-owned work graph with the state_version and required_check_ids for the next call (authority_mode=router-local, host_goal_mutated=false). Call it first when resuming. On decomposition-required the plan has no phases yet: call plan_work again with phases, and do not invent a work_item_id. Native Goal scheduling requires verified-host-scheduler; unsafe branches fail closed.",
+  validate_route: "Validate a concrete route and proposed support against current policy, consent, risk, and runtime evidence. Requires verified-host snapshots and activation authority.",
+  record_work_event: "Append user-or-agent-reported-local progress to a Router-owned work graph (host_transition_authorized=false). Native Goal work requires verified-event-store and activation-receipt-verifier. A missing graph asks for local creation or replay; unsafe branches fail closed.",
+  evaluate_gate: "Evaluate a Phase gate of a Router-owned work graph from persisted local check IDs only (host_transition_authorized=false). A local pass is not Skill activation, Native Goal completion, deployment, or production approval. Native Goal gates require verified-evidence-store and gate-authority; unsafe branches fail closed.",
+  get_router_status: "Read durable Router plan counts and native Goal status candidates from the bundled local control plane. Never changes the Host Goal.",
+  run_model_evaluation: "Run fresh attempts of a sealed case through a server-configured adapter. Consumes quota, requires configured-adapter authority, and never accepts executable paths.",
+  compare_evaluations: "Compare authorized baseline and candidate runs without fabricating missing metrics. Requires configured evidence; stays review-required until attested.",
+  export_router_artifact: "Export a sanitized artifact from a validated comparison and optional trusted attestation. Requires configured-adapter evidence; cannot self-approve publication."
 };
 var RUNTIME_REQUIREMENTS = {
   get_memory_status: "local-r0",
@@ -31845,6 +32014,22 @@ var READ_ONLY = /* @__PURE__ */ new Set([
   "get_router_status",
   "compare_evaluations"
 ]);
+var CORE_TOOL_NAMES = /* @__PURE__ */ new Set([
+  "plan_work",
+  "get_next_work",
+  "record_work_event",
+  "evaluate_gate",
+  "get_router_status",
+  "propose_support_consent",
+  "transition_support_consent"
+]);
+var TOOLSET_ENVIRONMENT_VARIABLE = "WORKFLOW_SKILL_ROUTER_TOOLS";
+function selectToolDefinitions(toolset, { memoryInUse: memoryInUse2 = false } = {}) {
+  const mode2 = toolset?.trim().toLowerCase();
+  if (mode2 === "all") return TOOL_DEFINITIONS;
+  const memory = new Set(memoryInUse2 && mode2 !== "core" ? MEMORY_TOOL_NAMES : []);
+  return TOOL_DEFINITIONS.filter(({ name }) => CORE_TOOL_NAMES.has(name) || memory.has(name));
+}
 var TOOL_DEFINITIONS = PUBLIC_TOOL_NAMES.map((name) => ({
   name,
   title: TITLES[name],
@@ -31889,16 +32074,16 @@ function collectTrustedWorkspaceRoots(clientRoots, configuredRoots) {
     try {
       const url2 = new URL(root.uri);
       if (url2.protocol === "file:") {
-        const canonical = canonicalExistingDirectory(fileURLToPath(url2));
-        if (canonical !== null) roots.add(canonical);
+        const canonical2 = canonicalExistingDirectory(fileURLToPath(url2));
+        if (canonical2 !== null) roots.add(canonical2);
       }
     } catch {
     }
   }
   for (const root of configuredRoots) {
     if (root.trim()) {
-      const canonical = canonicalExistingDirectory(root);
-      if (canonical !== null) roots.add(canonical);
+      const canonical2 = canonicalExistingDirectory(root);
+      if (canonical2 !== null) roots.add(canonical2);
     }
   }
   return [...roots].sort((left, right) => left.localeCompare(right));
@@ -31954,14 +32139,17 @@ function bindMemoryWorkspaceRoot(name, arguments_, trustedRoots) {
 }
 
 // mcp/src/server.ts
-var MCP_SERVER_VERSION = "2.1.2";
+var MCP_SERVER_VERSION = "2.2.0";
 var core = new CoreClient();
 try {
   resolveHost();
   await core.start();
 } catch (error62) {
-  process.stderr.write(startupFailureMessage(error62));
-  process.exit(78);
+  if (!isRecoverableStartError(error62)) {
+    process.stderr.write(startupFailureMessage(error62));
+    process.exit(78);
+  }
+  process.stderr.write(startupPostponedMessage(error62));
 }
 var server = new McpServer(
   { name: "workflow-skill-router", version: MCP_SERVER_VERSION },
@@ -31979,7 +32167,20 @@ var trustedWorkspaceRoots = async () => {
   const configured = (process.env.WORKFLOW_SKILL_ROUTER_WORKSPACE_ROOTS ?? "").split(path4.delimiter).filter(Boolean);
   return collectTrustedWorkspaceRoots(clientRoots, configured);
 };
-for (const definition of TOOL_DEFINITIONS) {
+var hostDisconnected = false;
+var activeCalls = 0;
+var closeWhenIdle = () => {
+  if (hostDisconnected && activeCalls === 0) void core.close();
+};
+process.stdin.once("end", () => {
+  hostDisconnected = true;
+  setImmediate(closeWhenIdle);
+});
+var sessionId;
+var defaultSessionId = () => sessionId ??= trustedWorkspaceRoots().then((roots) => workspaceSessionId(roots));
+var memoryInUse = isMemoryInUse(defaultDataDir(process.platform, process.env, os2.homedir()));
+for (const definition of selectToolDefinitions(process.env[TOOLSET_ENVIRONMENT_VARIABLE], { memoryInUse })) {
+  const acceptedFields = new Set(Object.keys(definition.inputSchema));
   server.registerTool(
     definition.name,
     {
@@ -31989,13 +32190,30 @@ for (const definition of TOOL_DEFINITIONS) {
       outputSchema: definition.outputSchema,
       annotations: definition.annotations
     },
-    async (arguments_) => {
+    async (rawArguments) => {
+      activeCalls += 1;
       try {
+        const given = rawArguments ?? {};
+        const givenSession = given.context?.session_id;
+        const arguments_ = applyRequestDefaults(
+          definition.name,
+          given,
+          acceptedFields,
+          givenSession ?? await defaultSessionId()
+        );
         const boundArguments = definition.name === "plan_work" ? bindPlanWorkWorkspaceRoot(
           arguments_,
           await trustedWorkspaceRoots()
         ) : isMemoryTool(definition.name) ? bindMemoryWorkspaceRoot(definition.name, MEMORY_INPUT_SCHEMAS[definition.name].parse(arguments_), await trustedWorkspaceRoots()) : arguments_;
         const validatedArguments = definition.name === "plan_work" ? PLAN_WORK_INPUT_SCHEMA.parse(boundArguments) : isMemoryTool(definition.name) ? MEMORY_INPUT_SCHEMAS[definition.name].parse(boundArguments) : boundArguments;
+        try {
+          await core.start();
+        } catch (error62) {
+          return {
+            isError: true,
+            content: [{ type: "text", text: JSON.stringify(bridgeUnavailableDetails(error62)) }]
+          };
+        }
         const rawResult = await core.call(definition.name, validatedArguments);
         const result = TOOL_OUTPUT_SCHEMAS[definition.name].parse(rawResult);
         return {
@@ -32020,6 +32238,9 @@ for (const definition of TOOL_DEFINITIONS) {
           };
         }
         throw error62;
+      } finally {
+        activeCalls -= 1;
+        closeWhenIdle();
       }
     }
   );

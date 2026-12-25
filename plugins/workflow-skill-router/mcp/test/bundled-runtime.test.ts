@@ -1,14 +1,25 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { copyFile, mkdir, mkdtemp, readFile, rmdir, unlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-// On Windows, child.kill() terminates the server without running its SIGTERM
-// handler, so the Python bridge it spawned may hold its working directory open
-// until it notices stdin closed. Retry only that EBUSY; a directory that is not
-// empty still fails, so cleanup keeps proving the test left nothing behind.
+// End the session as a Host does: close stdin and let the server stop its Python
+// bridge. On Windows, child.kill() skips the server's shutdown, so the orphaned
+// bridge can still hold the database and its working directory during cleanup.
+async function endSession(child: ChildProcessWithoutNullStreams): Promise<void> {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise<void>((resolve) => { child.once("exit", () => resolve()); });
+  const forced = setTimeout(() => child.kill(), 10_000);
+  child.stdin.end();
+  await exited;
+  clearTimeout(forced);
+}
+
+// Windows may release a finished process's working directory a moment late. Retry
+// only that EBUSY; a directory that is not empty still fails, so cleanup keeps
+// proving the test left nothing behind.
 async function removeReleasedDirectory(directory: string): Promise<void> {
   for (let attempt = 1; ; attempt += 1) {
     try {
@@ -39,6 +50,8 @@ const INITIALIZE_PARAMS = {
 };
 const MUTATED_MCP_SERVER_VERSION = "9.9.9";
 const GENERIC_STARTUP_FAILURE = "Workflow Skill Router：MCP 啟動失敗。請確認本機狀態目錄、檔案系統權限與 Plugin 安裝設定後再試。\n";
+const startupFailure = (reason: string) =>
+  `${GENERIC_STARTUP_FAILURE}Workflow Skill Router: MCP server could not start. Reason code: ${reason}\n`;
 const fakeBridge = String.raw`import json
 import sys
 
@@ -142,12 +155,7 @@ async function initializedServerInfo(pluginRoot: string): Promise<Record<string,
     assert.notEqual(serverInfo, null, JSON.stringify(initialized));
     return serverInfo as Record<string, unknown>;
   } finally {
-    child.kill();
-    await new Promise<void>((resolve) => {
-      if (child.exitCode !== null) return resolve();
-      child.once("exit", () => resolve());
-      setTimeout(resolve, 2_000);
-    });
+    await endSession(child);
     for (const name of ["router-v2.sqlite3", "router-v2.sqlite3-wal", "router-v2.sqlite3-shm"]) {
       await unlink(path.join(stateDirectory, name)).catch((error: NodeJS.ErrnoException) => {
         if (error.code !== "ENOENT") throw error;
@@ -451,12 +459,7 @@ test("bundled MCP server resolves the runtime inside the installed plugin", asyn
     assert.match(String(unavailableResult.content?.[0]?.text), /capability-unavailable/);
     assert.match(String(unavailableResult.content?.[0]?.text), /verified-host-scheduler/);
   } finally {
-    child.kill();
-    await new Promise<void>((resolve) => {
-      if (child.exitCode !== null) return resolve();
-      child.once("exit", () => resolve());
-      setTimeout(resolve, 2_000);
-    });
+    await endSession(child);
     for (const name of ["router-v2.sqlite3", "router-v2.sqlite3-wal", "router-v2.sqlite3-shm"]) {
       await unlink(path.join(stateDirectory, name)).catch((error: NodeJS.ErrnoException) => {
         if (error.code !== "ENOENT") throw error;
@@ -474,7 +477,7 @@ test("bundled MCP server gives generic remediation when the Python executable ca
   assert.equal(result.code, 78);
   assert.equal(
     result.stderr,
-    GENERIC_STARTUP_FAILURE,
+    startupFailure("spawn-enoent"),
   );
 });
 
@@ -486,7 +489,7 @@ test("bundled MCP server gives generic remediation for state-path startup failur
   });
 
   assert.equal(result.code, 78);
-  assert.equal(result.stderr, GENERIC_STARTUP_FAILURE);
+  assert.equal(result.stderr, startupFailure("state-path-inside-plugin"));
 });
 
 test("bundled MCP server gives generic remediation when the bridge exits during bootstrap", async () => {
@@ -513,7 +516,7 @@ test("bundled MCP server gives generic remediation when the bridge exits during 
       WORKFLOW_SKILL_ROUTER_DATA_DIR: stateDirectory,
     });
     assert.equal(result.code, 78);
-    assert.equal(result.stderr, GENERIC_STARTUP_FAILURE);
+    assert.equal(result.stderr, startupFailure("bridge-restarted"));
   } finally {
     await unlink(path.join(mcpDirectory, "server.bundle.mjs"));
     await unlink(path.join(runtimeDirectory, "workflow_skill_router.pyz"));

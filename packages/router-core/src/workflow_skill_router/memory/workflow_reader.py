@@ -305,7 +305,7 @@ class CompletedWorkflowReader:
             if (
                 not isinstance(phase_id, str)
                 or not _IDENTIFIER.fullmatch(phase_id)
-                or not is_canonical_skill_id(primary)
+                or (primary is not None and not is_canonical_skill_id(primary))
                 or not isinstance(supports, list)
                 or any(not is_canonical_skill_id(value) for value in supports)
                 or len(set(supports)) != len(supports)

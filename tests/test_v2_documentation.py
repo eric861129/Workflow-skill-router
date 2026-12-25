@@ -41,7 +41,7 @@ class V2DocumentationTests(unittest.TestCase):
                 self.assertIn("host_transition_authorized=false", source)
         for relative in documents[2:]:
             text = (ROOT / relative).read_text("utf-8")
-            self.assertIn("deterministic-objective-v2", text)
+            self.assertIn("deterministic-objective-v3", text)
             self.assertIn("classification_source", text)
             self.assertIn("classification_reason_codes", text)
         historical = (ROOT / "docs/adr/0004-explainable-classification-and-runtime-modes.md").read_text("utf-8")

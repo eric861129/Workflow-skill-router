@@ -3,11 +3,29 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import subprocess
-from typing import Any, Mapping
+import time
+from typing import Any, Callable, Mapping, TypeVar
 
 from workflow_skill_router.schemas.artifacts import canonical_json_bytes
 
 from .contracts import EvaluationIntegrityError, ModelExecutionPayload, ModelTurnRequest
+
+
+_T = TypeVar("_T")
+_SLEEP = time.sleep
+# 作業系統或安全軟體可能暫時拒絕建立行程；合計最多等約五分鐘。
+_START_RETRY_DELAYS = (0.1, 0.4, 1.0, 2.0, 5.0, 10.0, *(20.0,) * 14)
+
+
+def retry_refused_start(start: Callable[[], _T]) -> _T:
+    """行程被拒絕建立時等待後重試；此時指令完全沒有執行，不會重複任何工作。"""
+
+    for delay in _START_RETRY_DELAYS:
+        try:
+            return start()
+        except PermissionError:
+            _SLEEP(delay)
+    return start()
 
 
 class SubprocessExecutionAdapter:
@@ -94,7 +112,7 @@ class SubprocessExecutionAdapter:
 
     def _invoke(self, message: Mapping[str, object]) -> Mapping[str, Any]:
         try:
-            completed = subprocess.run(
+            completed = retry_refused_start(lambda: subprocess.run(
                 self._command,
                 shell=False,
                 input=canonical_json_bytes(message),
@@ -102,7 +120,7 @@ class SubprocessExecutionAdapter:
                 timeout=self._timeout_seconds,
                 check=False,
                 env=self._environment,
-            )
+            ))
         except subprocess.TimeoutExpired as error:
             raise EvaluationIntegrityError("subprocess_timeout") from error
         except OSError as error:

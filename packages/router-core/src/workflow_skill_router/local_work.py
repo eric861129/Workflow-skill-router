@@ -27,6 +27,7 @@ LOCAL_WORK_STATUSES = frozenset({
 })
 
 ROUTER_LOCAL_SINGLE_COMPLETION_CHECK_ID = "router-local-single-completed"
+ROUTER_LOCAL_PHASE_COMPLETION_CHECK_ID = "router-local-phase-completed"
 
 
 class LocalWorkGraphCorruption(RuntimeError):
@@ -587,6 +588,9 @@ def next_ready_local_work_item(
             return "ready", item
         if item.status == "pending" and dependencies_satisfied:
             return "ready", replace(item, status="ready")
+        if item.status in {"active", "verifying", "paused"}:
+            # 中斷後回來時，必須能找回尚未完成的項目，而不是只得到「沒有可做的工作」。
+            return "in-progress", item
         if item.status == "decomposition-required":
             return "decomposition-required", None
     return "no-ready-work", None

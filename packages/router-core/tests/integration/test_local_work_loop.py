@@ -17,6 +17,7 @@ from workflow_skill_router.local_work import (
     LocalWorkGraphCorruption,
     local_transition_request_digest,
 )
+from workflow_skill_router.routing.directives import DirectiveAmbiguityError
 from workflow_skill_router.runtime_readiness import CapabilityUnavailable
 from workflow_skill_router.persistence.migrator import iter_complete_statements, migrate
 from workflow_skill_router.persistence.sqlite_store import (
@@ -62,6 +63,7 @@ class LocalWorkLoopTests(unittest.TestCase):
         routing_context: RoutingContextInput = RoutingContextInput(),
         explicit_skill_ids: tuple[str, ...] = (),
         explicit_semantics: str | None = None,
+        phases: tuple[str, ...] = (),
     ) -> PlanWork:
         return PlanWork(
             context=self.context,
@@ -74,6 +76,7 @@ class LocalWorkLoopTests(unittest.TestCase):
             idempotency_key=idempotency_key,
             correlation_id="correlation-local",
             routing_context=routing_context,
+            phases=phases,
         )
 
     def rows(self, sql: str, values: tuple[object, ...] = ()) -> list[sqlite3.Row]:
@@ -124,7 +127,8 @@ class LocalWorkLoopTests(unittest.TestCase):
         item: sqlite3.Row,
         *,
         expected_state_version: int,
-        expected_evidence_digest: str,
+        expected_evidence_digest: str | None,
+        expected_plan_revision: int | None = 1,
         evidence_refs: tuple[str, ...] = (),
         idempotency_key: str = "gate-local",
         phase_id: str | None = None,
@@ -134,7 +138,7 @@ class LocalWorkLoopTests(unittest.TestCase):
             workflow_run_id=plan.workflow_run_id,
             phase_id=phase_id or item["phase_id"],
             expected_state_version=expected_state_version,
-            expected_plan_revision=1,
+            expected_plan_revision=expected_plan_revision,
             expected_evidence_digest=expected_evidence_digest,
             evidence_refs=evidence_refs,
             idempotency_key=idempotency_key,
@@ -203,6 +207,87 @@ class LocalWorkLoopTests(unittest.TestCase):
                 },
             }],
         }), encoding="utf-8")
+
+    def test_next_work_reports_what_the_following_call_needs(self) -> None:
+        plan = self.service.plan_work(self.command())
+        ready = self.service.get_next_work(self.query(plan.workflow_run_id))
+        self.assertEqual("ready", ready.status)
+        self.assertEqual(1, ready.state_version)
+        self.assertEqual((self.SINGLE_COMPLETION_CHECK_ID,), ready.required_check_ids)
+
+        item = {"work_item_id": ready.work_item.work_item_id, "phase_id": ready.work_item.phase_id}
+        for transition, status, checks in (
+            ("start", "active", ()),
+            ("pause", "paused", ()),
+            ("resume", "active", ()),
+            ("submit", "verifying", ready.required_check_ids),
+        ):
+            current = self.service.get_next_work(self.query(plan.workflow_run_id))
+            self.service.record_work_event(self.record_command(
+                plan, item, transition=transition, check_ids=checks,
+                expected_state_version=current.state_version, idempotency_key=transition,
+            ))
+            resumed = LocalControlPlaneService(self.database).get_next_work(
+                self.query(plan.workflow_run_id)
+            )
+            self.assertEqual("in-progress", resumed.status, transition)
+            self.assertEqual(status, resumed.work_item.status)
+            self.assertEqual(current.state_version + 1, resumed.state_version)
+
+        self.service.evaluate_gate(self.gate_command(
+            plan, item, expected_state_version=resumed.state_version,
+            expected_plan_revision=None, expected_evidence_digest=None,
+        ))
+        finished = self.service.get_next_work(self.query(plan.workflow_run_id))
+        self.assertEqual(("no-ready-work", None, None, ()), (
+            finished.status, finished.work_item, finished.state_version, finished.required_check_ids,
+        ))
+
+    def test_gate_without_a_digest_keeps_version_checks_and_replays_exactly(self) -> None:
+        plan = self.service.plan_work(self.command())
+        ready = self.service.get_next_work(self.query(plan.workflow_run_id)).work_item
+        item = {"work_item_id": ready.work_item_id, "phase_id": ready.phase_id}
+        self.service.record_work_event(self.record_command(
+            plan, item, transition="start", expected_state_version=1, idempotency_key="start",
+        ))
+        self.service.record_work_event(self.record_command(
+            plan, item, transition="submit", check_ids=(), expected_state_version=2,
+            idempotency_key="submit",
+        ))
+
+        def gate(**changes):
+            return self.service.evaluate_gate(self.gate_command(plan, item, **{
+                "expected_state_version": 3, "expected_plan_revision": None,
+                "expected_evidence_digest": None, **changes,
+            }))
+
+        with self.assertRaises(ConcurrencyConflict):
+            gate(expected_state_version=2, idempotency_key="stale")
+        with self.assertRaises(ConcurrencyConflict):
+            gate(expected_plan_revision=2, idempotency_key="revision")
+        with self.assertRaises(ConcurrencyConflict):
+            gate(expected_evidence_digest="sha256:" + "0" * 64, idempotency_key="digest")
+
+        failed = gate()
+        self.assertFalse(failed.passed)
+        self.assertEqual((f"missing-local-check:{self.SINGLE_COMPLETION_CHECK_ID}",), failed.failures)
+        self.assertEqual(self.local_evidence_digest(()), failed.evidence_digest)
+        self.assertTrue(gate().replayed)
+        self.assertTrue(gate(
+            expected_plan_revision=1, expected_evidence_digest=failed.evidence_digest,
+        ).replayed)
+        with self.assertRaises(IdempotencyConflict):
+            gate(expected_evidence_digest="sha256:" + "0" * 64)
+
+    def test_only_started_work_opens_a_database_connection_that_stays_open(self) -> None:
+        plan = self.service.plan_work(self.command())
+        kept = LocalControlPlaneService(self.database)
+        kept.keep_database_open()
+        self.assertIsNone(kept._database._shared)
+        kept.get_next_work(self.query(plan.workflow_run_id))
+        self.assertIsNotNone(kept._database._shared)
+        kept.close()
+        self.assertIsNone(kept._database._shared)
 
     def test_fresh_and_repeated_migration_create_append_only_graph_tables(self) -> None:
         migrate(self.database)
@@ -350,6 +435,113 @@ class LocalWorkLoopTests(unittest.TestCase):
         self.assertIsNone(result.work_item)
         self.assertEqual("router-local", result.authority_mode)
         self.assertFalse(result.host_goal_mutated)
+
+    def test_caller_phases_run_in_order_without_a_profile(self) -> None:
+        plan = self.service.plan_work(self.command(
+            objective="Fix the date parser, then add regression tests",
+            requested_work_mode=None,
+            phases=("fix", "test"),
+        ))
+
+        self.assertEqual("phased", plan.routing_envelope)
+        self.assertEqual("builtin-default", plan.route_source)
+        self.assertEqual("not-planned", plan.activation_status)
+        self.assertEqual(["fix", "test"], [phase.phase_id for phase in plan.planned_skill_tree])
+        for index, phase_id in enumerate(("fix", "test")):
+            item = self.service.get_next_work(self.query(plan.workflow_run_id))
+            self.assertEqual("ready", item.status)
+            self.assertEqual(phase_id, item.work_item.phase_id)
+            self.assertIsNone(item.work_item.primary_skill_id)
+            self.assertEqual(("router-local-phase-completed",), item.required_check_ids)
+            version = item.state_version
+            for transition, checks in (("start", ()), ("submit", item.required_check_ids)):
+                version = self.service.record_work_event(RecordWorkEvent(
+                    context=self.context,
+                    workflow_run_id=plan.workflow_run_id,
+                    phase_id=phase_id,
+                    observation=LocalProgressObservation(
+                        item.work_item.work_item_id, transition, tuple(checks), None
+                    ),
+                    activation_receipt_ref=None,
+                    expected_state_version=version,
+                    idempotency_key=f"{transition}-{index}",
+                    correlation_id="correlation-local",
+                )).resulting_state_version
+            gate = self.service.evaluate_gate(EvaluateGate(
+                context=self.context,
+                workflow_run_id=plan.workflow_run_id,
+                phase_id=phase_id,
+                expected_state_version=version,
+                expected_plan_revision=None,
+                expected_evidence_digest=None,
+                evidence_refs=(),
+                idempotency_key=f"gate-{index}",
+                correlation_id="correlation-local",
+            ))
+            self.assertTrue(gate.passed)
+        self.assertEqual(
+            "no-ready-work",
+            self.service.get_next_work(self.query(plan.workflow_run_id)).status,
+        )
+
+    def test_caller_phases_turn_a_single_objective_into_a_phased_plan(self) -> None:
+        plan = self.service.plan_work(self.command(
+            objective="Fix the login page", requested_work_mode=None, phases=("fix", "test"),
+        ))
+
+        self.assertEqual("phased", plan.routing_envelope)
+        self.assertEqual("caller-work-mode-hint", plan.classification.source)
+
+    def test_a_matching_profile_takes_precedence_over_caller_phases(self) -> None:
+        self.write_phased_profile()
+        plan = self.service.plan_work(self.command(
+            objective="Design and verify the API",
+            requested_work_mode="phased",
+            phases=("one", "two", "three"),
+            routing_context=RoutingContextInput(domains=("api",)),
+        ))
+
+        self.assertEqual("personal-profile", plan.route_source)
+        self.assertNotIn("one", [phase.phase_id for phase in plan.planned_skill_tree])
+
+    def test_one_named_skill_applies_to_every_phase_and_several_are_not_guessed(self) -> None:
+        one = self.service.plan_work(self.command(
+            idempotency_key="one-skill", requested_work_mode="phased", phases=("fix", "test"),
+            explicit_skill_ids=("skill:python",), explicit_semantics="use",
+        ))
+        several = self.service.plan_work(self.command(
+            idempotency_key="two-skills", requested_work_mode="phased", phases=("fix", "test"),
+            explicit_skill_ids=("skill:python", "skill:docs"), explicit_semantics="all",
+        ))
+
+        self.assertEqual({"skill:python"}, {p.primary_skill_id for p in one.planned_skill_tree})
+        self.assertEqual({None}, {p.primary_skill_id for p in several.planned_skill_tree})
+        self.assertEqual(("skill:python", "skill:docs"), several.planned_skill_ids)
+
+    def test_caller_phases_are_part_of_the_idempotent_request(self) -> None:
+        first = self.command(requested_work_mode="phased", phases=("fix", "test"))
+        self.assertEqual(self.service.plan_work(first), self.service.plan_work(first))
+        for phases in ((), ("test", "fix")):
+            with self.subTest(phases=phases), self.assertRaises(IdempotencyConflict):
+                self.service.plan_work(self.command(requested_work_mode="phased", phases=phases))
+
+    def test_invalid_or_conflicting_phases_are_rejected_with_a_reason(self) -> None:
+        cases = (
+            ({"phases": ("only-one",)}, "phases-invalid"),
+            ({"phases": ("same", "same")}, "phases-invalid"),
+            ({"phases": ("Not An Id", "test")}, "phases-invalid"),
+            ({"phases": tuple(f"p{n}" for n in range(13))}, "phases-invalid"),
+            ({"phases": ("a", "b"), "goal_binding_id": "goal:1"}, "phases-conflict-with-goal"),
+            ({"phases": ("a", "b"), "requested_work_mode": "single"}, "phases-conflict-with-single"),
+            ({"phases": ("a", "b"), "requested_work_mode": "small"}, "phases-conflict-with-single"),
+        )
+        for overrides, reason in cases:
+            with self.subTest(reason=reason, overrides=overrides):
+                with self.assertRaises(DirectiveAmbiguityError) as raised:
+                    self.service.plan_work(
+                        self.command(**{"requested_work_mode": None, **overrides})
+                    )
+                self.assertEqual(reason, raised.exception.reason)
 
     def test_completed_dependency_makes_next_phase_eligible_without_persisted_activation(self) -> None:
         self.write_phased_profile()
@@ -1070,7 +1262,7 @@ class LocalWorkLoopTests(unittest.TestCase):
         self.assertEqual("single", plan.routing_envelope)
         self.assertEqual("builtin-fallback", plan.classification.source)
         self.assertEqual(
-            "deterministic-objective-v2",
+            "deterministic-objective-v3",
             plan.classification.classifier_revision,
         )
         self.service.record_work_event(self.record_command(

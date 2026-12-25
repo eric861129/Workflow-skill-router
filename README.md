@@ -38,19 +38,19 @@ Claude Code reads the workspace Profile from `.claude/workflow-skill-router.json
 
 ### Codex Plugin + MCP
 
-The published release is **v2.1.2**. Use this pinned release for a normal Codex installation. It fixes `plan_work` for requests that name a Skill without the `skill:` prefix; `v2.1.0` added the Claude Code Plugin and opt-in Workflow Memory; Memory keeps persistent local plans and consent records alongside the routing instructions.
+The published release is **v2.2.0**, the [performance and usability release](#new-in-v220). Use this pinned release for a normal Codex installation; `v2.1.0` added the Claude Code Plugin and opt-in Workflow Memory; Memory keeps persistent local plans and consent records alongside the routing instructions.
 
 ```sh
-codex plugin marketplace add eric861129/Workflow-skill-router --ref v2.1.2
+codex plugin marketplace add eric861129/Workflow-skill-router --ref v2.2.0
 codex plugin add workflow-skill-router@workflow-skill-router
 codex plugin list
 ```
 
-Development main may contain later work that is not in `v2.1.2`. The [Plugin installation guide](site/src/content/docs/guides/install-plugin.md) explains how to verify the result.
+Development main may contain later work that is not in `v2.2.0`. The [Plugin installation guide](site/src/content/docs/guides/install-plugin.md) explains how to verify the result.
 
 ### Standalone Skill
 
-Choose this mode for routing instructions without the local MCP runtime. Download [the v2.1.2 Skill package](https://github.com/eric861129/Workflow-skill-router/releases/download/v2.1.2/workflow-skill-router-skill-v2.1.2.zip) and extract its inner `workflow-skill-router/` folder into your Codex Skills directory.
+Choose this mode for routing instructions without the local MCP runtime. Download [the v2.2.0 Skill package](https://github.com/eric861129/Workflow-skill-router/releases/download/v2.2.0/workflow-skill-router-skill-v2.2.0.zip) and extract its inner `workflow-skill-router/` folder into your Codex Skills directory.
 
 The [Skill-only installation guide](site/src/content/docs/guides/install-skill.md) covers the paths and setup. This mode guides model behavior; it cannot persist or enforce the Plugin's consent state machine. No installation includes every specialist Skill your workflow may reference.
 
@@ -89,6 +89,33 @@ Only the current phase's Skills become the active route. The next phase is route
 The local runtime uses deterministic rules for work classification and profile matching. It does not install or activate Skills, select the underlying model, or grant deployment permission. A Skill is a reusable set of instructions for a particular kind of work. The Router coordinates which Skills to use and when; your agent and the selected Skills still do the work. [Read the architecture](docs/architecture/v2-overview.md).
 
 The project is open source so you can inspect the routing rules, adapt a personal or team workflow, and test whether it helps your own tasks.
+
+## New in v2.2.0
+
+Measured on one Windows 11 computer against the v2.1.2 runtime:
+
+| | v2.1.2 | v2.2.0 |
+| --- | ---: | ---: |
+| New requests given the expected work shape (150 unseen examples) | 44.0% | **82.7%** |
+| Create a plan | 8.6 ms | 2.5 ms |
+| Replay a plan | 21.6 ms | 1.4 ms |
+| Get the next work item | 5.0 ms | 0.5 ms |
+| Start the MCP server | 638 ms | 508 ms |
+| Tool definitions the MCP server lists by default | 44.0 KB | **13.7 KB** |
+| Codex Skill instructions | 7.2 KB | **4.5 KB** |
+| What your agent writes to run one plan through its gate | 1.9 KB | **0.7 KB** |
+| Input tokens in a real Codex planning session (median of five) | 111,544 | **87,365** |
+
+- **Better work-shape detection.** The Router looks for the actions you asked for instead of counting keywords. It still uses fixed rules and calls no model. The [corpus, method, and limits](evaluation/v2/classifier/README.md) are in the repository; the labels were written by AI and have not been reviewed by people.
+- **Fewer tokens when it plans.** Five real Codex sessions per version planned the same staged task. v2.2.0 used 22% fewer input tokens, 46% fewer that were not served from the cache, and 15% fewer output tokens. A session that never uses the Router costs the same in both versions. See [every session, the method, and the limits](evaluation/v2/host-tokens.md).
+- **Seven tools by default, not 20.** The eight Memory tools appear once you add a Memory policy, and `WORKFLOW_SKILL_ROUTER_TOOLS=all` lists all 20. An agent that loads every definition up front saves the most.
+- **Less for your agent to fill in.** `plan_work` needs only the objective. Session, policy, and replay fields are filled in for you, and each result carries the version and checks the next call needs.
+- **Staged work runs without a Profile.** Your agent can list the phases in `plan_work`; each opens when the previous one passes its gate. A matching Profile still takes precedence.
+- **Interrupted work continues.** After a restart, `get_next_work` returns the item that was already started.
+- **A blocked start no longer costs you the session.** If the operating system refuses to start Python, the server stays up and tries again on the next tool call.
+- **Profile keywords match whole words.** `ui` no longer matches “build”, and `api` still matches “APIs” and “OpenAPI”.
+
+Reproduce the timings with `python scripts/benchmark-runtime.py`. Both versions take about twice as long on a fully loaded computer, with a similar difference between them. A fresh model evaluation covers the shorter Skill instructions: with the Router, `gpt-6.2-sol` matched all six route fields in 83.3% of attempts, against 66.7% without it, with zero hard violations in 36 attempts. [Results and limits](evaluation/v2/README.md). The exploration below covers earlier versions. See [what is new](site/src/content/docs/guides/whats-new.md) for how to upgrade.
 
 ## Evidence and limits
 
@@ -197,9 +224,9 @@ Tool schemas, risk, required capabilities, and fallback actions are generated fr
 
 `v2.0.2` has 12 tools: **4 always local-ready + 3 Router-owned conditional-local**, 2 verified-Host-required, and 3 configured-adapter-required. The release includes the local work loop, but not the later Adaptive Workflow Memory implementation.
 
-### v2.1.x and development branch (`development-main`)
+### v2.1.x, v2.2.0, and development branch (`development-main`)
 
-`v2.1.0` adds 8 Memory tools, for 20 total; Memory is default-off. This table describes `v2.1.2` and the current checkout.
+`v2.1.0` adds 8 Memory tools, for 20 total; Memory is default-off. This table describes `v2.1.2`, `v2.2.0`, and the current checkout; `v2.2.0` lists seven tools by default.
 
 | Availability | Tools | Conditions |
 | --- | --- | --- |

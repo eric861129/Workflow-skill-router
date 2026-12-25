@@ -26,6 +26,7 @@ CodexCliDriver = _CODEX_DRIVER.CodexCliDriver
 EvaluationIntegrityError = _CODEX_DRIVER.EvaluationIntegrityError
 EvidenceProtectionError = _CODEX_DRIVER.EvidenceProtectionError
 LocalEvidenceProtector = _CODEX_DRIVER.LocalEvidenceProtector
+retry_refused_start = _CODEX_DRIVER.retry_refused_start
 
 # Claude Code 只接受明確設定的授權；桌面 App 或使用者設定目錄裡的登入狀態一律不讀。
 AUTH_ENVIRONMENT = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")
@@ -129,9 +130,13 @@ class ClaudeCodeDriver(CodexCliDriver):
             "DISABLE_ERROR_REPORTING": "1",
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
         })
-        try:
+        started = 0.0
+
+        def launch() -> subprocess.CompletedProcess[str]:
+            # 只計模型行程本身的時間，不含等待系統允許啟動的時間。
+            nonlocal started
             started = time.perf_counter()
-            completed = subprocess.run(
+            return subprocess.run(
                 command,
                 shell=False,
                 cwd=directory / "workspace",
@@ -143,6 +148,9 @@ class ClaudeCodeDriver(CodexCliDriver):
                 check=False,
                 env=environment,
             )
+
+        try:
+            completed = retry_refused_start(launch)
             elapsed_ms = (time.perf_counter() - started) * 1000
         except subprocess.TimeoutExpired as error:
             raise EvaluationIntegrityError("claude_cli_timeout") from error

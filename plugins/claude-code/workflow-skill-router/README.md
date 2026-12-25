@@ -4,13 +4,13 @@ Workflow Skill Router picks the Skill that should lead the current phase of a ta
 
 This Plugin packages a Claude Code version of the Router SKILL, the same deterministic MCP server used by the Codex Plugin, and the local R0 Python control plane. Capabilities that require a verified host or configured model adapter fail closed instead of pretending to be locally available.
 
-Claude Code support starts with `v2.1.0`; the published release is `v2.1.2`.
+Claude Code support starts with `v2.1.0`; the published release is `v2.2.0`.
 
 ## Requirements
 
 - Claude Code with Plugin support
 - Node.js 24 or newer on the `PATH` that launches Claude Code
-- Python 3.11 or newer (`py -3.11` or `python` on Windows, `python3` or `python` elsewhere)
+- Python 3.11 or newer (`py -3` or `python` on Windows, `python3` or `python` elsewhere)
 
 The Plugin already contains the MCP bundle and Python runtime archive. It ships no `package.json`, so Claude Code installs no npm dependencies, and it does not install, activate, or download other Skills or packages.
 

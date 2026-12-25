@@ -8,6 +8,8 @@ This document gives maintainers one compact map of the V2 trust and execution bo
 - [ADR 0002: Release assets outside Git](../adr/0002-release-assets-outside-git.md) defines source-built packages, provenance, channel behavior, and the separation between product and persisted-schema versions.
 - [ADR 0003: Deterministic support consent](../adr/0003-deterministic-support-consent-state-machine.md) moves explicit-lock support decisions from model route rewriting into a persisted fail-closed MCP state machine.
 - [ADR 0004: Explainable classification and runtime modes](../adr/0004-explainable-classification-and-runtime-modes.md) freezes classification provenance, local-versus-Host authority, and runtime readiness boundaries.
+- [ADR 0007: Run phases that the caller lists](../adr/0007-run-caller-supplied-phases.md) lets a phased plan run without a Profile.
+- [ADR 0006: List usable tools and derive bookkeeping fields](../adr/0006-list-usable-tools-and-derive-bookkeeping.md) limits the default tool list and makes session and replay fields optional.
 
 ## System context
 
@@ -43,9 +45,9 @@ Discovery merges filesystem metadata, Plugin handshake facts, agent observations
 
 Classification happens before execution work. Goal status and side questions are control/read-only requests. Native Goal progress or steer establishes the outer `managed-goal` envelope; the Router never mutates native Codex Goal from local state. For a detached request or the current work item, the Router then considers `requested_work_mode`, the deterministic structural analyzer, a deterministic Profile route, and the builtin fallback, in that order.
 
-The analyzer revision is `deterministic-objective-v2`. It records `classification_source` and `classification_reason_codes` so the result is explainable and replayable. It analyzes bounded structural signals; it does not understand every task semantically and never authorizes Skills, tools, or side effects. A semantic adapter may suggest a candidate but cannot directly rewrite a persisted route.
+The analyzer revision is `deterministic-objective-v3`. It records `classification_source` and `classification_reason_codes` so the result is explainable and replayable. It analyzes bounded structural signals; it does not understand every task semantically and never authorizes Skills, tools, or side effects. A semantic adapter may suggest a candidate but cannot directly rewrite a persisted route.
 
-`deterministic-objective-v2` adds common Traditional Chinese repair, requirements, cross-project, and progress-retention signals, and ignores negated long-running signals. Existing records retain their original classifier revision on replay.
+`deterministic-objective-v3` extracts requested actions rather than counting keywords, and ignores nouns, negated actions, and subordinate clauses. Long-running work needs two independent structural signals, such as several repositories plus sessions to resume; a repair or question that only describes such a system stays small. Released `v2.1.x` uses `deterministic-objective-v2`. Existing records retain their original classifier revision on replay. See the [labelled corpus and its limits](../../evaluation/v2/classifier/README.md).
 
 Explicit user-selected SKILLs create a lock; Router-recommended support needs consent only when it falls outside that lock. The phase state machine derives transitions from observations, state versions, plan revisions, evidence digests, and side-effect outcomes.
 
@@ -57,9 +59,9 @@ Managed Goal orchestration maintains a dependency graph but never mutates the na
 
 `v2.0.2` has 12 tools: **4 always local-ready + 3 Router-owned conditional-local**, 2 verified-Host-required, and 3 configured-adapter-required. The release includes the local work loop, but not the later Adaptive Workflow Memory implementation.
 
-### v2.1.x and development branch (`development-main`)
+### v2.1.x, v2.2.0, and development branch (`development-main`)
 
-`v2.1.0` adds 8 Memory tools, for 20 total; Memory is default-off. This table describes `v2.1.2` and the current checkout.
+`v2.1.0` adds 8 Memory tools, for 20 total; Memory is default-off. This table describes `v2.1.2`, `v2.2.0`, and the current checkout. Since `v2.2.0` the server lists only the tools an installation can use: the seven planning tools by default, the Memory tools once a personal Memory policy or Memory history exists, and all 20 with `WORKFLOW_SKILL_ROUTER_TOOLS=all`.
 
 | Availability | Tools | Conditions |
 | --- | --- | --- |
@@ -77,7 +79,7 @@ Managed Goal orchestration maintains a dependency graph but never mutates the na
 
 Fail-closed examples:
 
-- In `v2.0.2`, `v2.1.0`, `v2.1.1`, `v2.1.2`, and development main, Native Goal work returns each tool's verified-Host requirement and leaves Goal state unchanged.
+- In `v2.0.2`, `v2.1.0`, `v2.1.1`, `v2.1.2`, `v2.2.0`, and development main, Native Goal work returns each tool's verified-Host requirement and leaves Goal state unchanged.
 - Missing graphs request local creation or replay; corrupt graphs return only a sanitized `internal-error` correlation.
 - A missing activation receipt prevents a Host transition even if a Router-local advisory gate passed.
 - A semantic route candidate remains advisory and cannot replace the persisted deterministic route.

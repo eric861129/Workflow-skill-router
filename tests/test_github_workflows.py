@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
@@ -61,21 +62,12 @@ class GitHubWorkflowTests(unittest.TestCase):
         trusted_release_path_safety_newline: str = "\n",
     ) -> tuple[str, str]:
         subprocess.run(["git", "init", "--quiet"], cwd=directory, check=True)
-        subprocess.run(
-            ["git", "config", "user.name", "Release Test"],
-            cwd=directory,
-            check=True,
-        )
-        subprocess.run(
-            ["git", "config", "user.email", "release-test@example.invalid"],
-            cwd=directory,
-            check=True,
-        )
-        subprocess.run(
-            ["git", "config", "core.autocrlf", "false"],
-            cwd=directory,
-            check=True,
-        )
+        # One write replaces three `git config` processes in every fixture.
+        with (directory / ".git" / "config").open("a", encoding="utf-8", newline="\n") as config:
+            config.write(
+                "[user]\n\tname = Release Test\n\temail = release-test@example.invalid\n"
+                "[core]\n\tautocrlf = false\n"
+            )
 
         release = directory / "release"
         notes = release / "notes"
@@ -1047,8 +1039,8 @@ class GitHubWorkflowTests(unittest.TestCase):
             "nested/LPT\u00b3.json",
         )
 
-        for unsafe_path in unsafe_paths:
-            with self.subTest(unsafe_path=unsafe_path), tempfile.TemporaryDirectory() as directory:
+        def run_gate(unsafe_path: str) -> tuple[subprocess.CompletedProcess[str], bool]:
+            with tempfile.TemporaryDirectory() as directory:
                 repository = Path(directory)
                 _, trusted_revision = self._create_release_fixture(
                     repository,
@@ -1059,10 +1051,16 @@ class GitHubWorkflowTests(unittest.TestCase):
                 result, output_path = self._run_publication_gate(
                     repository, trusted_revision
                 )
+                return result, output_path.exists()
 
+        # Each path has its own repository, so the slow Git processes can overlap.
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            outcomes = list(pool.map(run_gate, unsafe_paths))
+        for unsafe_path, (result, published) in zip(unsafe_paths, outcomes, strict=True):
+            with self.subTest(unsafe_path=unsafe_path):
                 self.assertEqual(1, result.returncode, result.stderr)
                 self.assertIn("unsafe file path", result.stderr)
-                self.assertFalse(output_path.exists())
+                self.assertFalse(published)
 
     def test_release_rechecks_remote_tag_before_any_publish_side_effect(self) -> None:
         release_job = workflow_job_body("release-v2.yml", "release")

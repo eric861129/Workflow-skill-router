@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "source": {
     "path": "site/src/data/router-demo-v2.generated.json",
-    "sha256": "09bce25a34bc48a5d80934c800c715fbff971a1129258c26a1a53af0054501b5"
+    "sha256": "0b650a615feaa251a5c56114c951b2c97b3cca5b322baf6638f5ce3b97d799b0"
   },
   "presentation": {
     "source_preset_ids": [
@@ -32,13 +32,13 @@
       "codec": "webp"
     },
     "webm": {
-      "sha256": "121174eac3a08296f1e203313bdeaa5e41f94e4a3151780990cd1bfb98e861cb",
+      "sha256": "fd7ca3960a2c8a27df189ca99f413d89d699b9841b065cd4324d412e3945a750",
       "width": 1280,
       "height": 720,
       "codec": "vp9"
     },
     "mp4": {
-      "sha256": "7b35e7e960038c5ac2a572415de527b5930f234a910511925fa56dcc41d93737",
+      "sha256": "0740f25d5f0f504d1213466df13cfae371edd562b272e8dd40c5020701f8f3e3",
       "width": 1280,
       "height": 720,
       "codec": "h264"

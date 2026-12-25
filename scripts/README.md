@@ -32,6 +32,12 @@ Checks rendered local links and media references in Markdown and MDX files. Fenc
 python scripts/check-markdown-links.py .
 ```
 
+## Measurements
+
+`benchmark-runtime.py` measures start time, tool latency, and tool-definition size. `score-classifier.py` scores the objective classifier against its labelled corpus. Neither calls a model.
+
+`measure-host-tokens.py` runs real Codex sessions and uses your quota, so it needs `--confirm-live-run`. Its published results are in [`evaluation/v2/host-tokens.md`](../evaluation/v2/host-tokens.md).
+
 ## Generated V2 contracts
 
 ```bash

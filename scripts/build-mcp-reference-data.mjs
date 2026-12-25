@@ -43,7 +43,7 @@ async function listTools() {
   const stateDirectory = await mkdtemp(path.join(os.tmpdir(), "workflow-skill-router-reference-"));
   const child = spawn(process.execPath, [path.join(pluginRoot, "mcp", "server.bundle.mjs")], {
     cwd: pluginRoot,
-    env: { ...process.env, WORKFLOW_SKILL_ROUTER_DATA_DIR: stateDirectory },
+    env: { ...process.env, WORKFLOW_SKILL_ROUTER_DATA_DIR: stateDirectory, WORKFLOW_SKILL_ROUTER_TOOLS: "all" },
     shell: false,
     stdio: ["pipe", "pipe", "pipe"],
   });
