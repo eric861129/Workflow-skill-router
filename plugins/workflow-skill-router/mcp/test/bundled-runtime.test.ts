@@ -1,14 +1,25 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { copyFile, mkdir, mkdtemp, readFile, rmdir, unlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-// On Windows, child.kill() terminates the server without running its SIGTERM
-// handler, so the Python bridge it spawned may hold its working directory open
-// until it notices stdin closed. Retry only that EBUSY; a directory that is not
-// empty still fails, so cleanup keeps proving the test left nothing behind.
+// End the session as a Host does: close stdin and let the server stop its Python
+// bridge. On Windows, child.kill() skips the server's shutdown, so the orphaned
+// bridge can still hold the database and its working directory during cleanup.
+async function endSession(child: ChildProcessWithoutNullStreams): Promise<void> {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise<void>((resolve) => { child.once("exit", () => resolve()); });
+  const forced = setTimeout(() => child.kill(), 10_000);
+  child.stdin.end();
+  await exited;
+  clearTimeout(forced);
+}
+
+// Windows may release a finished process's working directory a moment late. Retry
+// only that EBUSY; a directory that is not empty still fails, so cleanup keeps
+// proving the test left nothing behind.
 async function removeReleasedDirectory(directory: string): Promise<void> {
   for (let attempt = 1; ; attempt += 1) {
     try {
@@ -144,12 +155,7 @@ async function initializedServerInfo(pluginRoot: string): Promise<Record<string,
     assert.notEqual(serverInfo, null, JSON.stringify(initialized));
     return serverInfo as Record<string, unknown>;
   } finally {
-    child.kill();
-    await new Promise<void>((resolve) => {
-      if (child.exitCode !== null) return resolve();
-      child.once("exit", () => resolve());
-      setTimeout(resolve, 2_000);
-    });
+    await endSession(child);
     for (const name of ["router-v2.sqlite3", "router-v2.sqlite3-wal", "router-v2.sqlite3-shm"]) {
       await unlink(path.join(stateDirectory, name)).catch((error: NodeJS.ErrnoException) => {
         if (error.code !== "ENOENT") throw error;
@@ -453,12 +459,7 @@ test("bundled MCP server resolves the runtime inside the installed plugin", asyn
     assert.match(String(unavailableResult.content?.[0]?.text), /capability-unavailable/);
     assert.match(String(unavailableResult.content?.[0]?.text), /verified-host-scheduler/);
   } finally {
-    child.kill();
-    await new Promise<void>((resolve) => {
-      if (child.exitCode !== null) return resolve();
-      child.once("exit", () => resolve());
-      setTimeout(resolve, 2_000);
-    });
+    await endSession(child);
     for (const name of ["router-v2.sqlite3", "router-v2.sqlite3-wal", "router-v2.sqlite3-shm"]) {
       await unlink(path.join(stateDirectory, name)).catch((error: NodeJS.ErrnoException) => {
         if (error.code !== "ENOENT") throw error;
