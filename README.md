@@ -38,7 +38,7 @@ Claude Code reads the workspace Profile from `.claude/workflow-skill-router.json
 
 ### Codex Plugin + MCP
 
-Current published V2 release: `2.2.0`, the [performance and usability release](#new-in-v220). Version 2.2.1, a prepared candidate that has not been published, states more clearly when a named Skill locks the route and updates the bundled MCP SDK. Use the pinned release for a normal Codex installation; `v2.1.0` added the Claude Code Plugin and opt-in Workflow Memory; Memory keeps persistent local plans and consent records alongside the routing instructions.
+The published release is **v2.2.1**, a patch on the [performance and usability release](#new-in-v220). It states more clearly when a named Skill locks the route, updates the bundled MCP SDK, and [keeps the MCP server running](site/src/content/docs/guides/whats-new.md) in one more case where Windows refuses to start Python. Use this pinned release for a normal Codex installation; `v2.1.0` added the Claude Code Plugin and opt-in Workflow Memory; Memory keeps persistent local plans and consent records alongside the routing instructions.
 
 ```sh
 codex plugin marketplace add eric861129/Workflow-skill-router --ref v2.2.1

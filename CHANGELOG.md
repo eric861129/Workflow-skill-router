@@ -4,7 +4,7 @@ All notable changes to Workflow Skill Router are documented here.
 
 ## Unreleased
 
-## 2.2.1 (prepared candidate)
+## 2.2.1
 
 ### Fixed
 
@@ -26,6 +26,9 @@ All notable changes to Workflow Skill Router are documented here.
 
 ### Changed
 
+- Promoted reviewed, source-bound `2.2.1` metadata for trusted workflow
+  publication. No model run was made on the frozen source; the maintainer
+  attestation records that exception and the two earlier runs it rests on.
 - Updated `@modelcontextprotocol/sdk` to 1.32.3 and `@cfworker/json-schema` to
   4.1.9 in the shipped MCP bundle. Malformed MCP messages now stop collecting
   validation issues after ten per array or record.

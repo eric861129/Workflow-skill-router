@@ -38,7 +38,7 @@ Claude Code 會先讀 `.claude/workflow-skill-router.json`，沒有時才讀 `.c
 
 ### Codex Plugin + MCP
 
-目前已發布的 V2 正式版：`2.2.0`，[大幅改善效能與易用性](#v220-的新功能)。2.2.1 是已準備好的候選版本，尚未發布；它更清楚說明何時才算由你指定 Skill，並更新內附的 MCP SDK。一般的 Codex 安裝請固定使用發布版本；`v2.1.0` 新增 Claude Code Plugin 與需自行啟用的 Workflow Memory，除了路由指引，也會在本機保存計畫與同意紀錄。
+已發布版本為 **v2.2.1**，是[大幅改善效能與易用性](#v220-的新功能)之後的修補版。它更清楚說明何時才算由你指定 Skill，更新內附的 MCP SDK，並補上一種 Windows 拒絕啟動 Python 時[仍讓 MCP server 繼續運作](site/src/content/docs/zh-tw/guides/whats-new.md)的情況。一般的 Codex 安裝請固定使用這個版本；`v2.1.0` 新增 Claude Code Plugin 與需自行啟用的 Workflow Memory，除了路由指引，也會在本機保存計畫與同意紀錄。
 
 ```sh
 codex plugin marketplace add eric861129/Workflow-skill-router --ref v2.2.1
