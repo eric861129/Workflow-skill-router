@@ -157,8 +157,8 @@ class ReleaseArtifactTests(unittest.TestCase):
             ).read_text(encoding="utf-8")
         )
         packages = {package["name"]: package for package in sbom["packages"]}
-        self.assertEqual("1.32.2", packages["@modelcontextprotocol/sdk"]["versionInfo"])
-        self.assertEqual("4.1.1", packages["@cfworker/json-schema"]["versionInfo"])
+        self.assertEqual("1.32.3", packages["@modelcontextprotocol/sdk"]["versionInfo"])
+        self.assertEqual("4.1.9", packages["@cfworker/json-schema"]["versionInfo"])
         self.assertEqual("4.6.7", packages["zod"]["versionInfo"])
         self.assertEqual("BUILD_TOOL", packages["esbuild"]["primaryPackagePurpose"])
 

@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: npm
@@ -66,7 +66,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: npm
@@ -115,7 +115,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: npm
@@ -129,6 +129,28 @@ jobs:
       - name: Run documentation site visual regression tests
         working-directory: site
         run: npm run test:site:visual
+
+  dependency-advisories:
+    # 新公告隨時會出現，所以這裡只亮紅燈，不列入必要檢查，避免擋住無關的變更。
+    name: Dependency advisories (${{ matrix.project }}, not required)
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [plugins/workflow-skill-router, site]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Reject High and Critical advisories in the lockfile
+        working-directory: ${{ matrix.project }}
+        run: npm audit --package-lock-only --audit-level=high
 
   required-v2:
     name: Required cross-platform V2 gate

@@ -24,6 +24,7 @@ jobs:
     outputs:
       source_revision: ${{ steps.source.outputs.source_revision }}
       release_tag: ${{ steps.source.outputs.release_tag }}
+      release_tag_exists: ${{ steps.frozen.outputs.release_tag_exists }}
     steps:
       - name: Verify trusted release dispatch
         shell: python
@@ -59,6 +60,7 @@ jobs:
           --trusted-revision "$TRUSTED_METADATA_REVISION"
           --github-output "$GITHUB_OUTPUT"
       - name: Verify declared frozen release source
+        id: frozen
         shell: python
         env:
           DECLARED_REVISION: ${{ steps.source.outputs.source_revision }}
@@ -105,6 +107,9 @@ jobs:
                       "Existing release tag does not match declared release source revision."
                   )
 
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"release_tag_exists={'true' if remote_refs else 'false'}\n")
+
   preflight:
     name: V2 preflight (${{ matrix.os }})
     needs: resolve-source
@@ -127,7 +132,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: npm
@@ -188,7 +193,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: npm
@@ -210,6 +215,11 @@ jobs:
                   f"checked out revision {actual_revision!r} does not match "
                   f"declared release source revision {expected_revision!r}"
               )
+      - name: Reject a new release with High or Critical Plugin advisories
+        # 標籤已存在代表正在補完同一次發布；此時才出現的新公告不應讓發布卡在一半。
+        if: ${{ needs.resolve-source.outputs.release_tag_exists != 'true' }}
+        working-directory: plugins/workflow-skill-router
+        run: npm audit --package-lock-only --omit=dev --audit-level=high
       - name: Install Plugin/MCP dependencies
         working-directory: plugins/workflow-skill-router
         run: npm ci
@@ -233,7 +243,7 @@ jobs:
           (cd dist/release && sha256sum --check checksums.sha256)
       - name: Mint scoped release App token
         id: release-app-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.WSR_RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.WSR_RELEASE_APP_PRIVATE_KEY }}
@@ -388,7 +398,7 @@ jobs:
           persist-credentials: false
       - name: Mint least-privilege target App token
         id: target-app-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.WSR_RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.WSR_RELEASE_APP_PRIVATE_KEY }}

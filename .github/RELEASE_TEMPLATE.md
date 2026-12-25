@@ -53,6 +53,7 @@ For privileged UI or API application of the remote settings, see
 ## Supply Chain
 
 - [ ] Artifacts were built from the clean tagged source revision.
+- [ ] `npm audit` reports no High or Critical finding for the Plugin lockfile.
 - [ ] Deterministic build comparison passed.
 - [ ] `checksums.sha256` covers every release asset.
 - [ ] SPDX SBOM is attached.

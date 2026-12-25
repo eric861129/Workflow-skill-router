@@ -1062,6 +1062,39 @@ class GitHubWorkflowTests(unittest.TestCase):
                 self.assertIn("unsafe file path", result.stderr)
                 self.assertFalse(published)
 
+    def test_new_release_is_blocked_by_severe_plugin_advisories(self) -> None:
+        source_job = workflow_job_body("release-v2.yml", "resolve-source")
+        release_job = workflow_job_body("release-v2.yml", "release")
+        step = release_job.split(
+            "      - name: Reject a new release with High or Critical Plugin advisories\n"
+        )[1].split("      - name: ")[0]
+
+        self.assertIn("npm audit --package-lock-only --omit=dev --audit-level=high", step)
+        self.assertIn("working-directory: plugins/workflow-skill-router", step)
+        # 只有補完既有標籤的發布可以略過；其他情況（包含輸出遺失）都必須稽核。
+        self.assertIn(
+            "if: ${{ needs.resolve-source.outputs.release_tag_exists != 'true' }}", step
+        )
+        self.assertNotIn("continue-on-error", step)
+        self.assertIn(
+            "release_tag_exists: ${{ steps.frozen.outputs.release_tag_exists }}", source_job
+        )
+        self.assertIn("release_tag_exists={'true' if remote_refs else 'false'}", source_job)
+        self.assertLess(
+            release_job.index("npm audit"),
+            release_job.index("- name: Mint scoped release App token"),
+        )
+
+    def test_dependency_advisories_are_reported_without_blocking_other_changes(self) -> None:
+        job = workflow_job_body("validate.yml", "dependency-advisories")
+
+        self.assertIn("project: [plugins/workflow-skill-router, site]", job)
+        self.assertIn("npm audit --package-lock-only --audit-level=high", job)
+        self.assertNotIn("continue-on-error", job)
+        self.assertNotIn(
+            "dependency-advisories", workflow_job_body("validate.yml", "required-v2")
+        )
+
     def test_release_rechecks_remote_tag_before_any_publish_side_effect(self) -> None:
         release_job = workflow_job_body("release-v2.yml", "release")
         guard_name = "Create or verify immutable release tag"
