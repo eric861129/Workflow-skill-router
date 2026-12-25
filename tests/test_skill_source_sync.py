@@ -73,6 +73,24 @@ class SkillSourceSyncTests(unittest.TestCase):
         self.assertIn("執行前宣告預計使用的 SKILL", combined)
         self.assertIn("完成後列出實際使用的 SKILL", combined)
 
+    def test_only_a_skill_named_by_the_user_locks_the_route(self) -> None:
+        # Hosts always load SKILL.md but read references on demand, so the rule must be in both.
+        skill = (SOURCE / "SKILL.md").read_text(encoding="utf-8")
+        protocol = (SOURCE / "references/routing-protocol.md").read_text(
+            encoding="utf-8"
+        )
+        for name, text in (("SKILL.md", skill), ("routing-protocol.md", protocol)):
+            with self.subTest(file=name):
+                rule = next(
+                    (line for line in text.splitlines() if "SKILL 名稱或 ID 才算指定" in line),
+                    "",
+                )
+                for not_a_lock in ("任務條件", "能力清單", "Profile", "不可用"):
+                    self.assertIn(not_a_lock, rule)
+                self.assertIn("`auto`", text)
+                self.assertIn("`explicit-locked`", text)
+        self.assertIn("指回先前點名的 SKILL，仍算指定", protocol)
+
     def test_canonical_skill_defines_generic_capability_mapping_contract(self) -> None:
         skill = (SOURCE / "SKILL.md").read_text(encoding="utf-8")
         protocol = (SOURCE / "references/routing-protocol.md").read_text(

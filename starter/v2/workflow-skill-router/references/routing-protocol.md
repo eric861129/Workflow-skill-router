@@ -11,6 +11,8 @@ SKILL.md 決策規則的完整版本，只在選擇或同意規則有疑問時�
 ## 選擇
 
 4. 未指定 SKILL 時採 `auto`：先依 `workspace profile > personal profile > built-in` 解析 Personal Routing Profile，再選擇最小必要組合，不為 Router 自己推薦的輔助 SKILL 額外詢問同意。使用者當次明確指定 SKILL 時，Explicit Skill Lock 高於所有 Profile 偏好。
+   - 使用者自己說出 SKILL 名稱或 ID 才算指定。任務條件需要某項能力、能力清單列出某個 SKILL、Profile 命中、Router 自己的推薦，或能力目前不可用，都不會把 `auto` 變成 `explicit-locked`。
+   - 使用者用代稱指回先前點名的 SKILL，仍算指定。
 5. 先以 capability descriptor 的 `description、domains、stages` 判斷語意覆蓋，再以目前決策瓶頸或第一個可執行 Phase 選 Primary。
 6. Support 只保留目前 Phase 與 immediate exit gate 不可缺少的能力。只有必須在目前 Phase 結束前實際啟用的能力，才可列入 support_skills。定義、描述或規劃 exit evidence 不等於啟用 verification SKILL；若 Primary 能自行完成目前 Phase 與 exit gate 定義，support_skills 必須為空。
 7. 未來 Phase 的能力不得提前列入目前 support_skills。Phase transition 後建立新 route，不沿用或聚合舊 route。

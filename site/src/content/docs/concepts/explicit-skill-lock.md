@@ -19,6 +19,8 @@ When no SKILL is named, selection mode is `auto`; the Router chooses minimal sup
 | `only` | Constrain routing to the named set; no added support is allowed. |
 | `all` | Every named SKILL must be covered; added support remains consent-scoped. |
 
+Only a SKILL that the user names, by name or ID, counts. Pointing back to a SKILL named earlier also counts. A task requirement, a capability list, a Profile match, the Router's own recommendation, or an unavailable capability never turns `auto` into `explicit-locked`.
+
 The public MCP input accepts `use`, `only`, and `all`; it does not accept internal routing values. No directive grants SKILL activation or authority. Activation remains gated, and Host permission remains authoritative for file writes, deployment, messages, secrets, and production access. If a named SKILL is unavailable or insufficient, the Router narrows the outcome or reports a block; it does not automatically fall back or silently substitute.
 
 In Plugin mode, consent is not a second free-form route generation. `propose_support_consent` persists the current Phase route and concrete support set before the question is shown. The follow-up model turn classifies only `approved`, `rejected`, or `unclear`; `transition_support_consent` materializes the bound route and rejects stale scope, revision, or context. Skill-only mode follows the same policy as advisory instructions but cannot claim durable enforcement.
