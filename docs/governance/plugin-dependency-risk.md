@@ -1,13 +1,13 @@
 # Plugin Dependency Security Decision
 
-**Reviewed:** 2026-11-01
+**Reviewed:** 2026-12-25
 **Scope:** Plugin production dependencies and documentation site build dependencies
 
 ## Resolved findings
 
 The production lockfile now uses `@modelcontextprotocol/sdk` **1.32.2**,
-`@hono/node-server` **2.1.5**, `fast-uri` **3.1.9**, `proxy-addr` **2.0.8**,
-`hono` **4.13.13**, `ip-address` **10.7.4**, `qs` **6.16.1**,
+`@hono/node-server` **2.1.13**, `fast-uri` **3.1.9**, `proxy-addr` **2.0.8**,
+`hono` **4.13.27**, `cross-spawn` **7.1.2**, `ip-address` **10.7.4**, `qs` **6.16.1**,
 `body-parser` **2.4.0**, and `zod` **4.6.7**.
 The compatible SDK update and transitive dependency refresh resolve all seven
 affected package entries in the pre-update npm audit, including the previous
@@ -35,11 +35,28 @@ strings are emitted as `"type": ["string", "null"]` instead of an equivalent
 `anyOf`. Memory `date-time` fields now require seconds; the runtime already
 writes millisecond UTC timestamps, so valid output is unchanged.
 
+On 2026-12-25, eleven more alerts were closed in the same lockfile:
+
+- `cross-spawn` below 7.1.1: [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) (Critical),
+  [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh) and [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) (High).
+  They concern command and argument injection on Windows. Only the SDK's stdio
+  *client* needs this package; the Plugin runs the stdio *server*.
+- `hono` below 4.13.26 and `@hono/node-server` below 2.1.6: six and two
+  Moderate or Low advisories in HTTP server code.
+
+None of the three packages is in the shipped `mcp/server.bundle.mjs`, and the
+bundle is byte-identical after a rebuild with the new versions.
+
+`v2.2.0` was published on 2026-12-25 with the older lockfile. The two High
+`cross-spawn` advisories were already public by then, and the audit was not
+rerun for that candidate, so it did not meet the release gate below. Its shipped
+bundle does not contain the affected code.
+
 ## Current audit and exposure boundary
 
 `npm audit --omit=dev` reported **zero findings** on 2026-10-19 for this
 lockfile, and a full `npm audit` reported zero findings again on 2026-11-01
-after the updates above. These are dated registry results, not a claim that
+and on 2026-12-25 after the updates above. These are dated registry results, not a claim that
 future advisories cannot apply. There is no active dependency exception for
 this lockfile.
 
@@ -95,6 +112,25 @@ and `fast-uri` (a build-time dependency) moved to **3.1.9** for the same four
 advisories as the Plugin. The parser override still holds
 `postcss-selector-parser` at 7.1.6 under `postcss-nested` 6.2.0, and a full
 `npm audit` reported **zero findings**.
+
+On **2026-12-25**, fourteen site alerts and one finding that only `npm audit`
+listed were closed:
+
+- Vite **8.3.8** for [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) (Critical). It affects a
+  development server that is exposed to a network, not the published static site.
+- Astro **7.4.7**, the first version with both Astro fixes; the manifest floor
+  is the same.
+- `domutils` **4.1.2** (two High) and `css-what` **8.1.0**, through
+  `css-select` **7.0.0**. SVGO 4.1.0 still asks for the previous major versions,
+  so an npm override scoped to `svgo` selects the fixed ones.
+- `postcss-selector-parser` **7.1.8**, `semver` **7.8.6**, and `ws` **8.23.3**
+  ([GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr), High, test tools only).
+
+The SVGO override crosses major versions. It was checked with a clean `npm ci`,
+a 72-page production build, and **38 passing browser smoke and visual tests**.
+The visible text and every inline SVG on all 72 pages are the same as before. A
+full `npm audit` reported **zero findings**. Remove the override when SVGO
+accepts the fixed versions itself.
 
 Recheck on every site dependency change. Keep the override until the upstream
 dependency chain accepts a fixed parser without it; remove it only after a

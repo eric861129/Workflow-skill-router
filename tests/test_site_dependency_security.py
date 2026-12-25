@@ -23,8 +23,8 @@ class SiteDependencySecurityTests(unittest.TestCase):
         for path, package in lock["packages"].items():
             if path.endswith("node_modules/postcss-selector-parser"):
                 with self.subTest(path=path):
-                    # GHSA-rj75-hqrm-r3gf：所有層級的相依套件都必須包含修補。
-                    self.assertGreaterEqual(version_tuple(package["version"]), (7, 1, 6))
+                    # GHSA-rj75-hqrm-r3gf、GHSA-67xj-gfww-g738：所有層級的相依套件都必須包含修補。
+                    self.assertGreaterEqual(version_tuple(package["version"]), (7, 1, 8))
 
     def test_locked_uri_parsers_include_scheme_and_host_fixes(self) -> None:
         lock = json.loads(LOCKFILE.read_text(encoding="utf-8"))
@@ -34,9 +34,29 @@ class SiteDependencySecurityTests(unittest.TestCase):
                     # GHSA-w74x-v6f9-j3xg、GHSA-wjr9-j795-jxcr 等四項：3.1.9 起修補。
                     self.assertGreaterEqual(version_tuple(package["version"]), (3, 1, 9))
 
+    def test_locked_build_tools_include_reviewed_security_fixes(self) -> None:
+        lock = json.loads(LOCKFILE.read_text(encoding="utf-8"))
+        minimum_versions = {
+            "css-what": (8, 1, 0),
+            "domutils": (4, 1, 0),
+            "semver": (7, 8, 6),
+            "vite": (8, 3, 7),
+            "ws": (8, 23, 0),
+        }
+        for name, minimum in minimum_versions.items():
+            locked = [
+                package["version"]
+                for path, package in lock["packages"].items()
+                if path.endswith(f"node_modules/{name}")
+            ]
+            self.assertTrue(locked, name)
+            for version in locked:
+                with self.subTest(package=name, version=version):
+                    self.assertGreaterEqual(version_tuple(version), minimum)
+
     def test_locked_image_pipeline_includes_reviewed_security_fixes(self) -> None:
         lock = json.loads(LOCKFILE.read_text(encoding="utf-8"))
-        for name, minimum in (("astro", (7, 2, 8)), ("sharp", (0, 35, 5))):
+        for name, minimum in (("astro", (7, 4, 7)), ("sharp", (0, 35, 5))):
             with self.subTest(package=name):
                 self.assertGreaterEqual(
                     version_tuple(lock["packages"][f"node_modules/{name}"]["version"]),
@@ -48,7 +68,7 @@ class SiteDependencySecurityTests(unittest.TestCase):
 
         self.assertGreaterEqual(
             version_tuple(package["dependencies"]["astro"].lstrip("^~")),
-            (7, 2, 8),
+            (7, 4, 7),
         )
 
     def test_site_declares_starlight_version_compatible_with_astro_7(self) -> None:
