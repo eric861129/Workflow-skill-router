@@ -27,6 +27,7 @@ LOCAL_WORK_STATUSES = frozenset({
 })
 
 ROUTER_LOCAL_SINGLE_COMPLETION_CHECK_ID = "router-local-single-completed"
+ROUTER_LOCAL_PHASE_COMPLETION_CHECK_ID = "router-local-phase-completed"
 
 
 class LocalWorkGraphCorruption(RuntimeError):

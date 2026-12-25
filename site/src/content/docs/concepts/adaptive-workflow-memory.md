@@ -3,7 +3,7 @@ title: Adaptive Workflow Memory
 description: An opt-in, local-first memory layer that learns repeatable routing without taking ownership away from the user.
 ---
 
-Adaptive Workflow Memory turns repeated, successful routing outcomes into reviewable routing knowledge. It is deliberately **default-off**. Installing the Plugin or listing the Memory tools does not start capture, create the Optional Memory DB, change a Profile, or send telemetry. The development version lists the eight Memory tools only after you add a personal Memory policy and restart the session.
+Adaptive Workflow Memory turns repeated, successful routing outcomes into reviewable routing knowledge. It is deliberately **default-off**. Installing the Plugin or listing the Memory tools does not start capture, create the Optional Memory DB, change a Profile, or send telemetry. Since `v2.2.0` the server lists the eight Memory tools only after you add a personal Memory policy and restart the session.
 
 ## Four autonomy levels
 

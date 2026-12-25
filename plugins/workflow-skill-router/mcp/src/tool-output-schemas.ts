@@ -22,7 +22,7 @@ const supportConsent = z.object({
 }).strict();
 const plannedSkillPhase = z.object({
   phase_id: z.string(),
-  primary_skill_id: z.string(),
+  primary_skill_id: z.string().nullable(),
   support_skill_ids: z.array(z.string()).max(3),
   exit_gate: z.string(),
 }).strict();

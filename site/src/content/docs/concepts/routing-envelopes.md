@@ -27,6 +27,15 @@ The structural analyzer records `classifier_revision: deterministic-objective-v3
 
 The rules can still be wrong. If you already know the shape of the work, say so or set `requested_work_mode`; an explicit choice always wins.
 
+### How a phased plan gets its phases
+
+The Router never invents phases. From v2.2.0 they come from one of two places:
+
+- a matching [Profile](/Workflow-skill-router/concepts/personal-routing-profiles/), which also names the Skill for each phase and takes precedence; or
+- `phases` in the `plan_work` call, for example `["design", "build", "verify"]`. Your agent fills this in. Each phase becomes one work item, and the next one opens when the previous one passes its gate.
+
+Without either, `get_next_work` returns `decomposition-required`, and the agent plans again with `phases`.
+
 <a id="example"></a>
 ## State, input, and output example
 
@@ -51,9 +60,9 @@ The rules can still be wrong. If you already know the shape of the work, say so 
 
 `v2.0.2` has 12 tools: **4 always local-ready + 3 Router-owned conditional-local**, 2 verified-Host-required, and 3 configured-adapter-required. The release includes the local work loop, but not the later Adaptive Workflow Memory implementation.
 
-### v2.1.x and development branch (`development-main`)
+### v2.1.x, v2.2.0, and development branch (`development-main`)
 
-`v2.1.0` adds 8 Memory tools, for 20 total; Memory is default-off. This table describes `v2.1.2` and the current checkout. The current checkout lists only the tools an installation can use: the seven planning tools by default, the Memory tools once a personal Memory policy or Memory history exists, and all 20 with `WORKFLOW_SKILL_ROUTER_TOOLS=all`.
+`v2.1.0` adds 8 Memory tools, for 20 total; Memory is default-off. This table describes `v2.1.2`, `v2.2.0`, and the current checkout. Since `v2.2.0` the server lists only the tools an installation can use: the seven planning tools by default, the Memory tools once a personal Memory policy or Memory history exists, and all 20 with `WORKFLOW_SKILL_ROUTER_TOOLS=all`.
 
 | Availability | Tools | Conditions |
 | --- | --- | --- |
@@ -75,7 +84,7 @@ The rules can still be wrong. If you already know the shape of the work, say so 
 - A large request forced into `single` loses phase-specific capability and evidence checks.
 - A copy edit forced into `managed-goal` creates needless state and consent overhead.
 - Reusing one route across phases keeps stale capabilities active after the work changes.
-- In `v2.0.2`, `v2.1.0`, `v2.1.1`, `v2.1.2`, and development main, Native Goal work uses each tool's verified Host capability and does not mutate native Codex Goal.
+- In `v2.0.2`, `v2.1.0`, `v2.1.1`, `v2.1.2`, `v2.2.0`, and development main, Native Goal work uses each tool's verified Host capability and does not mutate native Codex Goal.
 - A missing Router-owned graph requests local graph creation or replay; it does not switch to an invented Host path.
 - A corrupt graph returns a sanitized `internal-error`; corruption details stay in internal diagnostics.
 - A passing Router-local gate is only advisory. It does not activate a Skill, authorize a native Goal transition, or grant deployment or production permission.

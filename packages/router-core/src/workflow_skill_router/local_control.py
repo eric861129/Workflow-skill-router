@@ -22,6 +22,7 @@ from workflow_skill_router.local_plans import (
 )
 from workflow_skill_router.local_progress import LocalProgressService
 from workflow_skill_router.local_work import (
+    ROUTER_LOCAL_PHASE_COMPLETION_CHECK_ID,
     LocalWorkGraphCorruption,
     build_local_work_items,
     persist_local_work_graph,
@@ -37,11 +38,12 @@ from workflow_skill_router.profiles.resolver import (
     resolve_layered_profile_route,
 )
 from workflow_skill_router.profiles.storage import RoutingProfileRepository
-from workflow_skill_router.routing.directives import resolve_directive
+from workflow_skill_router.routing.directives import DirectiveAmbiguityError, resolve_directive
 from workflow_skill_router.routing.models import (
     DirectiveInput,
     GoalRelation,
     RequestDecision,
+    RoutingEnvelope,
     RuntimeMode,
     UserDirective,
 )
@@ -163,6 +165,7 @@ class LocalControlPlaneService:
         if command.requested_work_mode is None:
             directive = replace(directive, requested_work_mode=None)
         _validate_routing_context(command.routing_context)
+        _validate_phases(command, directive)
 
         route = self._resolve_route(command, objective, directive)
         objective_digest = digest(objective)
@@ -201,6 +204,12 @@ class LocalControlPlaneService:
         )
         if decision.routing is None:
             raise RuntimeError("planning-routing-profile-unavailable")
+        if command.phases and decision.routing.envelope is RoutingEnvelope.SINGLE:
+            # 呼叫端已經列出階段，等同要求 phased；managed-goal 的判斷則保留。
+            directive = replace(directive, requested_work_mode=RoutingEnvelope.PHASED)
+            decision = decide_request(
+                goal_relation, analysis.signals, directive, RuntimeMode.SKILL_ONLY
+            )
         route = _PlannedRoute(
             decision=decision,
             directive=directive,
@@ -210,6 +219,7 @@ class LocalControlPlaneService:
                 goal_relation, directive, decision
             ),
             skill_ids=directive.explicit_skills,
+            skill_tree=_caller_phases(command.phases, directive.explicit_skills),
         )
         if directive.explicit_skills:
             # 使用者明確指定的 Skill 永遠優先，不讀取任何 Profile。
@@ -307,6 +317,40 @@ def _validate_routing_context(context) -> None:
         raise ValueError("routing_context.current_phase_id 格式無效")
 
 
+def _validate_phases(command, directive: UserDirective) -> None:
+    if not command.phases:
+        return
+    if (
+        not 2 <= len(command.phases) <= 12
+        or len(set(command.phases)) != len(command.phases)
+        or not all(_is_routing_identifier(phase_id) for phase_id in command.phases)
+    ):
+        raise DirectiveAmbiguityError(
+            "phases 必須是 2 到 12 個不重複的識別值", reason="phases-invalid"
+        )
+    if command.goal_binding_id is not None:
+        raise DirectiveAmbiguityError(
+            "Native Goal 的工作由 Host 排程", reason="phases-conflict-with-goal"
+        )
+    if directive.requested_work_mode is RoutingEnvelope.SINGLE:
+        raise DirectiveAmbiguityError(
+            "single 只有一個工作項目", reason="phases-conflict-with-single"
+        )
+
+
+def _caller_phases(
+    phase_ids: tuple[str, ...], explicit_skills: tuple[str, ...]
+) -> tuple[PlannedSkillPhase, ...]:
+    """把呼叫端列出的階段變成依序執行的 Phase，不替它們推測 Skill。"""
+
+    # 只指定一個 Skill 時它適用於每個階段；指定多個時無從得知分工，留給進入階段時決定。
+    primary = explicit_skills[0] if len(explicit_skills) == 1 else None
+    return tuple(
+        PlannedSkillPhase(phase_id, primary, (), ROUTER_LOCAL_PHASE_COMPLETION_CHECK_ID)
+        for phase_id in phase_ids
+    )
+
+
 def _is_routing_identifier(value: object) -> bool:
     return isinstance(value, str) and _ROUTING_IDENTIFIER.fullmatch(value) is not None
 
@@ -358,7 +402,7 @@ def _apply_profile(route: _PlannedRoute, resolved: ResolvedProfileRoute) -> _Pla
 
 def _plan_request_digest(command, directive: UserDirective, objective_digest: str) -> str:
     context = command.routing_context
-    return digest(canonical_json({
+    document = {
         "actor": command.context.actor,
         "correlation_id": command.correlation_id,
         "explicit_semantics": _semantics(directive),
@@ -374,7 +418,11 @@ def _plan_request_digest(command, directive: UserDirective, objective_digest: st
         },
         "runtime_policy_snapshot_id": command.context.runtime_policy_snapshot_id,
         "session_id": command.context.session_id,
-    }))
+    }
+    if command.phases:
+        # 只在有值時加入，舊版寫入的 plan 才能用相同 digest 重播。
+        document["phases"] = list(command.phases)
+    return digest(canonical_json(document))
 
 
 def _semantics(directive: UserDirective) -> str | None:
@@ -482,7 +530,8 @@ def _replay_plan(
     created_at: str,
 ) -> sqlite3.Row:
     if plan["request_digest"] != request_digest and (
-        not _is_default_routing_context(command.routing_context)
+        command.phases
+        or not _is_default_routing_context(command.routing_context)
         or plan["request_digest"]
         != legacy_plan_request_digest(command, directive, objective_digest)
     ):

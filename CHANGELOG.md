@@ -4,6 +4,8 @@ All notable changes to Workflow Skill Router are documented here.
 
 ## Unreleased
 
+## 2.2.0 (prepared candidate)
+
 ### Changed
 
 - The objective classifier is now `deterministic-objective-v3`. It extracts the
@@ -24,7 +26,7 @@ All notable changes to Workflow Skill Router are documented here.
   Memory tools appear once a personal Memory policy or Memory history exists.
   The two verified-Host tools and three evaluation-adapter tools, which always
   fail closed in the bundled runtime, need `WORKFLOW_SKILL_ROUTER_TOOLS=all`.
-  Default tool definitions shrink from 44.0 KB to 13.5 KB. Set `all` if a
+  Default tool definitions shrink from 44.0 KB to 13.7 KB. Set `all` if a
   client expects the complete list.
 - `context`, `idempotency_key`, `correlation_id`, null filters, and the plan
   revision and evidence digest of `evaluate_gate` are optional. An omitted
@@ -48,11 +50,20 @@ All notable changes to Workflow Skill Router are documented here.
 
 ### Added
 
+- `plan_work` accepts `phases`, an ordered list of 2 to 12 phase IDs. Each one
+  becomes a work item, so staged work can be executed and resumed without a
+  Profile. It used to stop at `decomposition-required`. A matching Profile
+  takes precedence. These phases name no Skill unless the user named exactly
+  one, so `planned_skill_tree[].primary_skill_id` can be null. See ADR 0007.
 - `WORKFLOW_SKILL_ROUTER_TOOLS` chooses the listed tools: `core` for the seven
   planning tools only, `all` for all 20.
 - `scripts/benchmark-runtime.py` measures start time, failed starts, tool
   latency, and tool-definition size, optionally against a second runtime.
 - `scripts/score-classifier.py` and a 630-objective corpus score the classifier.
+- `scripts/measure-host-tokens.py` compares the tokens real Codex sessions use
+  with two Plugin versions. In five sessions per version that planned one
+  staged task, median input fell from 111,544 to 87,365 tokens and output from
+  587 to 500. See `evaluation/v2/host-tokens.md`.
 
 ### Fixed
 

@@ -121,9 +121,10 @@ def _sync(value):
 def _plan(value):
     if not isinstance(value, Mapping):
         raise ServiceCodecError("invalid-arguments")
-    legacy_fields = {field.name for field in fields(PlanWork)} - {"routing_context"}
+    optional_fields = {"routing_context", "phases"}
+    legacy_fields = {field.name for field in fields(PlanWork)} - optional_fields
     actual = {str(key) for key in value}
-    if not legacy_fields.issubset(actual) or actual - legacy_fields - {"routing_context"}:
+    if not legacy_fields.issubset(actual) or actual - legacy_fields - optional_fields:
         raise ServiceCodecError("invalid-arguments")
     normalized = dict(value)
     normalized.setdefault("routing_context", {
@@ -132,6 +133,7 @@ def _plan(value):
         "tags": [],
         "current_phase_id": None,
     })
+    normalized.setdefault("phases", [])
     return _decode_dataclass(PlanWork, normalized)
 
 

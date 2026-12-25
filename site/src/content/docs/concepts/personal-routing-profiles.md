@@ -87,7 +87,7 @@ Add `--explain` to `profile preview` to receive one stable trace for every candi
 
 Run `profile lint <path>` before installing a Profile. It reports duplicate or permanently shadowed rules, conflicts with equal priority and specificity, and a Primary SKILL repeated as support. For a phased route, add `--current-phase <phase-id>` to verify that the current Phase exists in every applicable phased tree. Errors exit with code `2`; advisory-only results exit with code `0`.
 
-Matching remains schema `1.0.0` deterministic lexical matching. On the development branch, Latin-script keywords match whole words with common inflections, so `ui` does not match “build” while `api` matches “APIs”, “ApiCenter”, and “OpenAPI”; Chinese keywords match anywhere in the text. In `v2.1.2` and earlier, every keyword matches as a substring. There is no embedding, executable matcher, semantic retrieval, or implicit alias expansion. To match both `API` and `應用程式介面`, list both strings in `objective_keywords`. The linter may advise that a common alias is missing, but never edits or expands the rule.
+Matching remains schema `1.0.0` deterministic lexical matching. Since `v2.2.0`, Latin-script keywords match whole words with common inflections, so `ui` does not match “build” while `api` matches “APIs”, “ApiCenter”, and “OpenAPI”; Chinese keywords match anywhere in the text. In `v2.1.2` and earlier, every keyword matches as a substring. There is no embedding, executable matcher, semantic retrieval, or implicit alias expansion. To match both `API` and `應用程式介面`, list both strings in `objective_keywords`. The linter may advise that a common alias is missing, but never edits or expands the rule.
 
 ## Runtime Capability Discovery still decides activation
 

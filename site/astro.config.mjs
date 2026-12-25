@@ -155,6 +155,7 @@ export default defineConfig({
             { slug: '' },
             { slug: 'guides/quickstart' },
             { slug: 'guides/downloads' },
+            { slug: 'guides/whats-new' },
           ],
         },
         {

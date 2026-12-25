@@ -38,19 +38,19 @@ Claude Code 會先讀 `.claude/workflow-skill-router.json`，沒有時才讀 `.c
 
 ### Codex Plugin + MCP
 
-已發布版本為 **v2.1.2**。一般的 Codex 安裝請固定使用這個版本。它修正了指名 Skill 但沒加 `skill:` 前綴時 `plan_work` 失敗的問題；`v2.1.0` 新增 Claude Code Plugin 與需自行啟用的 Workflow Memory，除了路由指引，也會在本機保存計畫與同意紀錄。
+目前已發布的 V2 正式版：`2.1.2`。[大幅改善效能與易用性](#v220-的新功能)的 2.2.0 是已準備好的候選版本，尚未發布。一般的 Codex 安裝請固定使用發布版本；`v2.1.0` 新增 Claude Code Plugin 與需自行啟用的 Workflow Memory，除了路由指引，也會在本機保存計畫與同意紀錄。
 
 ```sh
-codex plugin marketplace add eric861129/Workflow-skill-router --ref v2.1.2
+codex plugin marketplace add eric861129/Workflow-skill-router --ref v2.2.0
 codex plugin add workflow-skill-router@workflow-skill-router
 codex plugin list
 ```
 
-開發中主分支可能另有 `v2.1.2` 之後、尚未發布的內容。[Plugin 安裝指南](site/src/content/docs/zh-tw/guides/install-plugin.md)說明如何確認安裝結果。
+開發中主分支可能另有 `v2.2.0` 之後、尚未發布的內容。[Plugin 安裝指南](site/src/content/docs/zh-tw/guides/install-plugin.md)說明如何確認安裝結果。
 
 ### 獨立 Skill
 
-只需要路由指引、不使用本機 MCP 執行程式時，可以選擇這個模式。下載 [v2.1.2 Skill 套件](https://github.com/eric861129/Workflow-skill-router/releases/download/v2.1.2/workflow-skill-router-skill-v2.1.2.zip)，將內層 `workflow-skill-router/` 資料夾解壓縮到 Codex Skills 目錄。
+只需要路由指引、不使用本機 MCP 執行程式時，可以選擇這個模式。下載 [v2.2.0 Skill 套件](https://github.com/eric861129/Workflow-skill-router/releases/download/v2.2.0/workflow-skill-router-skill-v2.2.0.zip)，將內層 `workflow-skill-router/` 資料夾解壓縮到 Codex Skills 目錄。
 
 [Skill-only 安裝指南](site/src/content/docs/zh-tw/guides/install-skill.md) 提供路徑與設定說明。這個模式引導模型行為，無法保存或強制執行 Plugin 的同意狀態機。任何安裝方式都不會附帶工作流程可能引用的所有專業 Skills。
 
@@ -90,29 +90,32 @@ codex plugin list
 
 開放原始碼讓使用者可以檢查路由規則、調整個人或團隊流程，並驗證它對自己的任務是否有幫助。
 
-## 開發版的改進
+## v2.2.0 的新功能
 
-以下變更已在 `main`，尚未包含在 `v2.1.2`。數字在同一台 Windows 11 電腦上，與 v2.1.2 的執行程式比較：
+數字在同一台 Windows 11 電腦上，與 v2.1.2 的執行程式比較：
 
-| | v2.1.2 | 開發版 |
+| | v2.1.2 | v2.2.0 |
 | --- | ---: | ---: |
 | 新需求判斷出預期的工作型態（150 題未看過的例句） | 44.0% | **82.7%** |
 | 建立計畫 | 8.6 ms | 2.5 ms |
 | 重播計畫 | 21.6 ms | 1.4 ms |
 | 取得下一個工作項目 | 5.0 ms | 0.5 ms |
 | 啟動 MCP server | 638 ms | 508 ms |
-| AI agent 載入的工具定義 | 44.0 KB | **13.5 KB** |
-| AI agent 載入的 Codex Skill 指令 | 7.2 KB | **4.3 KB** |
+| MCP server 預設列出的工具定義 | 44.0 KB | **13.7 KB** |
+| Codex Skill 指令 | 7.2 KB | **4.5 KB** |
 | AI agent 走完一個計畫（到通過 gate）要寫出的內容 | 1.9 KB | **0.7 KB** |
+| 實際用 Codex 規劃一次的輸入 token（五次的中位數） | 111,544 | **87,365** |
 
 - **更準確判斷工作型態。** Router 改為找出你真正要求的動作，不再只計算關鍵字；仍使用固定規則，不呼叫任何模型。[語料、方法與限制](evaluation/v2/classifier/README.md)都在 repo 內；標註由 AI 撰寫，尚未經過人工審查。
-- **預設就少用 Token。** MCP server 只列出七個規劃工具；加入 Memory policy 後才會出現八個 Memory 工具，設定 `WORKFLOW_SKILL_ROUTER_TOOLS=all` 則列出全部 20 個。以約 4 bytes 換 1 token 粗估，工具定義從約 11,000 tokens 降到 3,400；實際數量依模型而定，會依需要才載入工具的 agent 在兩個版本都用得更少。
+- **規劃時少用 token。** 兩個版本各用五個真實的 Codex session 規劃同一件分階段工作。v2.2.0 的輸入 token 少 22%，其中沒有走快取的部分少 46%，輸出少 15%。完全沒用到 Router 的 session，兩個版本的花費相同。[每次的數字、方法與限制](evaluation/v2/host-tokens.md)都有公開。
+- **預設只列出 7 個工具，不是 20 個。** 加入 Memory policy 後才會出現 8 個 Memory 工具，設定 `WORKFLOW_SKILL_ROUTER_TOOLS=all` 則列出全部 20 個。會一次載入所有定義的 agent 省得最多。
 - **agent 要填的欄位更少。** `plan_work` 只需要目標；session、policy 與重播欄位會自動補上，每次結果也會附上下一次呼叫需要的版本與檢查項目。
+- **分階段工作不必先寫 Profile。** agent 可以在 `plan_work` 列出階段，前一個通過 gate 後才開放下一個；有符合的 Profile 時仍優先採用。
 - **中斷的工作可以接續。** 重新啟動後，`get_next_work` 會回傳已經開始的項目。
 - **啟動被擋下時，不會整個 session 都失去 Router。** 作業系統拒絕啟動 Python 時，server 會繼續運作，並在下一次使用工具時再試。
 - **Profile 關鍵字以整個單字比對。** `ui` 不再命中 “build”，`api` 仍會命中 “APIs” 與 “OpenAPI”。
 
-執行 `python scripts/benchmark-runtime.py` 可以重現時間數據。電腦滿載時，兩個版本都約需兩倍時間，彼此的差距則相近。精簡後的 Skill 指令尚未以模型評測；下方的實測結果來自較早的版本。
+執行 `python scripts/benchmark-runtime.py` 可以重現時間數據。電腦滿載時，兩個版本都約需兩倍時間，彼此的差距則相近。精簡後的 Skill 指令必須先在凍結的 v2.2.0 來源上重新以模型評測，才能發布；下方的實測結果來自較早的版本。升級方式請見[新功能頁](site/src/content/docs/zh-tw/guides/whats-new.md)。
 
 ## 實測結果與限制
 
@@ -221,9 +224,9 @@ Tool schema、risk、required capabilities 與 fallback actions 都從 Server �
 
 `v2.0.2` 有 12 個工具：**4 always local-ready + 3 Router-owned conditional-local**、2 個 verified-Host-required，以及 3 個 configured-adapter-required。發布版已包含本機工作迴圈，但不包含後續的 Adaptive Workflow Memory。
 
-### v2.1.x 與開發中主分支（`development-main`）
+### v2.1.x、v2.2.0 與開發中主分支（`development-main`）
 
-`v2.1.0` 增加 8 個 Memory 工具，合計 20 個；Memory 預設關閉。下表描述 `v2.1.2` 與目前原始碼。
+`v2.1.0` 增加 8 個 Memory 工具，合計 20 個；Memory 預設關閉。下表描述 `v2.1.2`、`v2.2.0` 與目前原始碼；`v2.2.0` 預設只列出七個工具。
 
 | Availability | Tools | 條件 |
 | --- | --- | --- |

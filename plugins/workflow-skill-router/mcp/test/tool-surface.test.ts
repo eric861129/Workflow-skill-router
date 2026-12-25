@@ -140,6 +140,19 @@ test("plan_work accepts public all semantics and rejects internal required-all",
   assert.equal(schema.safeParse({ ...base, explicit_semantics: "required-all" }).success, false);
 });
 
+test("plan_work accepts ordered phases and rejects unusable ones", () => {
+  const accepts = (more: Record<string, unknown>) =>
+    PLAN_WORK_INPUT_SCHEMA.safeParse({ objective: "Fix it, then test it", ...more }).success;
+
+  assert.equal(accepts({ phases: ["fix", "test"] }), true);
+  assert.equal(accepts({ phases: ["fix", "test"], requested_work_mode: "phased" }), true);
+  for (const phases of [[], ["fix"], ["fix", "fix"], ["Not An Id", "test"], Array.from({ length: 13 }, (_, n) => `p${n}`)]) {
+    assert.equal(accepts({ phases }), false, JSON.stringify(phases));
+  }
+  assert.equal(accepts({ phases: ["fix", "test"], requested_work_mode: "single" }), false);
+  assert.equal(accepts({ phases: ["fix", "test"], goal_binding_id: "goal:1" }), false);
+});
+
 test("plan_work rejects unbound explicit semantics", () => {
   const base = {
     context: {

@@ -119,6 +119,39 @@ test("a plan runs, resumes in a new process, and passes its gate from required f
   }
 });
 
+test("staged work runs to the end from phase IDs alone", { timeout: 60_000 }, async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "wsr-phases-"));
+  const { client, call } = await connect(root);
+  try {
+    const objective = "Fix the date parser, then add regression tests";
+    const unplanned = await call("plan_work", { objective });
+    assert.equal(unplanned.routing_envelope, "phased");
+    const blocked = await call("get_next_work", { workflow_run_id: unplanned.workflow_run_id });
+    assert.equal(blocked.status, "decomposition-required");
+
+    const { workflow_run_id, planned_skill_tree } = await call("plan_work", { objective, phases: ["fix", "test"] });
+    assert.deepEqual(planned_skill_tree.map((phase: any) => [phase.phase_id, phase.primary_skill_id]), [["fix", null], ["test", null]]);
+    for (const phase_id of ["fix", "test"]) {
+      const ready = await call("get_next_work", { workflow_run_id });
+      assert.equal(ready.work_item.phase_id, phase_id);
+      const record = (transition: string, version: number, more = {}) => call("record_work_event", {
+        workflow_run_id, phase_id, expected_state_version: version,
+        observation: { work_item_id: ready.work_item.work_item_id, transition, ...more },
+      });
+      const started = await record("start", ready.state_version);
+      const submitted = await record("submit", started.resulting_state_version, { check_ids: ready.required_check_ids });
+      const gate = await call("evaluate_gate", {
+        workflow_run_id, phase_id, expected_state_version: submitted.resulting_state_version,
+      });
+      assert.equal(gate.passed, true);
+    }
+    assert.equal((await call("get_next_work", { workflow_run_id })).status, "no-ready-work");
+  } finally {
+    await client.close();
+    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
 test("Memory tools appear only after the user adds a policy", { timeout: 60_000 }, async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "wsr-toolset-"));
   const count = async (extra?: Record<string, string>) => {

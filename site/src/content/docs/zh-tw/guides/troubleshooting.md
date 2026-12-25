@@ -17,7 +17,7 @@ python plugins/workflow-skill-router/runtime/workflow_skill_router.pyz doctor
 codex plugin list
 ```
 
-一般安裝請確認 marketplace 固定在 `v2.1.2`，重新安裝 `workflow-skill-router@workflow-skill-router`，再重新啟動 Codex。使用 contributor checkout 時，請先確認 marketplace 指向 repository root。
+一般安裝請確認 marketplace 固定在 `v2.2.0`，重新安裝 `workflow-skill-router@workflow-skill-router`，再重新啟動 Codex。使用 contributor checkout 時，請先確認 marketplace 指向 repository root。
 
 ## Plugin 啟動失敗
 
@@ -27,7 +27,7 @@ codex plugin list
 
 若錯誤改為指出 MCP 啟動失敗，應視為本機 state path、檔案系統權限或 Plugin 安裝問題，而不是 Python 診斷。請檢查設定的本機 state directory、其權限與 Plugin 安裝後再重試。
 
-開發版還會輸出原因代碼：
+從 `v2.2.0` 起，還會輸出原因代碼：
 
 | 原因代碼 | 處理方式 |
 | --- | --- |
@@ -58,7 +58,7 @@ Get-Content -Encoding UTF8 (Join-Path $Router "SKILL.md") | Select-Object -First
 
 這是有型別、可預期的結果。閱讀 `runtime_requirement`、`required_capabilities` 與 `fallback_action`。不要虛構 Host authority，也不要把 tool 改標成 local-ready。
 
-在 `v2.0.2`、`v2.1.0`、`v2.1.1`、`v2.1.2` 與開發中主分支中，只有已驗證的 Router-owned graph 存在、且沒有 Native Goal authority 時，`get_next_work`、`record_work_event` 與 `evaluate_gate` 才可走 `conditional-local`。它們分別回傳 Router-local 排程、回報式本機進度或 advisory local gate；不會驗證 Skill activation，也不會授權 Host transition。Graph 缺少時回傳 `router-owned-work-graph`，呼叫端應建立或 replay 本機 graph；graph 損毀時則只回傳已清理的 `internal-error`，絕不捏造 Host fallback。Native Goal 工作改用各工具所需的 verified-host capabilities。
+在 `v2.0.2`、`v2.1.0`、`v2.1.1`、`v2.1.2`、`v2.2.0` 與開發中主分支中，只有已驗證的 Router-owned graph 存在、且沒有 Native Goal authority 時，`get_next_work`、`record_work_event` 與 `evaluate_gate` 才可走 `conditional-local`。它們分別回傳 Router-local 排程、回報式本機進度或 advisory local gate；不會驗證 Skill activation，也不會授權 Host transition。Graph 缺少時回傳 `router-owned-work-graph`，呼叫端應建立或 replay 本機 graph；graph 損毀時則只回傳已清理的 `internal-error`，絕不捏造 Host fallback。Native Goal 工作改用各工具所需的 verified-host capabilities。
 
 `validate_route` 在所有分支都維持 `verified-host-required`。`sync_runtime_context` 也需要 verified Host authority；evaluation tools 則需要 configured adapter。
 

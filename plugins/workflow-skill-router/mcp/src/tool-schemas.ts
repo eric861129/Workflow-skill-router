@@ -71,6 +71,9 @@ export const PLAN_WORK_INPUT_SCHEMA = z.object({
   requested_work_mode: z.enum(["single", "phased", "managed-goal"]).nullable().default(null).describe("Envelope requested by the user; null uses deterministic automatic classification."),
   explicit_skill_ids: z.array(z.string()).default([]).describe("Skills the user named, protected by Explicit Skill Lock; [] plans automatically. Use skill:<name> or a bare Skill name; other forms are rejected."),
   explicit_semantics: z.enum(["use", "only", "all"]).nullable().default(null).describe("How named Skills constrain routing; null without a lock."),
+  phases: z.array(routingIdentifier).min(2).max(12)
+    .refine((values) => new Set(values).size === values.length, "Phase IDs must be unique.")
+    .optional().describe("Ordered phase IDs when the work has distinct stages, e.g. [\"design\",\"build\",\"verify\"]; each becomes one work item. A matching Profile takes precedence."),
   routing_context: routingContext.optional().describe(
     "Context for matching an optional deterministic Profile; grants no authority.",
   ),
@@ -80,6 +83,13 @@ export const PLAN_WORK_INPUT_SCHEMA = z.object({
       code: "custom",
       path: ["explicit_semantics"],
       message: "explicit_semantics requires at least one explicit_skill_id.",
+    });
+  }
+  if (value.phases !== undefined && (value.goal_binding_id !== null || value.requested_work_mode === "single")) {
+    context.addIssue({
+      code: "custom",
+      path: ["phases"],
+      message: "phases cannot be combined with goal_binding_id or requested_work_mode single.",
     });
   }
 });

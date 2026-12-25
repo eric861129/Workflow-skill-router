@@ -33,7 +33,7 @@ description: 當 Codex 任務需要依小型、中型、大型或 Goal 模式選
 ## 4. 執行與回報
 
 - 開始前宣告預計使用的 SKILL 與用途；完成後列出實際使用的 SKILL，並說明與宣告的差異。
-- `plan_work` 只需要 `objective`；其他欄位有依據才填，不要編造 ID。`single` 工作最多呼叫一次，不需要下面的循環。
+- `plan_work` 只需要 `objective`；工作有明確階段時一併傳 `phases`（依序的短 ID，例如 `["design","build","verify"]`），每個階段才會成為可執行的工作項目。其他欄位有依據才填，不要編造 ID。`single` 工作最多呼叫一次，不需要下面的循環。
 - `phased` 與 `managed-goal` 依序呼叫：`get_next_work` → `record_work_event`（`start`；做完再 `submit`，附上實際完成的 `check_ids`）→ `evaluate_gate`。`expected_state_version` 用上一次回傳的值。中斷後先呼叫 `get_next_work` 找回進度。
 - 沒有 MCP 工具時明示 `skill-only-fallback`：結果只是 advisory，沒有 durable resume、CAS 或完整 drift detection；不得宣稱 `hybrid-full`，也不得把不可觀測項目算成通過。
 - system、developer、safety 與 host 限制永遠優先。SKILL 同意不等於安裝、寫入、部署、傳訊或 production access 授權；R2/R3 行動由 Codex 的 host sandbox、approval 與 permission 控制。

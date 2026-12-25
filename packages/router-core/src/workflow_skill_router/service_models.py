@@ -57,12 +57,13 @@ class PlanWork:
     idempotency_key: str
     correlation_id: str
     routing_context: RoutingContextInput = field(default_factory=RoutingContextInput)
+    phases: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
 class PlannedSkillPhase(ResultCodec):
     phase_id: str
-    primary_skill_id: str
+    primary_skill_id: str | None
     support_skill_ids: tuple[str, ...]
     exit_gate: str
 
