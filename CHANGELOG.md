@@ -4,6 +4,14 @@ All notable changes to Workflow Skill Router are documented here.
 
 ## Unreleased
 
+### Security
+
+- Updated `cross-spawn`, `hono`, and `@hono/node-server` in the Plugin lockfile,
+  and Astro, Vite, `css-what`, `domutils`, `postcss-selector-parser`, `semver`,
+  and `ws` in the documentation site. This closes all 25 open dependency alerts,
+  two of them critical. None of the affected Plugin packages is in the shipped
+  MCP bundle, which is byte-identical after a rebuild.
+
 ## 2.2.0
 
 ### Changed
