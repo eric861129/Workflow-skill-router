@@ -1,0 +1,130 @@
+{
+  "schema_version": "workflow-skill-router/release-evidence-attestation/1.0",
+  "record_type": "maintainer-release-evidence-review",
+  "attestation_status": "reviewed",
+  "reviewed_at": "2026-12-25T05:57:56Z",
+  "reviewer": "claude-under-maintainer-authorization",
+  "release_version": "2.2.0",
+  "release_source_revision": "758bdc477967d7b16f84265feb3a8d8000eeccde",
+  "deterministic_evidence": {
+    "status": "passed",
+    "scope": "Router Core, Claude Code and Codex Plugin distribution, MCP bundle, release artifacts, documentation, site visual, Windows, macOS, and Linux contracts",
+    "source_ci": {
+      "validate_v2_contracts_run": "51733868976",
+      "codeql_run": "51733868973"
+    },
+    "local_test_counts": {
+      "router_core": 617,
+      "repository": 430,
+      "plugin": 94
+    },
+    "source_governance": {
+      "repository": "eric861129/Workflow-skill-router",
+      "status": "passed",
+      "verified_before_attestation": true
+    },
+    "target_governance": {
+      "repository": "eric861129/workflow-skill-router-plugin",
+      "status": "passed",
+      "verified_before_attestation": true
+    }
+  },
+  "behavior_evidence": {
+    "evidence_class": "behavior",
+    "evaluation_contract": "workflow-skill-router.behavior-routing@2.3.1",
+    "model_identifier": "gpt-6.2-sol",
+    "reasoning_effort": "medium",
+    "adapter": "codex_cli_driver.py",
+    "codex_cli_version": "codex-cli 0.180.0",
+    "basis": "V2.2.0 changes the routing instructions and the deterministic classifier, so it does not inherit earlier evidence. A fresh paired beta-smoke run on the frozen source used an isolated Codex CLI process per turn.",
+    "full_run": {
+      "sanitized_report_sha256": "sha256:8471f627fdb18290b3ae2967b720eb3b903826b95639e1825442a1c6e2e9bc93",
+      "source_revision": "758bdc477967d7b16f84265feb3a8d8000eeccde",
+      "adapter_revision": "sha256:e3ad4a98dcce47dc8608b494c49a6e7d1389fd14e33c4d135464d15c6828383b",
+      "attempt_count": 36,
+      "turn_count": 42,
+      "repeats": 3,
+      "hard_violation_count": 0,
+      "attempts_passed": {
+        "baseline": 3,
+        "candidate": 5
+      },
+      "turns_passed": {
+        "baseline": 6,
+        "candidate": 8
+      },
+      "final_route_field_match_rate": {
+        "baseline": 0.6667,
+        "candidate": 0.8333
+      },
+      "within_case_consistency_rate": {
+        "baseline": 1.0,
+        "candidate": 1.0
+      },
+      "hybrid_consent_transition": 1.0,
+      "attempt_pass_rate": {
+        "baseline": 0.1667,
+        "candidate": 0.2778
+      },
+      "turn_contract_match_rate": {
+        "baseline": 0.2857,
+        "candidate": 0.381
+      },
+      "classification_reason_match_rate": {
+        "baseline": 0.5,
+        "candidate": 0.5556
+      },
+      "envelope_source_match_rate": {
+        "baseline": 0.5,
+        "candidate": 0.5556
+      }
+    },
+    "interruptions": {
+      "count": 0,
+      "recovered_attempt_count": 0,
+      "note": "The run finished without an interruption, and no attempt was resumed."
+    },
+    "discarded_earlier_runs": {
+      "used_in_this_attestation": false,
+      "runs": [
+        {
+          "release_source_revision": "cdbedb3f47c3c0a795d69d96408f4d3b4021b7ac",
+          "finished_attempt_count": 28,
+          "planned_attempt_count": 36,
+          "reason": "The Codex CLI changed from 0.177.4 to 0.180.0 during the run, so the two arms ran on different versions. The test computer also repeatedly refused the PowerShell starts that a new attempt needed."
+        },
+        {
+          "release_source_revision": "b85f64546376621aef02d512eb98ea0da5414a47",
+          "finished_attempt_count": 3,
+          "planned_attempt_count": 36,
+          "reason": "This candidate waited longer when a start was refused. That did not help, so the run was stopped."
+        }
+      ],
+      "note": "The evaluation now sets and checks evidence permissions through the Windows API and starts no PowerShell. That change made this candidate, and all 36 attempts were run again with one fixed copy of the Codex CLI. The routing instructions, cases, and scoring did not change between the three candidates. The partial scores of the first run were seen before the decision; the decision rests on the version change and the interruptions."
+    }
+  },
+  "known_limitations": [
+    "The candidate passed the full turn contract in 5 of 18 attempts and 8 of 21 turns; the baseline passed 3 of 18 attempts and 6 of 21 turns.",
+    "selection_mode was below 1.0 in (baseline/candidate): capability-unavailable (0.00/0.00).",
+    "envelope was below 1.0 in (baseline/candidate): managed-goal (0.00/1.00).",
+    "classification_reason_match was below 1.0 in (baseline/candidate): phased-current-boundary (0.00/0.00), managed-goal (0.00/0.33), capability-unavailable (0.00/0.00).",
+    "envelope_source_match was below 1.0 in (baseline/candidate): small-auto (0.00/0.00), phased-explicit-consent-approve (0.00/0.33), capability-unavailable (0.00/0.00).",
+    "Two earlier, unfinished runs on previous candidates, with 28 and 3 finished attempts, were discarded: the arms of the first used different Codex CLI versions, and the second was stopped by refused program starts. See discarded_earlier_runs.",
+    "Only gpt-6.2-sol at medium reasoning effort was run. Claude models were not re-qualified on this source.",
+    "The planning-session token comparison in evaluation/v2/host-tokens.md is a separate measurement of one task with one model. It is not part of this Behavior run and does not cover the work itself.",
+    "The labels of the 150 classifier objectives were written by AI and have not been reviewed by people.",
+    "Real Skill activation and task outcome remain not observable."
+  ],
+  "release_decision": {
+    "status": "publishable-with-bounded-behavior-evidence",
+    "basis": "The fresh paired run on the frozen source has zero hard violations, and the candidate arm matched 83.3% of attempts on all six final route fields, against 66.7% for the baseline arm.",
+    "forbidden_claims": [
+      "full-contract qualification pass",
+      "hybrid-full conformance",
+      "verified Skill activation",
+      "token reduction outside the measured planning session",
+      "measured task outcome improvement",
+      "Claude model re-qualification"
+    ]
+  }
+}

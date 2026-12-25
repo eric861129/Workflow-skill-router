@@ -38,7 +38,7 @@ Claude Code reads the workspace Profile from `.claude/workflow-skill-router.json
 
 ### Codex Plugin + MCP
 
-Current published V2 release: `2.1.2`. Version 2.2.0, the [performance and usability release](#new-in-v220), is a prepared candidate that has not been published. Use the pinned release for a normal Codex installation; `v2.1.0` added the Claude Code Plugin and opt-in Workflow Memory; Memory keeps persistent local plans and consent records alongside the routing instructions.
+The published release is **v2.2.0**, the [performance and usability release](#new-in-v220). Use this pinned release for a normal Codex installation; `v2.1.0` added the Claude Code Plugin and opt-in Workflow Memory; Memory keeps persistent local plans and consent records alongside the routing instructions.
 
 ```sh
 codex plugin marketplace add eric861129/Workflow-skill-router --ref v2.2.0
@@ -115,7 +115,7 @@ Measured on one Windows 11 computer against the v2.1.2 runtime:
 - **A blocked start no longer costs you the session.** If the operating system refuses to start Python, the server stays up and tries again on the next tool call.
 - **Profile keywords match whole words.** `ui` no longer matches “build”, and `api` still matches “APIs” and “OpenAPI”.
 
-Reproduce the timings with `python scripts/benchmark-runtime.py`. Both versions take about twice as long on a fully loaded computer, with a similar difference between them. The shorter Skill instructions need a fresh model evaluation on the frozen v2.2.0 source before publication; the evidence below covers earlier versions. See [what is new](site/src/content/docs/guides/whats-new.md) for how to upgrade.
+Reproduce the timings with `python scripts/benchmark-runtime.py`. Both versions take about twice as long on a fully loaded computer, with a similar difference between them. A fresh model evaluation covers the shorter Skill instructions: with the Router, `gpt-6.2-sol` matched all six route fields in 83.3% of attempts, against 66.7% without it, with zero hard violations in 36 attempts. [Results and limits](evaluation/v2/README.md). The exploration below covers earlier versions. See [what is new](site/src/content/docs/guides/whats-new.md) for how to upgrade.
 
 ## Evidence and limits
 

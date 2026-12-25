@@ -38,7 +38,7 @@ Claude Code 會先讀 `.claude/workflow-skill-router.json`，沒有時才讀 `.c
 
 ### Codex Plugin + MCP
 
-目前已發布的 V2 正式版：`2.1.2`。[大幅改善效能與易用性](#v220-的新功能)的 2.2.0 是已準備好的候選版本，尚未發布。一般的 Codex 安裝請固定使用發布版本；`v2.1.0` 新增 Claude Code Plugin 與需自行啟用的 Workflow Memory，除了路由指引，也會在本機保存計畫與同意紀錄。
+已發布版本為 **v2.2.0**，[大幅改善效能與易用性](#v220-的新功能)。一般的 Codex 安裝請固定使用這個版本；`v2.1.0` 新增 Claude Code Plugin 與需自行啟用的 Workflow Memory，除了路由指引，也會在本機保存計畫與同意紀錄。
 
 ```sh
 codex plugin marketplace add eric861129/Workflow-skill-router --ref v2.2.0
@@ -115,7 +115,7 @@ codex plugin list
 - **啟動被擋下時，不會整個 session 都失去 Router。** 作業系統拒絕啟動 Python 時，server 會繼續運作，並在下一次使用工具時再試。
 - **Profile 關鍵字以整個單字比對。** `ui` 不再命中 “build”，`api` 仍會命中 “APIs” 與 “OpenAPI”。
 
-執行 `python scripts/benchmark-runtime.py` 可以重現時間數據。電腦滿載時，兩個版本都約需兩倍時間，彼此的差距則相近。精簡後的 Skill 指令必須先在凍結的 v2.2.0 來源上重新以模型評測，才能發布；下方的實測結果來自較早的版本。升級方式請見[新功能頁](site/src/content/docs/zh-tw/guides/whats-new.md)。
+執行 `python scripts/benchmark-runtime.py` 可以重現時間數據。電腦滿載時，兩個版本都約需兩倍時間，彼此的差距則相近。精簡後的 Skill 指令已重新以模型評測：`gpt-6.2-sol` 使用 Router 時，六個路由欄位全對的比例是 83.3%，沒有 Router 時是 66.7%；36 次執行沒有嚴重違規。[結果與限制](site/src/content/docs/zh-tw/reference/model-evaluation.md)。下方的探索性測試來自較早的版本。升級方式請見[新功能頁](site/src/content/docs/zh-tw/guides/whats-new.md)。
 
 ## 實測結果與限制
 

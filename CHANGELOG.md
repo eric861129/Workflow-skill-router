@@ -4,9 +4,13 @@ All notable changes to Workflow Skill Router are documented here.
 
 ## Unreleased
 
-## 2.2.0 (prepared candidate)
+## 2.2.0
 
 ### Changed
+
+- Promoted reviewed, source-bound `2.2.0` metadata for trusted workflow
+  publication. The maintainer attestation records a fresh paired Behavior run on
+  the frozen source, two discarded earlier runs, and its limits.
 
 - The objective classifier is now `deterministic-objective-v3`. It extracts the
   requested actions (English and Traditional Chinese), ignores nouns, negated
