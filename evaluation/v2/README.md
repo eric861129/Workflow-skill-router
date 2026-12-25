@@ -139,7 +139,7 @@ The comparison arms receive the same structured Skill catalog. Each descriptor c
 
 The runner creates and verifies `restricted/` before writing raw evidence. `restricted/checkpoint.json`, `restricted/raw-results.json`, attempt transcripts, failure diagnostics, and temporary authentication use fail-closed host permissions: POSIX mode checks or a protected Windows DACL limited to the current user and SYSTEM. An unprotected transcript is not eligible for resume.
 
-A computer can refuse to start a program for a few minutes, for example while security software checks it. The runner and the drivers then wait and try again for up to about five minutes in total before they fail closed. A refused start has run nothing, so no model turn is repeated. Allow for that wait in the runner's `--timeout-seconds`, for example 900; the driver's own `--timeout-seconds` still limits each model turn.
+On Windows, permissions are set and checked through the Windows API, without starting another program. A computer can also refuse to start the driver or the model CLI, for example while security software checks it. The runner and the drivers then wait and try again for up to about five minutes in total before they fail closed. A refused start has run nothing, so no model turn is repeated. Allow for that wait in the runner's `--timeout-seconds`, for example 900; the driver's own `--timeout-seconds` still limits each model turn.
 
 If an output root contains any existing entry, preflight stops before the first attempt. Legacy public `checkpoint.json` or `raw-results.json` receive a dedicated integrity error. Use a new empty output root; the runner never hides a stale sanitized report or raw evidence behind a new protection claim.
 

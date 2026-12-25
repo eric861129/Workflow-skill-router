@@ -29,8 +29,8 @@ from workflow_skill_router.evaluation.hybrid_consent import (
 from workflow_skill_router.evaluation.local_evidence import (
     EvidenceProtectionError,
     LocalEvidenceProtector,
-    retry_refused_start,
 )
+from workflow_skill_router.evaluation.subprocess_adapter import retry_refused_start
 
 
 _CONTEXT_ID = re.compile(r"^[a-f0-9]{32}$")

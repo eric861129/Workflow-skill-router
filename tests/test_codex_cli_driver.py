@@ -385,18 +385,16 @@ class CodexCliDriverTests(unittest.TestCase):
             "attempt_nonce": "nonce-1", "turn_index": 0,
             "prompt": "Route", "allowed_tools": [],
         }
-        real_run, codex_starts = subprocess.run, []
+        codex_starts = []
 
         def run(command, *args, **kwargs):
-            if "exec" not in command:
-                return real_run(command, *args, **kwargs)
             codex_starts.append(command)
             if len(codex_starts) < 3:
                 raise PermissionError(13, "refused")
             return completed()
 
-        evidence = sys.modules["workflow_skill_router.evaluation.local_evidence"]
-        with patch.object(evidence, "_SLEEP") as sleep, patch.object(DRIVER_MODULE.subprocess, "run", side_effect=run):
+        adapter = sys.modules["workflow_skill_router.evaluation.subprocess_adapter"]
+        with patch.object(adapter, "_SLEEP") as sleep, patch.object(DRIVER_MODULE.subprocess, "run", side_effect=run):
             response = self.driver.handle(request)
         self.assertIn("route", response)
         self.assertEqual((3, 2), (len(codex_starts), sleep.call_count))
