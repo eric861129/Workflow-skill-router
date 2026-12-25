@@ -5,7 +5,7 @@
 
 ## Resolved findings
 
-The production lockfile now uses `@modelcontextprotocol/sdk` **1.32.2**,
+The production lockfile now uses `@modelcontextprotocol/sdk` **1.32.3**,
 `@hono/node-server` **2.1.13**, `fast-uri` **3.1.9**, `proxy-addr` **2.0.8**,
 `hono` **4.13.27**, `cross-spawn` **7.1.2**, `ip-address` **10.7.4**, `qs` **6.16.1**,
 `body-parser` **2.4.0**, and `zod` **4.6.7**.
