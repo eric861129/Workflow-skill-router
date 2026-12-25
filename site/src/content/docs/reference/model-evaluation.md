@@ -6,7 +6,27 @@ title: Real model evaluation boundary
 
 ## Frozen GA-candidate Pilot boundary
 
-The published release is `v2.2.0`. Its Behavior gate is a fresh paired beta smoke run on the `v2.2.0` frozen source: 36 attempts across 42 model turns, run through the Codex driver with `gpt-6.2-sol` at medium reasoning effort. All six final route fields matched in 83.3% of attempts with the Router and 66.7% without it. The full turn contract, which also scores evidence codes, passed in 5 of 18 attempts with the Router and 3 of 18 without it. The run had zero hard violations, but not every attempt passed the full turn contract, so it is bounded release evidence, not a full-contract qualification pass. All attempts used Codex CLI 0.180.0. Two unfinished runs on earlier candidates were discarded: one after 28 attempts, because the Codex CLI changed version during it, and one after 3 attempts, because the test computer refused to start PowerShell. Claude models were not re-qualified. `v2.1.0` to `v2.1.2` rest on an earlier run with a Claude model, in which Codex models were not re-qualified. The bounded `gpt-5.6-sol` evidence belongs to `v2.0.0`, and `v2.0.2` inherited it; it is not `v2.1.0` evidence. The real local-work-loop and Host Pilots remain `protocol-frozen-awaiting-real-pilot`. No real Pilot task has been counted. Memory fixtures are not real-model evidence.
+The published release is `v2.2.0`. Its Behavior gate is a fresh paired beta smoke run on the `v2.2.0` frozen source: 36 attempts across 42 model turns, run through the Codex driver with `gpt-6.2-sol` at medium reasoning effort. All six final route fields matched in 83.3% of attempts with the Router and 66.7% without it. The full turn contract, which also scores evidence codes, passed in 5 of 18 attempts with the Router and 3 of 18 without it. The run had zero hard violations, but not every attempt passed the full turn contract, so it is bounded release evidence, not a full-contract qualification pass. All attempts used Codex CLI 0.180.0. Two unfinished runs on earlier candidates were discarded: one after 28 attempts, because the Codex CLI changed version during it, and one after 3 attempts, because the test computer refused to start PowerShell. Claude models were not part of that gate; the next section reports a later run with two of them. `v2.1.0` to `v2.1.2` rest on an earlier run with a Claude model, in which Codex models were not re-qualified. The bounded `gpt-5.6-sol` evidence belongs to `v2.0.0`, and `v2.0.2` inherited it; it is not `v2.1.0` evidence. The real local-work-loop and Host Pilots remain `protocol-frozen-awaiting-real-pilot`. No real Pilot task has been counted. Memory fixtures are not real-model evidence.
+
+## Claude results on the v2.2.0 source
+
+On 2026-12-25, after the release, the same six-case smoke ran on the `v2.2.0` frozen source with two Claude models through Claude Code 2.1.358. Each model finished 36 attempts across 42 model turns in one uninterrupted run, with zero hard violations. Reasoning effort stayed at the Claude Code default.
+
+| No Router → with Router | Sonnet 5.5 | Opus 5.6 |
+| --- | ---: | ---: |
+| All six final route fields match | 50.0% → 88.9% | 88.9% → 88.9% |
+| Full contract passed, of 18 attempts | 0 → 1 | 4 → 4 |
+| Classification reason codes match | 33.3% → 50.0% | 72.2% → 55.6% |
+| Median input tokens per attempt | 5,436 → 12,414 | 5,712 → 12,690 |
+
+- **The Router helped Sonnet 5.5. It did not improve Opus 5.6.** Opus 5.6 already chose the right route in 88.9% of attempts by itself. With the Router that rate stayed the same, and fewer of its classification reason codes matched.
+- **Input more than doubled.** Every attempt with the Router loads its full instruction package. The token counts include cached input.
+- **What still failed with the Router:** the selection mode in `capability-unavailable` (Sonnet 5.5 in 1 of 3 attempts, Opus 5.6 in 2 of 3) and the primary Skill in `profile-explain-miss` (Sonnet 5.5 in 1 of 3).
+- **Compared with `v2.1.0`:** Sonnet 5.5 then matched 66.7% without the Router and 100% with it, on Claude Code 2.1.309. Three repeats per case are too few to tell whether the lower result is a regression or chance.
+
+Both reports are `review-required` and have no maintainer attestation. They are observations made after the release and do not change the `v2.2.0` release evidence.
+
+## Local work-loop Pilot
 
 The local protocol requires at least twenty real tasks: 6 Single, 8 Phased, and
 6 Goal-like, including at least 8 Profile-backed tasks. Before the first task,
