@@ -25,7 +25,7 @@
     "reference:check": "node ../../scripts/build-mcp-reference-data.mjs --check"
   },
   "dependencies": {
-    "@cfworker/json-schema": "4.1.9",
+    "@cfworker/json-schema": "4.2.0",
     "@modelcontextprotocol/sdk": "1.32.3",
     "zod": "4.6.7"
   },
